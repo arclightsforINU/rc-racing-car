@@ -1,0 +1,91 @@
+# WheelMonitor for macOS
+
+This directory contains the macOS version of WheelMonitor for the Thrustmaster T98 Ferrari 296 GTB racing wheel.
+
+The current macOS app uses Qt/PySide6 for the interface and `pygame`/SDL for controller input. The older Tk prototype is kept as `wheel_monitor_mac.py`, but the distributed app and source launcher use `wheel_monitor_mac_qt.py`.
+
+## Current Distribution
+
+The ready-to-use macOS package is:
+
+```text
+mac/WheelMonitorMac.app.zip
+```
+
+Extract the archive and launch `WheelMonitorMac.app`. For the most reliable launch behavior, copy the app to the Desktop or `/Applications` before opening it.
+
+During local testing, the working app bundle was also copied to:
+
+```text
+/Users/nabi/Desktop/WheelMonitorMac.app
+```
+
+If macOS blocks the first launch, Control-click `WheelMonitorMac.app`, choose `Open`, then approve the prompt. Depending on the connection method, macOS may request Input Monitoring, Bluetooth, or USB/HID permission.
+
+## Run from Python
+
+```zsh
+cd mac
+python3 -m pip install -r requirements.txt
+python3 wheel_monitor_mac_qt.py
+```
+
+You can also double-click:
+
+```text
+mac/run_wheel_monitor.command
+```
+
+The launcher creates or reuses a virtual environment under the system temporary directory and runs `wheel_monitor_mac_qt.py`.
+
+## Build a macOS App
+
+```zsh
+cd mac
+./build_mac_app.command
+```
+
+The build script creates:
+
+```text
+mac/dist/WheelMonitorMac.app
+```
+
+The distributable archive is:
+
+```text
+mac/WheelMonitorMac.app.zip
+```
+
+## Serial Protocol
+
+The macOS version uses the same 14-byte serial protocol as the Windows version and the existing Arduino sketch can be used unchanged.
+
+```text
+[AA 55][steering][brake][accelerator][buttons][d-pad][55 AA]
+```
+
+Each payload value is a little-endian `uint16_t`.
+
+## Controller Input Notes
+
+- Controller input is read through `pygame`, which uses SDL on macOS.
+- `SDL_JOYSTICK_HIDAPI` is disabled in the Qt app to avoid a crash observed when connecting the T98 wheel.
+- A hidden pygame display is initialized so `pygame.event.pump()` keeps wheel, pedal, button, and D-pad values updating after startup.
+- If steering, brake, accelerator, or D-pad values are mapped differently on another machine, adjust the constants near the top of `wheel_monitor_mac_qt.py`.
+- Runtime logs are written to `~/Library/Logs/WheelMonitorMac.log`.
+
+```python
+STEERING_AXIS = 0
+BRAKE_AXIS = 1
+ACCELERATOR_AXIS = 2
+HAT_INDEX = 0
+```
+
+## Window Credit
+
+The app window footer displays:
+
+```text
+Copyright © 2026 Jinseong Lee, WCL, INU
+```
