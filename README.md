@@ -22,7 +22,7 @@ This Windows application reads steering, pedal, button, and D-pad inputs from a 
 
 - Thrustmaster T98 Ferrari 296 GTB (PS4/PS5/PC)
 - Windows 10/11
-- macOS (Qt/PySide6 build using pygame/SDL for controller input)
+- macOS (Qt/PySide6 build using direct IOKit input with pygame/SDL fallback)
 
 Windows may report the wheel as `Microsoft PC-joystick driver`. If the T98 is the only connected game controller, select that device.
 
@@ -78,7 +78,7 @@ python3 -m pip install -r requirements.txt
 python3 wheel_monitor_mac_qt.py
 ```
 
-You can also double-click `mac/run_wheel_monitor.command`. To rebuild the app, run `./build_mac_app.command` inside the `mac` directory. The macOS version uses the same 14-byte serial protocol and Arduino sketch as the Windows version.
+You can also double-click `mac/run_wheel_monitor.command`. To rebuild the app, run `./build_mac_app.command` inside the `mac` directory. The macOS version reads the T98 directly through IOKit, uses pygame/SDL as a fallback, and uses the same 14-byte serial protocol and Arduino sketch as the Windows version.
 
 ### Usage
 
@@ -130,6 +130,8 @@ windows/wheel_monitor.py          Windows wheel monitor and serial transmitter
 windows/run_wheel_monitor.bat     Python launcher
 windows/WheelMonitor.exe          Standalone Windows executable
 mac/wheel_monitor_mac_qt.py       macOS Qt/PySide6 application source
+mac/macos_hid.py                  Direct macOS IOKit controller backend
+mac/pyinstaller_no_lipo.py        Xcode-license-free packaging helper
 mac/run_wheel_monitor.command     macOS source launcher
 mac/build_mac_app.command         macOS application build script
 mac/WheelMonitorMac.app.zip       Packaged macOS application
@@ -164,7 +166,7 @@ Thrustmaster T98 Ferrari 296 GTB 레이싱 휠을 Windows PC에 연결하여 조
 
 - Thrustmaster T98 Ferrari 296 GTB (PS4/PS5/PC)
 - Windows 10/11
-- macOS (Qt/PySide6 화면 및 pygame/SDL 컨트롤러 입력)
+- macOS (Qt/PySide6 화면, IOKit 직접 입력 및 pygame/SDL 대체 입력)
 
 프로그램은 Windows 게임 컨트롤러 API를 사용합니다. Windows에서 장치 이름이 `Microsoft PC-joystick driver`처럼 일반적인 이름으로 표시될 수 있지만, T98만 연결되어 있다면 해당 장치를 선택하면 됩니다.
 
@@ -233,7 +235,7 @@ python3 -m pip install -r requirements.txt
 python3 wheel_monitor_mac_qt.py
 ```
 
-`mac/run_wheel_monitor.command`를 더블클릭해도 됩니다. 앱을 다시 빌드하려면 `mac` 폴더에서 `./build_mac_app.command`를 실행하세요. macOS 버전은 Windows 버전과 동일한 14바이트 시리얼 프로토콜과 아두이노 스케치를 사용합니다.
+`mac/run_wheel_monitor.command`를 더블클릭해도 됩니다. 앱을 다시 빌드하려면 `mac` 폴더에서 `./build_mac_app.command`를 실행하세요. macOS 버전은 IOKit으로 T98 입력을 직접 읽고 pygame/SDL을 대체 입력 방식으로 사용하며, Windows 버전과 동일한 14바이트 시리얼 프로토콜과 아두이노 스케치를 사용합니다.
 
 ## 사용 방법
 
@@ -304,6 +306,8 @@ windows/wheel_monitor.py          Windows 휠 모니터 및 시리얼 전송 프
 windows/run_wheel_monitor.bat     Python 실행용 배치 파일
 windows/WheelMonitor.exe          Python 없이 실행 가능한 Windows 프로그램
 mac/wheel_monitor_mac_qt.py       macOS Qt/PySide6 프로그램 소스
+mac/macos_hid.py                  macOS IOKit 직접 입력 모듈
+mac/pyinstaller_no_lipo.py        Xcode 라이선스 없는 패키징 보조 모듈
 mac/run_wheel_monitor.command     macOS 소스 실행 파일
 mac/build_mac_app.command         macOS 앱 빌드 스크립트
 mac/WheelMonitorMac.app.zip       배포용 macOS 앱

@@ -16,6 +16,8 @@ import pygame
 import serial
 from serial.tools import list_ports
 
+from macos_hid import K_IOHID_ACCESS_GRANTED, MacHIDControllerBackend, MacHIDError
+
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import (
@@ -90,6 +92,13 @@ def hat_to_pov(hat):
 
 class ControllerBackend:
     def __init__(self):
+        self.direct = None
+        self.direct_active = False
+        try:
+            self.direct = MacHIDControllerBackend(request_access=True)
+            write_log(f"IOKit Input Monitoring access={self.direct.access_name}")
+        except MacHIDError:
+            log_exception("Direct IOKit backend initialization failed")
         write_log(f"SDL_JOYSTICK_HIDAPI={os.environ.get('SDL_JOYSTICK_HIDAPI')}")
         try:
             pygame.display.init()
@@ -109,7 +118,16 @@ class ControllerBackend:
             pass
 
     def list_controllers(self):
+        if self.direct:
+            controllers = self.direct.list_controllers()
+            if controllers:
+                self.direct_active = True
+                return controllers
+            if self.direct.access_status != K_IOHID_ACCESS_GRANTED:
+                self.direct_active = False
+                return []
         self.pump_events()
+        self.direct_active = False
         controllers = []
         try:
             count = pygame.joystick.get_count()
@@ -128,6 +146,8 @@ class ControllerBackend:
         return controllers
 
     def read(self, device_id):
+        if self.direct_active and self.direct:
+            return self.direct.read(device_id)
         try:
             self.pump_events()
             if device_id >= pygame.joystick.get_count():
@@ -163,6 +183,18 @@ class ControllerBackend:
             log_exception(f"pygame controller read failed for device {device_id}")
             self.joysticks.pop(device_id, None)
             return None
+
+    @property
+    def status_message(self):
+        if self.direct and self.direct.permission_message:
+            return self.direct.permission_message
+        if self.direct and self.direct.last_error:
+            return self.direct.last_error
+        return ""
+
+    def close(self):
+        if self.direct:
+            self.direct.close()
 
 
 class ActiveLabel(QLabel):
@@ -311,6 +343,7 @@ class WheelMonitor(QMainWindow):
         self.refresh_controller_button = QPushButton("Refresh")
         self.refresh_controller_button.clicked.connect(self.refresh_controllers)
         self.status = QLabel("Searching for a device...")
+        self.status.setWordWrap(True)
         hid_layout.addWidget(QLabel("Selection mode"), 0, 0)
         hid_layout.addWidget(self.mode_combo, 0, 1)
         hid_layout.addWidget(QLabel("Device"), 0, 2)
@@ -439,7 +472,7 @@ class WheelMonitor(QMainWindow):
         self.controller_combo.setEnabled(self.mode_combo.currentText() == "Manual select")
         if not controllers:
             self.device_id = None
-            self.status.setText("No game controllers connected")
+            self.status.setText(self.backend.status_message or "No game controllers connected")
             self.next_controller_refresh = time.monotonic() + CONTROLLER_REFRESH_SECONDS
             return
         self.connect_controller()
@@ -466,7 +499,7 @@ class WheelMonitor(QMainWindow):
     def connect_controller(self):
         if not self.controller_devices:
             self.device_id = None
-            self.status.setText("No game controllers connected")
+            self.status.setText(self.backend.status_message or "No game controllers connected")
             return
         label = next(iter(self.controller_devices)) if self.mode_combo.currentText() == "Auto select" else self.controller_combo.currentText()
         selected = self.controller_devices.get(label)
@@ -480,8 +513,9 @@ class WheelMonitor(QMainWindow):
             self.status.setText(f"Connection failed: {name} (Slot {device_id})")
             return
         self.device_id = device_id
-        self.status.setText(f"Connected: {name} (Slot {device_id}, {self.mode_combo.currentText()})")
-        write_log(f"Connected controller: {name} (slot {device_id})")
+        backend_name = "IOKit direct" if self.backend.direct_active else "pygame/SDL"
+        self.status.setText(f"Connected: {name} ({backend_name}, {self.mode_combo.currentText()})")
+        write_log(f"Connected controller: {name} ({backend_name}, id {device_id})")
 
     def toggle_serial(self):
         if self.serial_connection and self.serial_connection.is_open:
@@ -607,6 +641,7 @@ class WheelMonitor(QMainWindow):
     def closeEvent(self, event):
         if self.serial_connection and self.serial_connection.is_open:
             self.serial_connection.close()
+        self.backend.close()
         pygame.quit()
         event.accept()
 

@@ -2,7 +2,7 @@
 
 This directory contains the macOS version of WheelMonitor for the Thrustmaster T98 Ferrari 296 GTB racing wheel.
 
-The current macOS app uses Qt/PySide6 for the interface and `pygame`/SDL for controller input. The older Tk prototype is kept as `wheel_monitor_mac.py`, but the distributed app and source launcher use `wheel_monitor_mac_qt.py`.
+The current macOS app uses Qt/PySide6 for the interface. It reads the T98 directly through macOS IOKit and retains `pygame`/SDL as a fallback. The older Tk prototype is kept as `wheel_monitor_mac.py`, but the distributed app and source launcher use `wheel_monitor_mac_qt.py`.
 
 ## Current Distribution
 
@@ -45,6 +45,13 @@ cd mac
 ./build_mac_app.command
 ```
 
+The build includes a local PyInstaller workaround that extracts the arm64
+slice from universal Mach-O files without Apple's `lipo` command. The bundled
+PySide6 and pygame binaries already use relocatable loader paths. The helper
+preserves those paths and rewrites the few remaining absolute dependencies to
+`@loader_path`-relative locations instead of invoking `install_name_tool`.
+Building the app therefore does not require accepting the Xcode license.
+
 The build script creates:
 
 ```text
@@ -69,7 +76,9 @@ Each payload value is a little-endian `uint16_t`.
 
 ## Controller Input Notes
 
-- Controller input is read through `pygame`, which uses SDL on macOS.
+- T98 controller input is read directly through IOKit. This avoids relying on the high-level GameController API, which may not list the wheel.
+- On first launch, allow `WheelMonitorMac`, Terminal, iTerm, VS Code, or the relevant Python launcher under **System Settings > Privacy & Security > Input Monitoring**, then fully quit and reopen it.
+- `pygame`/SDL remains available as a fallback for other game controllers.
 - `SDL_JOYSTICK_HIDAPI` is disabled in the Qt app to avoid a crash observed when connecting the T98 wheel.
 - A hidden pygame display is initialized so `pygame.event.pump()` keeps wheel, pedal, button, and D-pad values updating after startup.
 - If steering, brake, accelerator, or D-pad values are mapped differently on another machine, adjust the constants near the top of `wheel_monitor_mac_qt.py`.

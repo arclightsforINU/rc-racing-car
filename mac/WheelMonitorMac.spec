@@ -1,5 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+from pyinstaller_no_lipo import install as install_no_lipo
+
+
+install_no_lipo()
 
 a = Analysis(
     ['wheel_monitor_mac_qt.py'],
@@ -46,10 +50,12 @@ app = BUNDLE(
     coll,
     name='WheelMonitorMac.app',
     icon=None,
-    bundle_identifier='kr.ac.inu.WheelMonitorMac',
+    bundle_identifier='kr.ac.inu.wheelmonitor.mac',
     info_plist={
         'CFBundleDisplayName': 'WheelMonitorMac',
         'CFBundleName': 'WheelMonitorMac',
+        'CFBundleShortVersionString': '1.0.1',
+        'CFBundleVersion': '1.0.1',
         'NSHighResolutionCapable': 'True',
     },
 )
