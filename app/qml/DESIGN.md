@@ -158,7 +158,7 @@ A Python `None` in a map reaches QML as `undefined`, not `null`: where a value b
 - ports [{device, description, kind: arduino|bluetooth|other, notCar (the incoming Bluetooth port)}], runs [{path, name, sizeKb}],
   runDetail (after selectRun: path, error, name, started, durationS, frames, trip, t[], output[],
   steering[], rear[], gear[]), series {output, steering, accel, brake, rear: last 30 s at 10 Hz}.
-- settings: language, theme, volume, drive_sound (engine|electric|off), drive_volume (the drive sound's level), touch_sounds, wheel, port, interval_ms, camera, camera_host,
+- settings: language, theme, volume, drive_sound (electric|electric_soft|engine|off), drive_volume (the drive sound's level), touch_sounds, wheel, port, interval_ms, camera, camera_host,
   camera_greeting, fullscreen, problems, error. session: firstRun, user {id,name,role,color,hasFace} (absent, i.e. undefined in QML, for a guest or before sign-in; never compare with `=== null`),
   guest, mayDrive, active, admin, canChangeUser (false while the car is driving: present, live,
   ignition on, gear not P), changeUserBlocker ("gear" or ""), users [...], problems, error. night (bool).

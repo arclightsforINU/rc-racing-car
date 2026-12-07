@@ -33,7 +33,7 @@ ColumnLayout {
     SettingRow {
         title: section.txt["settings.driveSound"]
         Segmented {
-            options: ["electric", "engine", "off"].map(v => ({ value: v, label: section.txt["settings.driveSound." + v] }))
+            options: ["electric", "electric_soft", "engine", "off"].map(v => ({ value: v, label: section.txt["settings.driveSound." + v] }))
             value: section.settings.drive_sound
             onActivated: (v) => backend.setSetting("drive_sound", v)
         }

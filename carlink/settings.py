@@ -15,7 +15,7 @@ from . import paths
 
 LANGUAGES = ("ko", "en")
 THEMES = ("dark", "light", "headlights")  # "headlights": dark while the car's headlights are on
-DRIVE_SOUNDS = ("electric", "engine", "off")  # carlink.sound.DRIVE_SOUNDS has the sounds of each
+DRIVE_SOUNDS = ("electric", "electric_soft", "engine", "off")  # carlink.sound.DRIVE_SOUNDS has the sounds of each
 
 
 @dataclass(frozen=True)

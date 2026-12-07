@@ -42,6 +42,7 @@ class DriveSound:
 # The keys are settings.DRIVE_SOUNDS (tests/test_sound_files.py compares them).
 DRIVE_SOUNDS = {
     "electric": DriveSound("electric", False, 0.8, ("motor_start",), ("motor_stop",)),
+    "electric_soft": DriveSound("electric_soft", False, 0.8, ("motor_start_soft",), ("motor_stop_soft",)),
     "engine": DriveSound("engine", True, 1.0, ("engine_start",), ("engine_stop",)),
     "off": DriveSound(None, False, 0.0, (), ()),
 }

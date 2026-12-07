@@ -6,11 +6,14 @@ that sound.PygameAudio keeps feeding to the mixer. Pure numpy, so it is tested w
 The electric voice is modelled on the Porsche Mission R, an electric GT racer whose sound is its
 drivetrain itself: the e-motor's whine, rising with the road speed in one long sweep (it has one gear),
 and the whine of its straight-cut gears, which grows with the torque and rattles at the shaft rate.
-Under them a low body comes in with the throttle, and wind grows with the speed.
+Under them a low body comes in with the throttle, and wind grows with the speed. Its soft tone is the same
+drivetrain with the upper partials turned down: the motor's third and fifth orders, the gear mesh (the
+highest whine) and the throttle's grit, which adds harmonics of its own.
 """
 from __future__ import annotations
 
 import wave
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Optional, Protocol, Sequence, Tuple
 
@@ -25,18 +28,27 @@ THROTTLE_FLOOR = 0.6
 # that is not a whole number, so the two whines stay apart), and the shaft rate the mesh rattles at.
 MOTOR_LOW_HZ = 130.0
 MOTOR_HIGH_HZ = 1500.0
-MOTOR_ORDERS = ((1, 1.0), (2, 0.4), (3, 0.22), (5, 0.08))
 GEAR_MESH = 2.71
 GEAR_RATTLE = 0.3
 SHAFT_DIVIDER = 6.0
 STANDBY = 0.12          # the motor's hum at a standstill, of its level on the move
 # The electric voice's parts, before the soft clipping: motor whine, gear mesh, low body, wind.
 WHINE_LEVEL = 0.5
-MESH_LEVEL = 0.35
 BODY_LEVEL = 0.45
 WIND_LEVEL = 0.2
 GRIT = 2.5              # how much harder the soft clipping bites at full throttle
-ELECTRIC_GAIN = 0.31    # -22 LUFS at full speed and throttle, as the other loops (tests/test_drive_voice.py)
+
+
+@dataclass(frozen=True)
+class ElectricTone:
+    orders: Tuple[Tuple[int, float], ...]   # the motor whine's orders and their amplitudes
+    mesh_level: float
+    grit: float
+    gain: float             # -22 LUFS at full speed and throttle, as the other loops (tests/test_drive_voice.py)
+
+
+MISSION_R = ElectricTone(((1, 1.0), (2, 0.4), (3, 0.22), (5, 0.08)), mesh_level=0.35, grit=GRIT, gain=0.31)
+MISSION_R_SOFT = ElectricTone(((1, 1.0), (2, 0.4), (3, 0.1), (5, 0.02)), mesh_level=0.2, grit=1.2, gain=0.255)
 
 # Engine: idle (revs 0) to the limiter (revs 1) in octaves of the recording's pitch, and the crossfade
 # that makes the recording loop without a seam. Read up to 2 ** ENGINE_OCTAVES times as fast, the recording
@@ -124,9 +136,9 @@ def low_pass(loop: np.ndarray, cutoff_hz: float, rate: int) -> np.ndarray:
     return np.fft.irfft(spectrum, len(loop))
 
 
-def saturate(signal: np.ndarray, load: np.ndarray) -> np.ndarray:
+def saturate(signal: np.ndarray, load: np.ndarray, grit: float) -> np.ndarray:
     """Soft clipping that bites harder on the throttle, so pressing adds grit; quiet parts pass unchanged."""
-    drive = 1.0 + GRIT * load
+    drive = 1.0 + grit * load
     return np.tanh(drive * signal) / drive
 
 
@@ -137,9 +149,10 @@ def throttle_level(load: np.ndarray) -> np.ndarray:
 class ElectricVoice:
     """revs: road speed over the top speed, 0 at a standstill (an electric motor has no idle)."""
 
-    def __init__(self, rate: int = RATE) -> None:
+    def __init__(self, tone: ElectricTone, rate: int = RATE) -> None:
+        self._tone = tone
         self._controls = _Controls()
-        self._motor = [(_Oscillator(rate), order, amp) for order, amp in MOTOR_ORDERS]
+        self._motor = [(_Oscillator(rate), order, amp) for order, amp in tone.orders]
         self._gear = _Oscillator(rate)
         self._shaft = _Oscillator(rate)
         self._body = _Oscillator(rate)
@@ -157,10 +170,10 @@ class ElectricVoice:
         mesh = (np.sin(self._gear(GEAR_MESH * hz)) * (1.0 + GEAR_RATTLE * np.sin(self._shaft(hz / SHAFT_DIVIDER))))
         body = np.sin(self._body(hz / 2))
         signal = (WHINE_LEVEL * (STANDBY + (1.0 - STANDBY) * motion) * whine
-                  + MESH_LEVEL * motion * (0.2 + 0.8 * load_) * mesh
+                  + self._tone.mesh_level * motion * (0.2 + 0.8 * load_) * mesh
                   + BODY_LEVEL * motion * load_ * body
                   + WIND_LEVEL * spin ** 2 * self._wind(np.ones(frames)))
-        return ELECTRIC_GAIN * level_ * throttle_level(load_) * saturate(0.7 * signal, load_)
+        return self._tone.gain * level_ * throttle_level(load_) * saturate(0.7 * signal, load_, self._tone.grit)
 
 
 class EngineVoice:
@@ -180,7 +193,7 @@ class EngineVoice:
     def render(self, frames: int, revs: float, load: float, level: float) -> np.ndarray:
         revs_, load_, level_ = self._controls(frames, revs, load, level)
         signal = self._read(self._step * 2 ** (ENGINE_OCTAVES * revs_))
-        return ENGINE_GAIN * level_ * throttle_level(load_) * saturate(0.35 * signal, load_)
+        return ENGINE_GAIN * level_ * throttle_level(load_) * saturate(0.35 * signal, load_, GRIT)
 
 
 def read_recording(name: str) -> Tuple[np.ndarray, int]:
@@ -192,7 +205,8 @@ def read_recording(name: str) -> Tuple[np.ndarray, int]:
 def make_voices(rate: int = RATE) -> Dict[str, Voice]:
     """The voices by the name sound.DRIVE_SOUNDS gives them."""
     recording, recording_rate = read_recording("engine.wav")
-    return {"engine": EngineVoice(recording, recording_rate, rate), "electric": ElectricVoice(rate)}
+    return {"engine": EngineVoice(recording, recording_rate, rate), "electric": ElectricVoice(MISSION_R, rate),
+            "electric_soft": ElectricVoice(MISSION_R_SOFT, rate)}
 
 
 def perform(voice: Voice, score: Sequence[Tuple[float, float, float]], block: int = 256) -> np.ndarray:

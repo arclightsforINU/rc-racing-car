@@ -92,13 +92,15 @@ fanfares. Run the script to rewrite the WAV files and print each file's length, 
   does not mute it.
 - Ignition on: a short "ready" chime, plus the drive sound's start sound. Ignition off: a falling
   power-down chime, plus its stop sound.
-- Drive sound (Settings > Sound): Electric (the default), Engine or Off (chimes only). The car reports no
+- Drive sound (Settings > Sound): Electric (the default), Soft electric, Engine or Off (chimes only). The car reports no
   speed, so the revs come from a virtual drivetrain: road speed follows the output at the pull of the
   gear, and pressing harder lifts the revs ahead of the speed, makes the sound louder and adds grit.
   - Electric is modelled on the Porsche Mission R, an electric GT racer whose sound is its drivetrain:
     the motor's whine rises with the road speed in one long sweep whatever the gear, the straight-cut
     gears whine and rattle more under load, a low body comes in with the throttle, and wind grows with
     the speed. Lifting off, the whine falls with the speed; standing, the motor only hums.
+  - Soft electric is the same drivetrain with the upper partials turned down (the motor's third and
+    fifth orders, the gear whine and the throttle's grit), at the same loudness.
   - Engine is a real recording (below) read faster or slower: the revs follow the gear's ratio, so first
     revs up quickly and third slowly, an upshift drops the revs and a downshift raises them, and a gear
     change dips the throttle briefly. The start sound cranks and catches; the stop sound runs down.
@@ -296,7 +298,7 @@ Yuna and Samantha (`carlink/sounds/generate_voice.py`), whose licence allows per
 - 핸들 버튼 7은 주행 화면과 핸들 화면을 오가고, 버튼 8은 주행 화면 오른쪽 정보(남은 시간, 이번 주행, 주변 거리)를 넘기며, 버튼 6은 경적입니다(차 부저와 노트북에서 함께 울림). F11은 전체 화면입니다.
 - HC-06(블루투스)은 공장 속도 9600을 `AT+BAUD8`로 115200으로 바꿔야 합니다. 페어링 PIN은 1234이고, 포트는 송신(Outgoing) 포트(맥은 `/dev/cu.HC-06`)를 고릅니다. 자세한 순서는 영어 본문의 "HC-06 setup"을 보세요. 통신 속도는 115200으로 고정입니다.
 - 연결할 때마다 `~/WheelMonitor/logs/`에 주행 기록이 남고, 기록 화면에서 다시 볼 수 있습니다.
-- 프로그램을 켜면 약 3.7초의 시작음이 한 번 납니다. 설정 > 소리에서 주행음(전기 / 엔진 / 끔)을 고를 수 있고(기본은 포르쉐 미션 R을 본뜬 전기 모터음, 속도에 따라 음이 끊김 없이 올라감), 후진 주차 경고음은 주행 화면의 거리 구간(100-61 cm 느린 삑, 60-31 cm 빠른 삑, 30 cm 이하 연속음)과 같습니다.
+- 프로그램을 켜면 약 3.7초의 시작음이 한 번 납니다. 설정 > 소리에서 주행음(전기 / 부드러운 전기 / 엔진 / 끔)을 고를 수 있고(기본은 포르쉐 미션 R을 본뜬 전기 모터음, 속도에 따라 음이 끊김 없이 올라감. 부드러운 전기는 같은 소리에서 높은 배음과 기어 소리를 줄이고 크기는 같게 맞춘 것), 후진 주차 경고음은 주행 화면의 거리 구간(100-61 cm 느린 삑, 60-31 cm 빠른 삑, 30 cm 이하 연속음)과 같습니다.
 - 로그인, PIN 틀림, 잠김, 게스트, 로그아웃마다 노트북 소리가 나고, 차가 연결되어 있으면 차 부저 멜로디와 LCD 문구(이름 포함)도 나옵니다.
 - 2단계 카메라를 켜면 카메라 화면에서 영상, 녹화, 사진, 카메라 설정을 다룹니다. 주차 중 등록된 사람이 차 앞에 서면 차가 인사합니다(로그인은 아님).
 - 차 혼자 하는 동작: 시동을 켜면 올라가는 멜로디, 양쪽 깜빡이 한 번, 전조등이 1초 동안 상향 밝기까지 올라갔다가 제 밝기로 내려오고 LCD에 READY가 2초 나옵니다. 시동을 끄면 같은 멜로디가 내려가고, 켜져 있던 전조등은 12초 동안 하향 밝기로 남았다가 1.5초에 걸쳐 꺼집니다. 브레이크를 70% 넘게 밟으면 브레이크등이 초당 4번 깜빡이고, 그렇게 달리던 차가 서면 가속 페달을 10% 넘게 밟거나 비상등 버튼을 누를 때까지 비상등이 켜집니다. 로그아웃 깜빡임은 P단에서만 합니다. 시간과 밝기는 `software/rc_car/settings.h`에 있습니다.

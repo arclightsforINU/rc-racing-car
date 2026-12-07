@@ -25,7 +25,8 @@ from typing import Dict, Sequence, Tuple
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # carlink, when run as a script
-from carlink.drive_voice import ElectricVoice, EngineVoice, perform, read_recording  # noqa: E402
+from carlink.drive_voice import (MISSION_R, MISSION_R_SOFT, ElectricTone, ElectricVoice, EngineVoice,  # noqa: E402
+                                 perform, read_recording)
 from carlink.sound import IDLE_REVS  # noqa: E402
 
 RATE = 44100
@@ -305,19 +306,19 @@ def engine_stop() -> np.ndarray:
     return perform(engine_voice(), [(IDLE_REVS - 0.4 * s ** 0.7, 0.0, np.exp(-s / 0.35)) for s in t], VOICE_BLOCK)
 
 
-def motor_start() -> np.ndarray:
+def motor_start(tone: ElectricTone) -> np.ndarray:
     """The motor spins up under power, as a racer's does on a blip at the line, and coasts back to rest."""
     t = score_times(1.2)
     spin = 0.4 * (t / 0.45).clip(0, 1) ** 1.5 * np.exp(-np.maximum(t - 0.45, 0) / 0.25)
     score = [(s, float(at < 0.45), 1.0) for s, at in zip(spin, t)]
-    return fit(room(perform(ElectricVoice(), score, VOICE_BLOCK), 0.5, 0.25, 0.3), 1.5, 0.3)
+    return fit(room(perform(ElectricVoice(tone), score, VOICE_BLOCK), 0.5, 0.25, 0.3), 1.5, 0.3)
 
 
-def motor_stop() -> np.ndarray:
+def motor_stop(tone: ElectricTone) -> np.ndarray:
     """The motor's whine winding down as the power goes off."""
     t = score_times(1.1)
     score = [(0.25 * np.exp(-at / 0.3), 0.0, np.exp(-at / 0.45)) for at in t]
-    return fit(room(perform(ElectricVoice(), score, VOICE_BLOCK), 0.5, 0.25, 0.3), 1.4, 0.3)
+    return fit(room(perform(ElectricVoice(tone), score, VOICE_BLOCK), 0.5, 0.25, 0.3), 1.4, 0.3)
 
 
 # Group loudness in LUFS; the planner's volumes scale from here. Alerts are loudest, the small
@@ -326,7 +327,8 @@ LEVEL_GROUPS: Dict[str, Tuple[float, Tuple[str, ...]]] = {
     "alarm": (-15.0, ("alert", "horn")),
     "cue": (-18.0, ("chime", "ready", "power_down", "reverse", "welcome", "greet", "goodbye", "denied", "locked",
                     "rear_beep_slow", "rear_beep_fast", "rear_tone")),
-    "swell": (-20.0, ("startup", "engine_start", "engine_stop", "motor_start", "motor_stop")),
+    "swell": (-20.0, ("startup", "engine_start", "engine_stop", "motor_start", "motor_stop", "motor_start_soft",
+                      "motor_stop_soft")),
     "detail": (-26.0, ("shift", "turn_tick", "turn_tock")),
 }
 TARGET_LUFS = {name: lufs for lufs, names in LEVEL_GROUPS.values() for name in names}
@@ -340,8 +342,10 @@ def recipes() -> Dict[str, np.ndarray]:
         "power_down": power_down(),
         "engine_start": engine_start(),
         "engine_stop": engine_stop(),
-        "motor_start": motor_start(),
-        "motor_stop": motor_stop(),
+        "motor_start": motor_start(MISSION_R),
+        "motor_stop": motor_stop(MISSION_R),
+        "motor_start_soft": motor_start(MISSION_R_SOFT),
+        "motor_stop_soft": motor_stop(MISSION_R_SOFT),
         "shift": shift(),
         "reverse": reverse(),
         "horn": horn(),

@@ -73,6 +73,7 @@ def test_first_state_is_a_baseline_without_edge_sounds(planner, audio):
 @pytest.mark.parametrize("mode, start, stop", [
     ("engine", ["ready", "engine_start"], ["power_down", "engine_stop"]),
     ("electric", ["ready", "motor_start"], ["power_down", "motor_stop"]),
+    ("electric_soft", ["ready", "motor_start_soft"], ["power_down", "motor_stop_soft"]),
     ("off", ["ready"], ["power_down"]),
 ])
 def test_ignition_plays_the_chime_and_the_mode_layer_on_each_edge(audio, mode, start, stop):
@@ -173,7 +174,7 @@ def test_the_drive_voice_plays_only_with_ignition_and_a_live_car(planner, audio)
     assert audio.named("start") == [] and audio.named("stop") == [] and audio.named("volume") == []
 
 
-@pytest.mark.parametrize("mode", ["electric", "engine"])
+@pytest.mark.parametrize("mode", ["electric", "electric_soft", "engine"])
 def test_each_drive_sound_plays_its_own_voice_and_fades_it_in_under_the_start_sound(audio, mode):
     planner = SoundPlanner(audio, drive_sound=mode)
     fade = DRIVE_SOUNDS[mode].fade_in_s
