@@ -30,6 +30,10 @@ python3 -m pip install -r requirements.txt
 python3 wheel_monitor_mac_qt.py
 ```
 
+`requirements.txt` includes `pygame-ce` (the community edition of pygame, imported as `pygame`; it has wheels for current Python releases), which the car sound also uses. The car link, dashboard and sound live in `../carlink/` (shared with the Windows program); see the top-level README.
+
+Sound: `RunWheelMonitor.command` exports `SDL_AUDIODRIVER=dummy`, so a program started with it is silent and the dashboard says "Sound off: SDL_AUDIODRIVER=dummy". The other launchers and `python3 wheel_monitor_mac_qt.py` leave the audio driver alone.
+
 You can also double-click:
 
 ```text
@@ -66,7 +70,7 @@ mac/WheelMonitorMac.app.zip
 
 ## Serial Protocol
 
-The macOS version uses the same 14-byte serial protocol as the Windows version and the existing Arduino sketch can be used unchanged.
+The macOS version uses the same 14-byte serial protocol as the Windows version and the existing Arduino sketch can be used unchanged. The car's 24-byte status frames (`A5 5A ... 5A A5`) are read by `carlink/protocol.py`.
 
 ```text
 [AA 55][steering][brake][accelerator][buttons][d-pad][55 AA]

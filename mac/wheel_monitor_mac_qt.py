@@ -1,6 +1,5 @@
 import math
 import os
-import struct
 import sys
 import time
 import traceback
@@ -10,13 +9,16 @@ from pathlib import Path
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 os.environ.setdefault("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1")
 os.environ.setdefault("SDL_JOYSTICK_HIDAPI", "0")
-os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
 import serial
 from serial.tools import list_ports
 
 from macos_hid import K_IOHID_ACCESS_GRANTED, MacHIDControllerBackend, MacHIDError
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from carlink import dashboard
+from carlink.session import Session
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
@@ -32,14 +34,14 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
 
 JOY_POVCENTERED = 0xFFFF
-SERIAL_START_MARKER = b"\xAA\x55"
-SERIAL_END_MARKER = b"\x55\xAA"
+LANGUAGE = "en"
 
 STEERING_AXIS = 0
 BRAKE_AXIS = 1
@@ -298,24 +300,99 @@ class PovView(QWidget):
         painter.drawText(0, height - 28, width, 20, Qt.AlignCenter, f"Raw: {self.raw}   Angle: {angle_text}")
 
 
+def styled_label(size, color, background, family="Arial", bold=False):
+    label = QLabel()
+    label.setAlignment(Qt.AlignCenter)
+    label.setFont(QFont(family, size, QFont.Bold if bold else QFont.Normal))
+    label.setStyleSheet(f"QLabel {{ color: {color}; background: {background}; }}")
+    return label
+
+
+class DashboardPanel(QGroupBox):
+    """Draws a carlink DashboardView; all values and colours come from the model."""
+
+    BACKGROUND = "#171a1f"
+    TILE_BACKGROUND = "#252930"
+
+    def __init__(self):
+        super().__init__("Dashboard")
+        self.setStyleSheet("QGroupBox { font-weight: bold; }")
+        layout = QVBoxLayout(self)
+        self.banner = styled_label(16, "white", self.BACKGROUND, bold=True)
+        self.banner.setMinimumHeight(34)
+        layout.addWidget(self.banner)
+        hero = QWidget()
+        hero.setStyleSheet(f"background: {self.BACKGROUND};")
+        hero_layout = QVBoxLayout(hero)
+        self.hero_caption = styled_label(14, "#aeb6c2", self.BACKGROUND)
+        self.hero_value = styled_label(72, "white", self.BACKGROUND, family="Menlo", bold=True)
+        hero_layout.addWidget(self.hero_caption)
+        hero_layout.addWidget(self.hero_value)
+        layout.addWidget(hero)
+        tile_row = QHBoxLayout()
+        self.tiles = []
+        for _ in range(5):
+            tile = QWidget()
+            tile.setStyleSheet(f"background: {self.TILE_BACKGROUND};")
+            tile_layout = QVBoxLayout(tile)
+            caption = styled_label(11, "#aeb6c2", self.TILE_BACKGROUND)
+            value = styled_label(26, "white", self.TILE_BACKGROUND, family="Menlo", bold=True)
+            tile_layout.addWidget(caption)
+            tile_layout.addWidget(value)
+            tile_row.addWidget(tile, 1)
+            self.tiles.append((caption, value))
+        layout.addLayout(tile_row)
+        lamp_grid = QGridLayout()
+        self.lamps = []
+        for row, lamps in enumerate(dashboard.LAMP_ROWS):
+            for column in range(len(lamps)):
+                lamp = QLabel()
+                lamp.setAlignment(Qt.AlignCenter)
+                lamp.setMinimumHeight(40)
+                lamp.setFont(QFont("Arial", 10, QFont.Bold))
+                lamp_grid.addWidget(lamp, row, column)
+                self.lamps.append(lamp)
+        layout.addLayout(lamp_grid)
+        self.notes = QLabel()
+        self.notes.setStyleSheet("color: #aa3333;")
+        layout.addWidget(self.notes)
+        layout.addStretch(1)
+
+    def render(self, view):
+        self.banner.setText(view.banner)
+        self.banner.setStyleSheet(
+            f"QLabel {{ color: white; background: {view.banner_color or self.BACKGROUND}; }}")
+        self.hero_caption.setText(view.hero.caption)
+        self.hero_value.setText(view.hero.text)
+        for (caption, value), field in zip(self.tiles, view.tiles):
+            caption.setText(field.caption)
+            value.setText(field.text)
+        lamps = [lamp for row in view.lamp_rows for lamp in row]
+        for widget, lamp in zip(self.lamps, lamps):
+            widget.setText(lamp.label)
+            widget.setStyleSheet(
+                f"QLabel {{ background: {lamp.color}; color: {lamp.text_color}; border: 1px solid #555; }}")
+        self.notes.setText("   ".join(view.notes))
+
+
 class WheelMonitor(QMainWindow):
     def __init__(self):
         super().__init__()
         self.backend = ControllerBackend()
+        self.session = Session.create()
+        if self.session.audio_error:
+            write_log(f"Sound is off: {self.session.audio_error}")
         self.device_id = None
         self.controller_devices = {}
         self.port_devices = {}
-        self.serial_connection = None
-        self.last_serial_send = 0.0
-        self.latest_packet_values = (0, 0, 0, 0, JOY_POVCENTERED)
-        self.tx_count = 0
-        self.rx_count = 0
-        self.rx_buffer = bytearray()
+        self.wheel_reading = None
         self.next_controller_refresh = 0.0
+        self.shown_view = None
+        self.rendered_dashboard = None
 
         self.setWindowTitle("Racing Wheel Input Monitor")
-        self.resize(900, 900)
-        self.setMinimumSize(800, 820)
+        self.resize(900, 940)
+        self.setMinimumSize(800, 860)
         self.build_ui()
         self.refresh_controllers()
         self.refresh_serial_ports()
@@ -344,12 +421,15 @@ class WheelMonitor(QMainWindow):
         self.refresh_controller_button.clicked.connect(self.refresh_controllers)
         self.status = QLabel("Searching for a device...")
         self.status.setWordWrap(True)
+        self.view_button = QPushButton()
+        self.view_button.clicked.connect(lambda: self.session.toggle_dashboard())
         hid_layout.addWidget(QLabel("Selection mode"), 0, 0)
         hid_layout.addWidget(self.mode_combo, 0, 1)
         hid_layout.addWidget(QLabel("Device"), 0, 2)
         hid_layout.addWidget(self.controller_combo, 0, 3)
         hid_layout.addWidget(self.refresh_controller_button, 0, 4)
-        hid_layout.addWidget(self.status, 1, 0, 1, 5)
+        hid_layout.addWidget(self.status, 1, 0, 1, 4)
+        hid_layout.addWidget(self.view_button, 1, 4)
         hid_layout.setColumnStretch(3, 1)
         layout.addWidget(hid)
 
@@ -381,17 +461,23 @@ class WheelMonitor(QMainWindow):
         serial_values = QHBoxLayout()
         tx_box = self.group("Sent values (TX)")
         tx_layout = QVBoxLayout(tx_box)
-        self.tx_label = QLabel("No data has been sent yet.")
+        self.tx_label = QLabel()
+        self.tx_label.setWordWrap(True)
         self.tx_label.setFont(QFont("Menlo", 9))
         tx_layout.addWidget(self.tx_label)
         rx_box = self.group("Received values (RX)")
         rx_layout = QVBoxLayout(rx_box)
-        self.rx_label = QLabel("Waiting for a valid 14-byte frame.")
+        self.rx_label = QLabel()
+        self.rx_label.setWordWrap(True)
         self.rx_label.setFont(QFont("Menlo", 9))
         rx_layout.addWidget(self.rx_label)
         serial_values.addWidget(tx_box)
         serial_values.addWidget(rx_box)
         layout.addLayout(serial_values)
+
+        self.wheel_view = QWidget()
+        wheel_layout = QVBoxLayout(self.wheel_view)
+        wheel_layout.setContentsMargins(0, 0, 0, 0)
 
         steering_box = self.group("Steering")
         steering_layout = QHBoxLayout(steering_box)
@@ -401,7 +487,7 @@ class WheelMonitor(QMainWindow):
         steering_layout.addWidget(self.paddle_left)
         steering_layout.addWidget(self.steering, 1)
         steering_layout.addWidget(self.paddle_right)
-        layout.addWidget(steering_box)
+        wheel_layout.addWidget(steering_box)
 
         controls = QHBoxLayout()
         self.l2 = ActiveLabel("L2\nButton 10")
@@ -421,7 +507,7 @@ class WheelMonitor(QMainWindow):
         controls.addWidget(face_box, 1)
         self.r2 = ActiveLabel("R2\nButton 9")
         controls.addWidget(self.r2)
-        layout.addLayout(controls)
+        wheel_layout.addLayout(controls)
 
         center_box = self.group("Center controls")
         center_layout = QHBoxLayout(center_box)
@@ -436,7 +522,7 @@ class WheelMonitor(QMainWindow):
             center_layout.addWidget(widget)
             if number is not None:
                 self.center_buttons[number] = widget
-        layout.addWidget(center_box)
+        wheel_layout.addWidget(center_box)
 
         pedals = QHBoxLayout()
         self.brake_bar = PedalBar("#e04b4b")
@@ -449,7 +535,13 @@ class WheelMonitor(QMainWindow):
         accel_layout.addWidget(self.accel_bar)
         pedals.addWidget(brake_box)
         pedals.addWidget(accel_box)
-        layout.addLayout(pedals)
+        wheel_layout.addLayout(pedals)
+
+        self.dashboard_panel = DashboardPanel()
+        self.views = QStackedWidget()
+        self.views.addWidget(self.wheel_view)
+        self.views.addWidget(self.dashboard_panel)
+        layout.addWidget(self.views, 1)
 
         footer = QLabel("Copyright © 2026 Jinseong Lee, WCL, INU")
         footer.setAlignment(Qt.AlignCenter)
@@ -518,9 +610,8 @@ class WheelMonitor(QMainWindow):
         write_log(f"Connected controller: {name} ({backend_name}, id {device_id})")
 
     def toggle_serial(self):
-        if self.serial_connection and self.serial_connection.is_open:
-            self.serial_connection.close()
-            self.serial_connection = None
+        if self.session.snapshot().running:
+            self.session.disconnect()
             self.serial_button.setText("Connect")
             self.serial_status.setText("Disconnected")
             return
@@ -533,75 +624,32 @@ class WheelMonitor(QMainWindow):
             interval = int(self.interval_edit.text())
             if baud <= 0 or interval < 1:
                 raise ValueError("Baudrate and interval must be positive.")
-            self.serial_connection = serial.Serial(device, baudrate=baud, timeout=0, write_timeout=0.1)
-            self.last_serial_send = 0
+            self.session.connect(device, baud, interval / 1000)
             self.serial_button.setText("Disconnect")
-            self.serial_status.setText(f"Connected: {device} @ {baud} baud / {interval}ms")
         except (ValueError, serial.SerialException) as error:
-            self.serial_connection = None
             QMessageBox.critical(self, "Serial connection error", str(error))
 
-    def service_serial(self):
-        connection = self.serial_connection
-        if not connection or not connection.is_open:
+    def update_car(self):
+        snapshot = self.session.update(self.wheel_reading)
+        self.tx_label.setText(dashboard.tx_text(snapshot, LANGUAGE))
+        self.rx_label.setText(dashboard.rx_text(snapshot, LANGUAGE))
+        if snapshot.running:
+            self.serial_status.setText(dashboard.link_status_text(snapshot, LANGUAGE)[0])
+        self.show_view(self.session.show_dashboard)
+        view = dashboard.build_view(snapshot, LANGUAGE, self.session.audio_error, self.session.log_error)
+        if view != self.rendered_dashboard:
+            self.rendered_dashboard = view
+            self.dashboard_panel.render(view)
+
+    def show_view(self, show_dashboard):
+        if show_dashboard == self.shown_view:
             return
-        try:
-            now = time.monotonic()
-            interval = max(1, int(self.interval_edit.text())) / 1000
-            if now - self.last_serial_send >= interval:
-                payload = struct.pack("<5H", *self.latest_packet_values)
-                packet = SERIAL_START_MARKER + payload + SERIAL_END_MARKER
-                connection.write(packet)
-                self.tx_count += len(packet)
-                self.last_serial_send = now
-                steering, brake, accel, buttons, pov = self.latest_packet_values
-                self.tx_label.setText(
-                    self.format_packet_values(steering, brake, accel, buttons, pov) + "\n"
-                    f"14B: AA 55 | {payload.hex(' ').upper()} | 55 AA  /  total {self.tx_count} bytes"
-                )
-            waiting = connection.in_waiting
-            if waiting:
-                self.rx_count += waiting
-                self.rx_buffer.extend(connection.read(waiting))
-                self.parse_received_frames()
-        except (ValueError, serial.SerialException) as error:
-            try:
-                connection.close()
-            except serial.SerialException:
-                pass
-            self.serial_connection = None
-            self.serial_button.setText("Connect")
-            self.serial_status.setText(f"Serial error: {error}")
-
-    def parse_received_frames(self):
-        frame_size = 14
-        while True:
-            start = self.rx_buffer.find(SERIAL_START_MARKER)
-            if start < 0:
-                self.rx_buffer[:] = self.rx_buffer[-1:]
-                return
-            if start:
-                del self.rx_buffer[:start]
-            if len(self.rx_buffer) < frame_size:
-                return
-            if self.rx_buffer[12:14] != SERIAL_END_MARKER:
-                del self.rx_buffer[0]
-                continue
-            frame = bytes(self.rx_buffer[:frame_size])
-            del self.rx_buffer[:frame_size]
-            steering, brake, accel, buttons, pov = struct.unpack("<5H", frame[2:12])
-            self.rx_label.setText(
-                self.format_packet_values(steering, brake, accel, buttons, pov) + "\n"
-                f"14B: {frame.hex(' ').upper()}  /  total {self.rx_count} bytes"
-            )
-
-    def format_packet_values(self, steering, brake, accel, buttons, pov):
-        return (
-            f"Steering={steering}  Brake={brake}  Accelerator={accel}\n"
-            f"Buttons=0b{buttons:013b} ({buttons})  POV={pov}"
-        )
+        self.shown_view = show_dashboard
+        self.view_button.setText(dashboard.view_switch_caption(show_dashboard, LANGUAGE))
+        self.views.setCurrentWidget(self.dashboard_panel if show_dashboard else self.wheel_view)
 
     def poll(self):
+        self.wheel_reading = None
         try:
             if self.device_id is not None:
                 state = self.backend.read(self.device_id)
@@ -612,7 +660,7 @@ class WheelMonitor(QMainWindow):
                 else:
                     brake = (65535 - state.brake_raw) / 65535 * 100
                     accel = (65535 - state.accelerator_raw) / 65535 * 100
-                    self.latest_packet_values = (
+                    self.wheel_reading = (
                         state.steering,
                         65535 - state.brake_raw,
                         65535 - state.accelerator_raw,
@@ -633,14 +681,13 @@ class WheelMonitor(QMainWindow):
                     self.pov.set_raw(state.pov)
             elif time.monotonic() >= self.next_controller_refresh:
                 self.refresh_controllers()
-            self.service_serial()
+            self.update_car()
         except Exception:
             log_exception("Unexpected poll error")
             self.status.setText("Runtime error. See ~/Library/Logs/WheelMonitorMac.log")
 
     def closeEvent(self, event):
-        if self.serial_connection and self.serial_connection.is_open:
-            self.serial_connection.close()
+        self.session.close()
         self.backend.close()
         pygame.quit()
         event.accept()

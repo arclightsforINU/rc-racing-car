@@ -1,5 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+
 from pyinstaller_no_lipo import install as install_no_lipo
 
 
@@ -7,9 +9,9 @@ install_no_lipo()
 
 a = Analysis(
     ['wheel_monitor_mac_qt.py'],
-    pathex=[],
+    pathex=[os.path.join(SPECPATH, '..')],
     binaries=[],
-    datas=[],
+    datas=[(os.path.join(SPECPATH, '..', 'carlink', 'sounds', '*.wav'), 'carlink/sounds')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

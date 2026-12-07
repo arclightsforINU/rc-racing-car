@@ -3,19 +3,21 @@ from ctypes import wintypes
 import tkinter as tk
 from tkinter import ttk, messagebox
 import math
-import struct
-import time
+import sys
+from pathlib import Path
 
 import serial
 from serial.tools import list_ports
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from carlink import dashboard
+from carlink.session import Session
 
 
 MMSYSERR_NOERROR = 0
 JOYERR_NOERROR = 0
 JOY_RETURNALL = 0x000000FF
 JOY_POVCENTERED = 0xFFFF
-SERIAL_START_MARKER = b"\xAA\x55"
-SERIAL_END_MARKER = b"\x55\xAA"
 
 ENGLISH = {
     "레이싱 휠 입력 모니터": "Racing Wheel Input Monitor",
@@ -49,8 +51,7 @@ ENGLISH = {
     "버튼 8": "Button 8",
     "버튼 13": "Button 13",
     "장치를 찾는 중…": "Searching for a device…",
-    "아직 전송된 데이터가 없습니다.": "No data has been sent yet.",
-    "유효한 14바이트 프레임을 기다리는 중입니다.": "Waiting for a valid 14-byte frame.",
+    "계기판": "Dashboard",
     "연결 안 됨": "Not connected",
     "중립": "Centered",
 }
@@ -112,6 +113,61 @@ def list_controllers():
     return controllers
 
 
+class DashboardPanel(ttk.LabelFrame):
+    """Draws a carlink DashboardView; all values and colours come from the model."""
+
+    BACKGROUND = "#171a1f"
+    TILE_BACKGROUND = "#252930"
+
+    def __init__(self, parent):
+        super().__init__(parent, text="계기판", padding=8)
+        self.banner = tk.Label(self, bg=self.BACKGROUND, fg="white", height=1,
+                               font=("맑은 고딕", 16, "bold"))
+        self.banner.pack(fill="x")
+        hero = tk.Frame(self, bg=self.BACKGROUND)
+        hero.pack(fill="x", pady=(8, 8))
+        self.hero_caption = tk.Label(hero, bg=self.BACKGROUND, fg="#aeb6c2", font=("맑은 고딕", 14))
+        self.hero_caption.pack(pady=(10, 0))
+        self.hero_value = tk.Label(hero, bg=self.BACKGROUND, fg="white", font=("Consolas", 72, "bold"))
+        self.hero_value.pack(pady=(0, 10))
+        tile_row = tk.Frame(self)
+        tile_row.pack(fill="x")
+        self.tiles = []
+        for column in range(5):
+            tile = tk.Frame(tile_row, bg=self.TILE_BACKGROUND)
+            tile.grid(row=0, column=column, sticky="nsew", padx=3)
+            tile_row.columnconfigure(column, weight=1, uniform="tile")
+            caption = tk.Label(tile, bg=self.TILE_BACKGROUND, fg="#aeb6c2", font=("맑은 고딕", 11))
+            caption.pack(pady=(8, 0))
+            value = tk.Label(tile, bg=self.TILE_BACKGROUND, fg="white", font=("Consolas", 26, "bold"))
+            value.pack(pady=(0, 8))
+            self.tiles.append((caption, value))
+        lamp_grid = tk.Frame(self)
+        lamp_grid.pack(fill="x", pady=(10, 0))
+        self.lamps = []
+        for row, lamps in enumerate(dashboard.LAMP_ROWS):
+            for column in range(len(lamps)):
+                lamp = tk.Label(lamp_grid, width=10, height=2, relief="groove",
+                                font=("맑은 고딕", 10, "bold"))
+                lamp.grid(row=row, column=column, sticky="nsew", padx=3, pady=3)
+                lamp_grid.columnconfigure(column, weight=1, uniform="lamp")
+                self.lamps.append(lamp)
+        self.notes = tk.Label(self, fg="#aa3333", anchor="w", font=("맑은 고딕", 10))
+        self.notes.pack(fill="x", pady=(8, 0))
+
+    def render(self, view):
+        self.banner.config(text=view.banner, bg=view.banner_color or self.BACKGROUND)
+        self.hero_caption.config(text=view.hero.caption)
+        self.hero_value.config(text=view.hero.text)
+        for (caption, value), field in zip(self.tiles, view.tiles):
+            caption.config(text=field.caption)
+            value.config(text=field.text)
+        lamps = [lamp for row in view.lamp_rows for lamp in row]
+        for widget, lamp in zip(self.lamps, lamps):
+            widget.config(text=lamp.label, bg=lamp.color, fg=lamp.text_color)
+        self.notes.config(text="   ".join(view.notes))
+
+
 class WheelMonitor(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -120,14 +176,13 @@ class WheelMonitor(tk.Tk):
         self.minsize(800, 820)
         self.device_id = None
         self.language_var = tk.StringVar(value="한국어")
-        self.serial_connection = None
-        self.last_serial_send = 0.0
-        self.latest_packet_values = (0, 0, 0, 0, JOY_POVCENTERED)
-        self.tx_count = 0
-        self.rx_count = 0
-        self.tx_var = tk.StringVar(value="아직 전송된 데이터가 없습니다.")
-        self.rx_var = tk.StringVar(value="유효한 14바이트 프레임을 기다리는 중입니다.")
-        self.rx_buffer = bytearray()
+        self.session = Session.create()
+        self.wheel_reading = None
+        self.tx_var = tk.StringVar()
+        self.rx_var = tk.StringVar()
+        self.shown_view = None
+        self.rendered_dashboard = None
+        self.view_button_text = None
 
         style = ttk.Style(self)
         style.configure("Value.TLabel", font=("Consolas", 10))
@@ -142,6 +197,8 @@ class WheelMonitor(tk.Tk):
         )
         self.language_combo.pack(side="left", padx=(6, 0))
         self.language_combo.bind("<<ComboboxSelected>>", self.apply_language)
+        self.view_button = ttk.Button(language_bar, command=self.session.toggle_dashboard)
+        self.view_button.pack(side="right")
 
         hid_box = ttk.LabelFrame(self, text="HID 게임 컨트롤러", padding=8)
         hid_box.pack(fill="x", padx=14, pady=(14, 10))
@@ -198,7 +255,10 @@ class WheelMonitor(tk.Tk):
                   font=("Consolas", 9)).pack(anchor="w", fill="x")
         serial_values.columnconfigure((0, 1), weight=1, uniform="serial")
 
-        steering_box = ttk.LabelFrame(self, text="조향", padding=8)
+        self.wheel_view = ttk.Frame(self)
+        self.dashboard_panel = DashboardPanel(self)
+
+        steering_box = ttk.LabelFrame(self.wheel_view, text="조향", padding=8)
         steering_box.pack(fill="x", padx=14, pady=(0, 10))
         steering_row = ttk.Frame(steering_box)
         steering_row.pack(fill="x")
@@ -210,7 +270,7 @@ class WheelMonitor(tk.Tk):
         self.paddle_right.grid(row=0, column=2, sticky="nsew", padx=(8, 0))
         steering_row.columnconfigure(1, weight=1)
 
-        controls = ttk.Frame(self, padding=(14, 4, 14, 14))
+        controls = ttk.Frame(self.wheel_view, padding=(14, 4, 14, 14))
         controls.pack(fill="x")
         self.l2 = self.make_control_button(controls, "L2\n버튼 10")
         self.l2.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
@@ -235,7 +295,7 @@ class WheelMonitor(tk.Tk):
         self.r2.grid(row=0, column=3, sticky="nsew", padx=(10, 0))
         controls.columnconfigure((1, 2), weight=1)
 
-        center_controls = ttk.LabelFrame(self, text="중앙 컨트롤", padding=8)
+        center_controls = ttk.LabelFrame(self.wheel_view, text="중앙 컨트롤", padding=8)
         center_controls.pack(fill="x", padx=14, pady=(0, 10))
         center_specs = (
             ("L3\n버튼 11", 11), ("MODE", None), ("버튼 7", 7),
@@ -255,7 +315,7 @@ class WheelMonitor(tk.Tk):
                 self.center_buttons[number] = widget
             center_controls.columnconfigure(column, weight=1)
 
-        pedals = ttk.Frame(self, padding=(14, 0, 14, 10))
+        pedals = ttk.Frame(self.wheel_view, padding=(14, 0, 14, 10))
         pedals.pack(fill="x")
         self.brake_bar, self.brake_value = self.make_pedal(pedals, "브레이크  (Y축 · 반전)", "#e04b4b", 0)
         self.accel_bar, self.accel_value = self.make_pedal(pedals, "엑셀  (회전 R · 반전)", "#38b86a", 1)
@@ -275,6 +335,10 @@ class WheelMonitor(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.after(20, self.poll)
 
+    @property
+    def lang(self):
+        return "en" if self.language_var.get() == "English" else "ko"
+
     def t(self, korean):
         return ENGLISH.get(korean, korean) if self.language_var.get() == "English" else korean
 
@@ -292,10 +356,6 @@ class WheelMonitor(tk.Tk):
         self.hid_mode_var.set(modes[1] if was_manual else modes[0])
         self.controller_combo.config(state="readonly" if was_manual else "disabled")
 
-        if self.tx_count == 0:
-            self.tx_var.set(self.t("아직 전송된 데이터가 없습니다."))
-        if self.rx_count == 0:
-            self.rx_var.set(self.t("유효한 14바이트 프레임을 기다리는 중입니다."))
         self.refresh_controllers()
         self.refresh_serial_ports()
 
@@ -336,9 +396,8 @@ class WheelMonitor(tk.Tk):
         self.serial_status.config(text=status)
 
     def toggle_serial(self):
-        if self.serial_connection and self.serial_connection.is_open:
-            self.serial_connection.close()
-            self.serial_connection = None
+        if self.session.snapshot().running:
+            self.session.disconnect()
             self.serial_button.config(text=self.t("연결"))
             self.serial_status.config(text="Disconnected" if self.language_var.get() == "English" else "연결 해제됨",
                                       foreground="#aa3333")
@@ -354,86 +413,40 @@ class WheelMonitor(tk.Tk):
             interval = int(self.interval_var.get())
             if baud <= 0 or interval < 1:
                 raise ValueError
-            self.serial_connection = serial.Serial(device, baudrate=baud, timeout=0, write_timeout=0.1)
-            self.last_serial_send = 0
+            self.session.connect(device, baud, interval / 1000)
             self.serial_button.config(text=self.t("연결 해제"))
-            connected = "Connected" if self.language_var.get() == "English" else "연결됨"
-            self.serial_status.config(text=f"{connected}: {device} @ {baud} baud / {interval}ms",
-                                      foreground="#16833b")
         except (ValueError, serial.SerialException) as error:
-            self.serial_connection = None
             title = "Serial connection error" if self.language_var.get() == "English" else "시리얼 연결 오류"
             messagebox.showerror(title, str(error))
 
-    def service_serial(self):
-        connection = self.serial_connection
-        if not connection or not connection.is_open:
+    def update_car(self):
+        snapshot = self.session.update(self.wheel_reading)
+        lang = self.lang
+        self.tx_var.set(dashboard.tx_text(snapshot, lang))
+        self.rx_var.set(dashboard.rx_text(snapshot, lang))
+        if snapshot.running:
+            text, healthy = dashboard.link_status_text(snapshot, lang)
+            self.serial_status.config(text=text, foreground="#16833b" if healthy else "#aa3333")
+        self.show_view(self.session.show_dashboard)
+        view = dashboard.build_view(snapshot, lang, self.session.audio_error, self.session.log_error)
+        if view != self.rendered_dashboard:
+            self.rendered_dashboard = view
+            self.dashboard_panel.render(view)
+
+    def show_view(self, show_dashboard):
+        caption = dashboard.view_switch_caption(show_dashboard, self.lang)
+        if caption != self.view_button_text:
+            self.view_button_text = caption
+            self.view_button.config(text=caption)
+        if show_dashboard == self.shown_view:
             return
-        try:
-            now = time.monotonic()
-            interval = max(1, int(self.interval_var.get())) / 1000
-            if now - self.last_serial_send >= interval:
-                payload = struct.pack("<5H", *self.latest_packet_values)
-                packet = SERIAL_START_MARKER + payload + SERIAL_END_MARKER
-                connection.write(packet)
-                self.tx_count += len(packet)
-                self.last_serial_send = now
-                steering, brake, accel, buttons, pov = self.latest_packet_values
-                self.tx_var.set(
-                        self.format_packet_values(steering, brake, accel, buttons, pov) + "\n"
-                        f"14B: AA 55 | {payload.hex(' ').upper()} | 55 AA"
-                        f"  /  {'total' if self.language_var.get() == 'English' else '누적'} {self.tx_count} bytes"
-                )
-            waiting = connection.in_waiting
-            if waiting:
-                received = connection.read(waiting)
-                self.rx_count += len(received)
-                self.rx_buffer.extend(received)
-                self.parse_received_frames()
-        except (ValueError, serial.SerialException) as error:
-            try:
-                connection.close()
-            except serial.SerialException:
-                pass
-            self.serial_connection = None
-            self.serial_button.config(text=self.t("연결"))
-            prefix = "Serial error" if self.language_var.get() == "English" else "시리얼 오류"
-            self.serial_status.config(text=f"{prefix}: {error}", foreground="#aa3333")
-
-    def parse_received_frames(self):
-        frame_size = 14
-        while True:
-            start = self.rx_buffer.find(SERIAL_START_MARKER)
-            if start < 0:
-                self.rx_buffer[:] = self.rx_buffer[-1:]
-                return
-            if start:
-                del self.rx_buffer[:start]
-            if len(self.rx_buffer) < frame_size:
-                return
-            if self.rx_buffer[12:14] != SERIAL_END_MARKER:
-                del self.rx_buffer[0]
-                continue
-
-            frame = bytes(self.rx_buffer[:frame_size])
-            del self.rx_buffer[:frame_size]
-            steering, brake, accel, buttons, pov = struct.unpack("<5H", frame[2:12])
-            total = "total" if self.language_var.get() == "English" else "누적"
-            self.rx_var.set(
-                self.format_packet_values(steering, brake, accel, buttons, pov) + "\n"
-                f"14B: {frame.hex(' ').upper()}  /  {total} {self.rx_count} bytes"
-            )
-
-    def format_packet_values(self, steering, brake, accel, buttons, pov):
-        if self.language_var.get() == "English":
-            return (f"Steering={steering}  Brake={brake}  Accelerator={accel}\n"
-                    f"Buttons=0b{buttons:013b} ({buttons})  POV={pov}")
-        return (f"조향={steering}  브레이크={brake}  엑셀={accel}\n"
-                f"버튼=0b{buttons:013b} ({buttons})  POV={pov}")
+        self.shown_view = show_dashboard
+        hidden, shown = (self.wheel_view, self.dashboard_panel) if show_dashboard else (self.dashboard_panel, self.wheel_view)
+        hidden.pack_forget()
+        shown.pack(fill="both", expand=True, padx=14 if show_dashboard else 0, pady=(0, 10) if show_dashboard else 0)
 
     def on_close(self):
-        if self.serial_connection and self.serial_connection.is_open:
-            self.serial_connection.close()
+        self.session.close()
         self.destroy()
 
     def make_paddle(self, parent, text):
@@ -583,13 +596,14 @@ class WheelMonitor(tk.Tk):
             self.status.config(text=f"● 연결됨: {name} (슬롯 {device_id}, {mode})")
 
     def poll(self):
+        self.wheel_reading = None
         if self.device_id is not None:
             info = JOYINFOEX(ctypes.sizeof(JOYINFOEX), JOY_RETURNALL)
             if winmm.joyGetPosEx(self.device_id, ctypes.byref(info)) == JOYERR_NOERROR:
                 self.draw_steering(info.dwXpos)
                 brake = (65535 - info.dwYpos) / 65535 * 100
                 accel = (65535 - info.dwRpos) / 65535 * 100
-                self.latest_packet_values = (
+                self.wheel_reading = (
                     info.dwXpos,
                     65535 - info.dwYpos,
                     65535 - info.dwRpos,
@@ -620,7 +634,7 @@ class WheelMonitor(tk.Tk):
                                    else "⚠ 연결이 끊어졌습니다")
         else:
             self.refresh_controllers()
-        self.service_serial()
+        self.update_car()
         self.after(20, self.poll)
 
 
