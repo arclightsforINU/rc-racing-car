@@ -1,9 +1,11 @@
+import re
+
 import pytest
 
 from carlink.car_state import Gear, Status
-from carlink.protocol import (FrameError, StatusFrameParser, checksum, decode_status,
-                              encode_control)
-from helpers import status_frame
+from carlink.protocol import (BANNER_LINE, EXPECTED_SKETCH_VERSION, SERIAL_BAUD, FrameError, StatusFrameParser,
+                              checksum, decode_status, encode_control)
+from helpers import needs_sketch, sketch_text, status_frame
 
 
 def test_encode_control_matches_original_layout():
@@ -32,6 +34,14 @@ def test_decode_status_fields():
     assert (state.speed_cm_s, state.front_cm, state.rear_cm, state.battery_mv, state.run_time_s) == (
         120, 250, 42, 7400, 125)
     assert state.raw == frame
+
+
+def test_byte_6_carries_the_wiper_and_the_gear_and_pot_cap_and_an_older_sketch_reports_no_cap():
+    state = decode_status(status_frame(wiper=1 | (28 + 1) << 2))
+    assert (state.wiper, state.gear_pot_cap_pct) == (1, 28)
+    assert decode_status(status_frame(wiper=1 | 1 << 2)).gear_pot_cap_pct == 0     # P: nothing goes
+    older = decode_status(status_frame(wiper=2))
+    assert (older.wiper, older.gear_pot_cap_pct) == (2, None)
 
 
 def test_stage1_sentinels_become_none():
@@ -125,3 +135,78 @@ def test_parser_buffer_does_not_grow_on_endless_garbage():
     for _ in range(1000):
         parser.feed(b"\x01\x02\x03\x04")
     assert len(parser._buffer) <= 1
+
+
+def test_detail_byte_carries_limit_and_headlight_mode():
+    from carlink.car_state import HeadlightMode, Limit
+    state = decode_status(status_frame(detail=0x38))  # reserved bits 6-7 clear, mode 3, limit 8
+    assert (state.limit, state.headlight_mode) == (Limit.POT, HeadlightMode.AUTO)
+
+
+def test_a_sketch_without_the_detail_byte_reads_as_not_reported():
+    from carlink.car_state import HeadlightMode, Limit
+    state = decode_status(status_frame())
+    assert (state.limit, state.headlight_mode) == (Limit.NOT_REPORTED, HeadlightMode.NOT_REPORTED)
+
+
+def test_an_unknown_limit_is_a_bad_frame():
+    with pytest.raises(FrameError):
+        decode_status(status_frame(detail=0x0A))
+
+
+def test_cue_frame_layout_matches_the_sketch():
+    from carlink.protocol import NEUTRAL_CONTROLS, Cue, encode_control, encode_cue
+    frame = encode_cue(Cue.GREET, 0x13, "MINJI")
+    body = bytes([0x35]) + b"MINJI\0\0\0"
+    check = 0
+    for byte in body:
+        check ^= byte
+    assert frame == b"\xAA\x56" + body + bytes([check]) + b"\x55\xAA"
+    assert len(frame) == len(encode_control(NEUTRAL_CONTROLS))
+
+
+@pytest.mark.parametrize("name", ["NINECHARS", "J\u00f6", "TAB\t"])
+def test_cue_names_the_lcd_cannot_show_are_refused(name):
+    from carlink.protocol import Cue, encode_cue
+    with pytest.raises(ValueError):
+        encode_cue(Cue.WELCOME, 1, name)
+
+
+def test_detail_bits_6_and_7_say_which_stage_2_parts_are_fitted():
+    stage1 = decode_status(status_frame(detail=0x38))
+    front_only = decode_status(status_frame(detail=0x78))
+    both = decode_status(status_frame(detail=0xF8))
+    assert (stage1.has_front_sonar, stage1.has_wheel_speed) == (False, False)
+    assert (front_only.has_front_sonar, front_only.has_wheel_speed) == (True, False)
+    assert (both.has_front_sonar, both.has_wheel_speed) == (True, True)
+    assert both.limit == stage1.limit and both.headlight_mode == stage1.headlight_mode
+
+
+def test_console_lines_between_frames_are_collected_and_frames_still_parse():
+    parser = StatusFrameParser()
+    stream = (b"# RC-CAR 2026.12.07 front=0 speed=0\r\n" + status_frame(seq=1) + b"# reset: brown-out\r"
+              + b"\n" + b"\x00\x13garbage\n" + status_frame(seq=2) + b"#lcd: none")
+    states = parser.feed(stream[:30]) + parser.feed(stream[30:])
+    assert [s.seq for s in states] == [1, 2]
+    assert parser.take_lines() == ["RC-CAR 2026.12.07 front=0 speed=0", "reset: brown-out"]
+    parser.feed(b"\r\n")
+    assert parser.take_lines() == ["lcd: none"]
+
+
+def test_binary_noise_never_becomes_a_console_line_and_does_not_pile_up():
+    parser = StatusFrameParser()
+    parser.feed(bytes(range(256)) * 8 + b"\n")
+    assert parser.take_lines() == []
+    assert len(parser._between) <= 256
+
+
+@needs_sketch
+def test_the_sketch_version_and_baud_rate_are_the_ones_the_sketch_has():
+    text = sketch_text("settings.h")
+    assert EXPECTED_SKETCH_VERSION == re.search(r'SKETCH_VERSION\[\] PROGMEM = "([^"]+)"', text).group(1)
+    assert SERIAL_BAUD == int(re.search(r"\bSERIAL_BAUD\s*=\s*(\d+)", text).group(1))
+
+
+def test_the_banner_line_yields_the_sketch_version():
+    assert BANNER_LINE.fullmatch("RC-CAR 2026.12.07.1 front=0 speed=0").group(1) == "2026.12.07.1"
+    assert BANNER_LINE.fullmatch("reset: unknown") is None

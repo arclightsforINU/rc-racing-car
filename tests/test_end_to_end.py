@@ -1,4 +1,4 @@
-"""A fake car on the other end of a pty pair talks to the real Session over a real pyserial port."""
+"""A fake car on the other end of a pty pair talks to the real Cockpit over a real pyserial port."""
 import os
 import sys
 import threading
@@ -8,16 +8,34 @@ import pytest
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX pty")
 
-import serial
 
-from carlink import dashboard
-from carlink.car_state import Gear, Status
-from carlink.protocol import NEUTRAL_CONTROLS
-from carlink.session import Session
+from carlink import views
+from carlink.car_state import Gear, Limit, Status
+from carlink.cockpit import Cockpit
 from helpers import status_frame, wait_for
 from test_sound import Recorder
+from wheel import WheelDevice, WheelInput, WheelReading
 
 pty = pytest.importorskip("pty")
+
+
+class FakeWheel:
+    label = "fake"
+
+    def __init__(self, reading):
+        self.reading = reading
+
+    def devices(self):
+        return [WheelDevice(1, "T98")]
+
+    def read(self, device_id):
+        return self.reading
+
+    def problem(self):
+        return ""
+
+    def close(self):
+        pass
 
 
 class FakeCar(threading.Thread):
@@ -61,56 +79,59 @@ class FakeCar(threading.Thread):
         return frames
 
 
-def test_fake_car_drives_link_state_dashboard_and_sound(tmp_path):
+def test_fake_car_drives_link_views_alerts_and_sound(tmp_path):
     master, slave = pty.openpty()
     device = os.ttyname(slave)
     audio = Recorder()
-    session = Session(audio, "", tmp_path)
+    # The pedal starts released, or the car side would hold the accel at 0.
+    wheel = FakeWheel(WheelReading(0x8000, 0, 0, 0, 0xFFFF))
+    cockpit = Cockpit(WheelInput(wheel), audio, "", tmp_path / "settings.json", tmp_path / "logs")
     car = FakeCar(master)
-    values = (32768, 1000, 2000, 0, 0xFFFF)
     try:
-        session.connect(device, 115200, 0.02)
+        cockpit.add_user("Ada", "admin", 0, "1234")
+        cockpit.set_setting("port", device)
+        cockpit.connect()
         car.start()
-        session.update(NEUTRAL_CONTROLS)   # the pedal starts released, or the accel would be held at 0
+        cockpit.tick()
+        wheel.reading = WheelReading(32768, 1000, 2000, 0, 0xFFFF)
+        tick = cockpit.tick
 
-        def tick():
-            return session.update(values)
+        assert wait_for(lambda: tick().state is not None)
+        assert views.car_map(tick())["speedCmS"] is None
 
-        assert wait_for(lambda: tick().live_state is not None)
-        view = dashboard.build_view(tick(), "en")
-        assert {f.key: f.text for f in (view.hero, *view.tiles)}["speed"] == "-"
-
-        car.fields = dict(status=int(Status.IGNITION), gear=1)
-        assert wait_for(lambda: tick().live_state.status & Status.IGNITION)
-        assert "ignition" in audio.named("play") and audio.named("start")[:3] == [
-            "engine_low", "engine_mid", "engine_high"]
+        car.fields = dict(status=int(Status.IGNITION), gear=1, detail=0x35)
+        assert wait_for(lambda: tick().state.status & Status.IGNITION)
+        assert audio.named("play")[-2:] == ["ready", "motor_start"] and audio.drive[0] == "electric"
+        assert views.car_map(tick())["limit"] == Limit.PARK.name.lower()
 
         car.fields = dict(status=int(Status.IGNITION | Status.REVERSE_LIGHT | Status.LEFT),
                           gear=0, rear=60, output=-20)
-        assert wait_for(lambda: tick().live_state.gear == Gear.R)
-        view = dashboard.build_view(tick(), "en")
-        assert (view.hero.key, view.hero.text) == ("rear", "60 cm")
-        assert wait_for(lambda: tick() and "rear_beep_3" in audio.named("play"))
-        assert "shift" in audio.named("play") and "turn_tick" in audio.named("play")
+        assert wait_for(lambda: tick().state.gear == Gear.R)
+        assert views.car_map(tick())["rearCm"] == 60
+        assert wait_for(lambda: tick() and "rear_beep_fast" in audio.named("play"))
+        assert {"shift", "reverse", "turn_tick"} <= set(audio.named("play"))
 
         car.fields = dict(status=int(Status.IGNITION | Status.REVERSE_LIGHT), gear=0, rear=12)
         assert wait_for(lambda: tick() and "rear_tone" in audio.named("start"))
+        assert wait_for(lambda: [a.key for a in tick().alerts] == ["rear_stop"])
 
         car.silent = True
         audio.clear()
-        assert wait_for(lambda: tick().no_response)
-        assert audio.named("play") == ["alert"]
-        assert dashboard.build_view(tick(), "en").banner == "No response from car"
+        assert wait_for(lambda: tick().link.no_response)
+        assert "no_response.other" in [a.key for a in tick().alerts]
+        assert "alert" in audio.named("play")
+        assert views.link_map(tick(), None, "", 0.0)["quality"] == 0
 
         car.silent = False
-        assert wait_for(lambda: not tick().no_response)
+        assert wait_for(lambda: not tick().link.no_response)
     finally:
-        session.close()
+        cockpit.close()
         car.stop.set()
         os.close(master)
         os.close(slave)
 
     frames = car.pc_frames()
     assert len(frames) > 20
+    values = (32768, 1000, 2000, 0, 0xFFFF)
     assert frames[-1] == b"\xAA\x55" + b"".join(v.to_bytes(2, "little") for v in values) + b"\x55\xAA"
-    assert len(list(tmp_path.glob("run_*.csv"))) == 1
+    assert len(list((tmp_path / "logs").glob("run_*.csv"))) == 1

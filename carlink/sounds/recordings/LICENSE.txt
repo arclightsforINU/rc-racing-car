@@ -1,0 +1,8 @@
+engine.wav
+
+"racing car engine sound loops" (loop_0.wav) by domasx2, OpenGameArt.org
+https://opengameart.org/content/racing-car-engine-sound-loops
+Licence: CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The author cut it from a public-domain pdsounds.org recording of a car starting.

@@ -1,0 +1,3 @@
+singleton DiagColors 1.0 DiagColors.qml
+singleton FrameLayouts 1.0 FrameLayouts.qml
+singleton Health 1.0 Health.qml

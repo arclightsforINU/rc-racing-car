@@ -1,4 +1,0 @@
-pyserial==3.5
-pygame-ce>=2.5.5
-pyinstaller>=6.0
-PySide6_Essentials>=6.8

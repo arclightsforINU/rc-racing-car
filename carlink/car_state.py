@@ -14,6 +14,29 @@ class Gear(IntEnum):
     THIRD = 4
 
 
+class Limit(IntEnum):
+    """What holds the car's output cap at its current value (detail byte, bits 0-3).
+    When several limits give the same cap the car reports the first in this order."""
+    NOT_REPORTED = 0   # a sketch older than the detail byte
+    LINK_LOST = 1
+    ARMING = 2         # ESC arming: neutral for 3 s after power-up
+    IGNITION_OFF = 3
+    TIME_STOP = 4
+    PARK = 5
+    REAR_STOP = 6
+    THROTTLE_HELD = 7  # the accelerator must be released once after the link or ignition came up
+    POT = 8            # gear cap scaled down by the potentiometer
+    GEAR = 9           # gear cap, potentiometer fully up
+
+
+class HeadlightMode(IntEnum):
+    """Mode chosen with button 3 (detail byte, bits 4-5)."""
+    NOT_REPORTED = 0
+    OFF = 1
+    ON = 2
+    AUTO = 3
+
+
 class Status(IntFlag):
     """Status bits, bit 0 first, in the order of the wire format."""
     IGNITION = 1 << 0
@@ -34,6 +57,9 @@ class Status(IntFlag):
     SENSOR_FAULT = 1 << 15
 
 
+FACE_GREETING = 7   # the face byte while the LCD shows a cue's message
+
+
 @dataclass(frozen=True)
 class CarState:
     """Wire sentinels are already mapped to None (distance 65535, battery 0)."""
@@ -43,10 +69,17 @@ class CarState:
     wiper: int
     output: int
     steering: int
-    face: int
+    face: int                  # the LCD face rule's priority number 1..6, or FACE_GREETING
     speed_cm_s: int
     front_cm: Optional[int]
     rear_cm: Optional[int]
     battery_mv: Optional[int]
     run_time_s: int
+    limit: Limit = Limit.NOT_REPORTED
+    headlight_mode: HeadlightMode = HeadlightMode.NOT_REPORTED
+    has_front_sonar: bool = False   # stage 2 parts, as the sketch's HAS_ flags say
+    has_wheel_speed: bool = False
+    # The gear's cap scaled by the car's potentiometer, before the other limits; None from a sketch that
+    # does not report it and in a recorded run (car_rules.output_cap_pct falls back to the gear's cap).
+    gear_pot_cap_pct: Optional[int] = None
     raw: bytes = field(default=b"", repr=False, compare=False)

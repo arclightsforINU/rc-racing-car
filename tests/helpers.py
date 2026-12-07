@@ -2,12 +2,24 @@
 import struct
 import time
 from functools import reduce
+from pathlib import Path
+
+import pytest
 
 from carlink.car_state import CarState, Gear, Status
 
+# The car sketch sits beside this repository in the team folder; a clone of this repository alone has none,
+# so the tests that compare against it skip there.
+SKETCH = Path(__file__).resolve().parents[2] / "rc_car"
+needs_sketch = pytest.mark.skipif(not SKETCH.is_dir(), reason="car sketch not next to this repository")
+
+
+def sketch_text(name):
+    return (SKETCH / name).read_text(encoding="utf-8")
+
 STAGE1_DEFAULTS = dict(
     seq=1, gear=1, status=0, wiper=0, output=0, steering=0, face=1,
-    speed=0, front=0xFFFF, rear=0xFFFF, battery=0, run_time=0,
+    speed=0, front=0xFFFF, rear=0xFFFF, battery=0, detail=0, run_time=0,
 )
 
 
@@ -15,7 +27,7 @@ def status_frame(**overrides) -> bytes:
     f = dict(STAGE1_DEFAULTS, **overrides)
     body = struct.pack("<BBHBbbBHHHHBH", f["seq"], f["gear"], f["status"], f["wiper"],
                        f["output"], f["steering"], f["face"], f["speed"], f["front"],
-                       f["rear"], f["battery"], 0, f["run_time"])
+                       f["rear"], f["battery"], f["detail"], f["run_time"])
     check = reduce(lambda a, b: a ^ b, body, 0)
     return b"\xA5\x5A" + body + bytes([check]) + b"\x5A\xA5"
 
