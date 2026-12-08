@@ -234,8 +234,8 @@ Item {
                         output: screen.present ? screen.car.output : null
                         present: screen.present
                         capPct: screen.present ? screen.car.capPct : null
-                        gearCapPct: screen.present ? screen.car.gearCapPct : null
                         maxOutputPct: screen.present ? screen.car.maxOutputPct : null
+                        rangePct: screen.car.gaugeRangePct
                         reverse: screen.car.gear === "R"
                     }
                     // Under the meter: why the output is held, and what the driver presses.

@@ -1,8 +1,8 @@
 {
  "sources": {
-  "src/check.js": "73034334d55656d9b616a3ae6553d0ad868e45831b7d84fc3fbf515f6548a5c6",
-  "src/base.html": "edf7052cdfdba1097293fc85fa9fa6305a94339d7867daa9262d1953b23ca3bb",
-  "scripts/real.py": "55b30f9b412a3263b111635e5154a92ac02e95582e768bafa6af7abce5d306b5",
+  "src/check.js": "5857999b549c274239597a4cc9d3c506ce9cb4b8eac3c99eb30df87869fc4069",
+  "src/base.html": "0f0b1d3bc4c754aee03e5a17534e81915a0b0933f2188d1e05733e2f2f83ccb2",
+  "scripts/real.py": "a05586308b9640608add75cf51be2579beb18dc0980981858cd73ddc7104bb54",
   "scripts/rail.py": "f00f8b963e359d238ab03309f25ad04be30a37a8180f2e0dc67f82c86ff06b22"
  },
  "circuits": {
@@ -524,7 +524,7 @@
      "10줄은 <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;6&nbsp;</span>번 선(UNO 5V), 14줄은 <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span>번 선(UNO GND)에서 받습니다."
     ],
     "check": [
-     "돌려도 출력 상한이 바뀌지 않으면(바퀴를 띄우고 1단에서 액셀을 끝까지 밟았을 때, 노트북 핸들 화면의 받은 값 \"출력=\"이 끝까지 올리면 25, 끝까지 내리면 5여야 함) 암 끝이 핀에 끝까지 들어갔는지(핀이 납작해 헐겁습니다), 수 끝이 a10·a12·a14에 들어갔는지 봅니다.",
+     "돌려도 출력 상한이 바뀌지 않으면(바퀴를 띄우고 1단에서 액셀을 끝까지 밟았을 때, 노트북 핸들 화면의 받은 값 \"출력=\"이 끝까지 올리면 50, 끝까지 내리면 0이어야 함) 암 끝이 핀에 끝까지 들어갔는지(핀이 납작해 헐겁습니다), 수 끝이 a10·a12·a14에 들어갔는지 봅니다.",
      "돌리는 방향이 반대로 느껴지면 핀 1번과 3번(a14와 a10의 점퍼)이 바뀐 것입니다. 동작은 같고 \"끝까지 올림\" 방향만 반대가 됩니다."
     ]
    },
@@ -540,7 +540,7 @@
      "Row 10 is fed by wire <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;6&nbsp;</span> (UNO 5V) and row 14 by wire <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span> (UNO GND)."
     ],
     "check": [
-     "If turning it does not change the output limit (with the wheels off the ground, full throttle in gear 1; the received value \"output=\" on the laptop steering screen should read 25 with the knob turned all the way up and 5 all the way down), check that the female ends are pushed all the way onto the pins (the pins are flat and loose) and that the male ends are in a10, a12 and a14.",
+     "If turning it does not change the output limit (with the wheels off the ground, full throttle in gear 1; the received value \"output=\" on the laptop steering screen should read 50 with the knob turned all the way up and 0 all the way down), check that the female ends are pushed all the way onto the pins (the pins are flat and loose) and that the male ends are in a10, a12 and a14.",
      "If the turning direction feels reversed, pins 1 and 3 (the jumpers at a14 and a10) are swapped. It works the same; only the \"all the way up\" direction is reversed."
     ]
    },

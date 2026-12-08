@@ -14,8 +14,10 @@ Item {
     // draws a Shape that lies wholly outside an ancestor's clip, as it would with no clip at all:
     // icons in a scrolled Flickable or a collapsed, clipped panel show through whatever is above.
     // Drawn through a layer the icon is an ordinary textured item and the clip applies (Qt 6.12).
-    // The GPU backends clip correctly, so they skip the layer's extra texture per icon.
-    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software
+    // The GPU backends clip correctly, so they skip the layer's extra texture per icon. A hidden icon
+    // needs no layer, and must not have one: the layer of a hidden icon in a popup that had been open
+    // crashed the program when the window was torn down (Qt 6.12, software backend).
+    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && visible
 
     implicitWidth: size
     implicitHeight: size

@@ -4,7 +4,7 @@ import pytest
 
 from carlink import views
 from carlink.alerts import Event, Level
-from carlink.car_rules import GEAR_CAP_PCT, RUN_STOP_S
+from carlink.car_rules import GEAR_SHARE_PCT, RUN_STOP_S
 from carlink.car_state import Gear, HeadlightMode, Limit, Status
 from carlink.trip import TripSummary
 from helpers import make_state
@@ -32,17 +32,24 @@ def test_car_map_names_gear_limit_lamps_and_the_stage_1_zero_speed():
                        run_time_s=590, speed_cm_s=0, limit=Limit.REAR_STOP, headlight_mode=HeadlightMode.AUTO)
     car = views.car_map(FakeFrame(state))
     assert (car["gear"], car["capPct"], car["limit"], car["headlightMode"]) == (
-        "R", GEAR_CAP_PCT[Gear.R], "rear_stop", "auto")
+        "R", GEAR_SHARE_PCT[Gear.R], "rear_stop", "auto")
     assert car["reverse"] and car["ignition"] and not car["brake"]
     assert car["speedCmS"] is None and car["remainingS"] == 10 and car["rearCm"] == 40
 
 
-def test_the_cap_is_the_gear_cap_as_the_potentiometer_scales_it_where_the_car_reports_it():
-    lowered = views.car_map(FakeFrame(make_state(gear=Gear.SECOND, gear_pot_cap_pct=28, limit=Limit.POT)))
-    assert (lowered["capPct"], lowered["gearCapPct"], lowered["maxOutputPct"]) == (28, GEAR_CAP_PCT[Gear.SECOND], 28)
+def test_the_cap_is_the_gears_share_of_the_max_output_the_car_reports():
+    lowered = views.car_map(FakeFrame(make_state(gear=Gear.SECOND, max_output_pct=60, limit=Limit.POT)))
+    assert (lowered["capPct"], lowered["maxOutputPct"]) == (42, 60)                 # 71 % of 60
     unreported = views.car_map(FakeFrame(make_state(gear=Gear.SECOND)))
-    assert unreported["capPct"] == unreported["gearCapPct"] == GEAR_CAP_PCT[Gear.SECOND]
-    assert unreported["maxOutputPct"] is None
+    assert (unreported["capPct"], unreported["maxOutputPct"]) == (GEAR_SHARE_PCT[Gear.SECOND], None)
+
+
+def test_the_gauge_spans_what_the_car_can_reach_at_the_max_output():
+    def gauge(**state):
+        return views.car_map(FakeFrame(make_state(**state)))["gaugeRangePct"]
+    assert gauge(max_output_pct=60) == [-36, 60]          # reverse gets 60 % of the max output
+    assert gauge() == [-60, 100] == views.car_map(FakeFrame(None))["gaugeRangePct"]
+    assert gauge(max_output_pct=0) == [-6, 10]            # never narrower than 10 forward
 
 
 def test_link_quality_follows_the_status_rate_and_is_zero_while_silent():

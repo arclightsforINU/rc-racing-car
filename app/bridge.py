@@ -39,7 +39,7 @@ SERIES_LENGTH = 300              # 30 s
 RUN_SERIES_POINTS = 600          # samples drawn for a whole run
 # backend.face while no face flow runs. prompt is a strings key; box is normalised 0-1 or None.
 NO_FACE = {"available": False, "reason": "", "reasonKey": "", "mode": "", "stage": "", "prompt": "", "progress": 0.0,
-           "poses": {"front": False, "left": False, "right": False, "up": False, "down": False},
+           "poses": {"front": False, "left": False, "right": False},
            "box": None, "frame": 0, "userId": "", "done": False, "failed": False}
 FACE_DONE = {"enrolled", "matched"}
 FACE_FAILED = {"duplicate", "failed"}
@@ -116,6 +116,7 @@ class Bridge(QObject):
         self._webcam_error = ""   # the webcam's error from the last face flow, until a flow opens it fine
         self._face_user = ""
         self._face_handled = False
+        self._face_spoken = ""    # the enrolment step last spoken, so each is said once per flow
         self._face_frame = 0
         self._face_preview = None
         self._face_preview_source = None
@@ -416,6 +417,10 @@ class Bridge(QObject):
     def removeUser(self, user_id: str) -> Dict:
         return self._account(lambda: self._cockpit.remove_user(user_id))
 
+    @Slot(result="QVariant")
+    def removeAllUsers(self) -> Dict:
+        return self._account(self._cockpit.remove_all_users)
+
     @Slot(str, str, result="QVariant")
     def setRole(self, user_id: str, role: str) -> Dict:
         return self._account(lambda: self._cockpit.set_role(user_id, Role(role)))
@@ -441,6 +446,7 @@ class Bridge(QObject):
         if not self._face_status[0]:
             return
         self._face_mode, self._face_user, self._face_handled = mode, user_id, False
+        self._face_spoken = ""
         start()
         self._follow_face()
 
@@ -490,6 +496,7 @@ class Bridge(QObject):
             "box": None if box is None else {"x": box[0], "y": box[1], "w": box[2], "h": box[3]},
             "frame": self._face_frame, "userId": getattr(view, "user_id", "") or self._face_user,
             "done": stage in FACE_DONE, "failed": stage in FACE_FAILED or bool(snap.error)})
+        self._speak_step(getattr(view, "step", ""))
         if view is None or self._face_handled:
             return
         if stage in FACE_DONE:
@@ -499,6 +506,14 @@ class Bridge(QObject):
             # A person the recogniser turned away (camera errors have no view and are not people).
             self._face_handled = True
             self._cockpit.face_rejected()
+
+    def _speak_step(self, step: str) -> None:
+        """Speaks each step of an enrolment once, as the flow reaches it. The flow, not a view, decides: a
+        view opened later would otherwise read the finished flow's last step as new and say it again."""
+        if not step or step == self._face_spoken:
+            return
+        self._face_spoken = step
+        self._cockpit.speak(step)
 
     def _finish_face(self, view) -> None:
         try:
@@ -636,10 +651,6 @@ class Bridge(QObject):
     @Slot(float)
     def setSpeed(self, speed: float) -> None:
         self._cockpit.set_speed(speed)
-
-    @Slot(str)
-    def speak(self, prompt: str) -> None:
-        self._cockpit.speak(prompt)
 
     @Slot()
     def toggleMute(self) -> None:

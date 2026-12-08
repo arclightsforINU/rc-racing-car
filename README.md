@@ -11,9 +11,9 @@ instrument cluster. It runs the same on Windows 10/11 and macOS.
 ### What it does
 
 - Drive: instrument cluster with a top-down twin of the car (steered wheels, lamps, rear sonar
-  arcs), power meter with the max output the car allows (the gear cap as the car's max output setting,
-  its potentiometer, scales it; reported from sketch 2026.12.08.1, the gear cap alone before that and in
-  replays) and what limits the output, the pedals, gear strip; mirrored on the right, the run-time meter
+  arcs), power meter whose scale runs to the max output the car's potentiometer sets (0-100 % of the full ESC
+  range, shown under it with the gear's share where the gear uses less; reported from sketch 2026.12.08.2,
+  taken as 100 % with the gear cap alone before that and in replays) and what limits the output, the pedals, gear strip; mirrored on the right, the run-time meter
   (8 min warning, 10 min stop) on the same arc, the rear distance and link lines level with the pedals, and this
   trip level with the gears; ISO 2575 telltales, a hint line, and a park-assist layout in R.
 - Car: every lamp, sensor, limit, run time, the current and the last trip.
@@ -61,7 +61,8 @@ instrument cluster. It runs the same on Windows 10/11 and macOS.
   wheel: D-pad moves, right paddle presses, left paddle deletes) or with webcam face sign-in.
   Guests and signed-out users can watch but the car receives neutral controls, so it does not
   move. Admins configure: they choose the port and link settings, the wheel and the camera, and add,
-  remove and edit users in Settings. Everyone, drivers and guests too, connects the configured port
+  remove and edit users in Settings. Remove all users there deletes every profile, admins included,
+  with its PIN and faces, and the program returns to the first-start wizard. Everyone, drivers and guests too, connects the configured port
   and changes personal settings (volume, drive sound, language, theme, fullscreen). The profile menu
   switches to another profile or signs out in one step, but only while the car is not driving (in P,
   ignition off, not connected or not answering). Whatever a button or the D-pad holds when a
@@ -123,9 +124,10 @@ fanfares. Run the script to rewrite the WAV files and print each file's length, 
 ### Face sign-in
 
 Detection is OpenCV YuNet and recognition OpenCV SFace (LFW accuracy 0.994), both run locally.
-Enrolment looks straight, then turns a little each way (left, right, up, down), with spoken guidance;
-each turn is measured from where that person looks straight, so the camera's height and angle do not
-matter. Sign-in takes a straight-on face as soon as several frames agree on one user; a face that
+Enrolment looks straight, then turns a little left and right, with spoken guidance (one phrase at a
+time, once per step); each turn is measured from where that person looks straight, so the camera's
+height and angle do not matter. There is no up or down step: the five detector landmarks read a head
+tilt at a fraction of its size (30 degrees down read as about 6 on the Pointing'04 head-pose images). Sign-in takes a straight-on face as soon as several frames agree on one user; a face that
 matches no one, or two users alike, is refused. There is no liveness check, so a good photo of an
 enrolled user could sign in. Only 128-number face templates
 are stored in `~/WheelMonitor/users.json` (mode 0600), never images. Poor light or no camera:
@@ -292,8 +294,10 @@ Yuna and Samantha (`carlink/sounds/generate_voice.py`), whose licence allows per
 - 데모: 차와 핸들 없이 `run_demo_windows.bat`, `run_demo_mac.command`(또는 `RCCockpitDemo.exe`)를 실행합니다. 실제 차 코드를 컴퓨터에서 돌리는 가상 차와 키보드로 모든 기능을 볼 수 있습니다. 연결 화면에서 `RC car (simulated)` 포트로 연결하고, F1을 누르면 키 안내가 나옵니다. 계정과 기록은 `~/WheelMonitor-demo`에 따로 저장됩니다.
 - 핸들 버튼 9, 10은 이전, 다음 페이지, 11은 알림 닫기, 12는 음소거(주행음과 터치음만, 경고음은 울림)입니다.
 - 첫 실행 때 설정 마법사에서 관리자 프로필(이름, 색, PIN)을 만듭니다. 이후에는 프로필을 고르고 PIN이나 얼굴로 로그인해야 차가 움직입니다. 게스트는 보기만 됩니다.
+- 관리자는 설정의 계정 화면에서 "모든 사용자 삭제"로 관리자까지 모든 프로필, PIN, 얼굴을 지우고 첫 실행 화면으로 돌아갈 수 있습니다(차가 주행 중이 아닐 때만).
+- 얼굴 등록은 정면, 왼쪽, 오른쪽 3단계이고 단계마다 안내 음성이 한 번씩 나옵니다.
 - 실행 스크립트가 얼굴 인식 모델을 확인하고 없으면 내려받습니다(처음 한 번 인터넷 필요). 조명이 나쁘거나 카메라가 없으면 PIN을 쓰면 됩니다.
-- 주행 화면 계기판 아래에 차가 지금 낼 수 있는 최대 출력이 뜹니다("최대 출력 35%"; 차의 가변저항, 곧 최대 출력 설정이 낮추면 "최대 출력 28% · 기어 35%"). 차에 2026.12.08.1 이후 스케치가 올라가 있어야 하고, 그 전 스케치와 다시보기에서는 기어 상한만 뜹니다.
+- 주행 화면 계기판 아래에 차의 가변저항이 정한 최대 출력이 뜹니다("최대 출력 60%"). 가변저항은 배터리와 모터가 낼 수 있는 전체 출력의 0~100%를 2% 단위로 정하고, 기어마다 그중 일부를 씁니다(후진 60, 1단 50, 2단 71, 3단 100%). 기어가 다 쓰지 않으면 "최대 출력 60% · 기어 42%"처럼 함께 뜹니다. 계기판 눈금은 최대 출력까지로 바뀝니다. 차에 2026.12.08.2 이후 스케치가 올라가 있어야 하고, 그 전 스케치와 다시보기에서는 기어 상한만 뜹니다.
 - 주행 화면 오른쪽은 왼쪽과 짝을 이룹니다. 출력 계기판과 같은 호의 남은 시간 계기(시동이 켜진 동안 안쪽 막대 위로 빛이 흐름), 페달 줄 높이의 후방 거리 줄과 통신 줄(차 상태 신호가 초당 몇 번 오는지, 정상 20 Hz), 기어 표시 높이의 이번 주행 요약입니다.
 - 핸들 버튼 7은 주행 화면과 핸들 화면을 오가고, 버튼 8은 주행 화면 오른쪽 정보(남은 시간, 이번 주행, 주변 거리)를 넘기며, 버튼 6은 경적입니다(차 부저와 노트북에서 함께 울림). F11은 전체 화면입니다.
 - HC-06(블루투스)은 공장 속도 9600을 `AT+BAUD8`로 115200으로 바꿔야 합니다. 페어링 PIN은 1234이고, 포트는 송신(Outgoing) 포트(맥은 `/dev/cu.HC-06`)를 고릅니다. 자세한 순서는 영어 본문의 "HC-06 setup"을 보세요. 통신 속도는 115200으로 고정입니다.

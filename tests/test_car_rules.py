@@ -15,11 +15,11 @@ def sketch_value(name):
 
 
 def test_rules_match_the_car_sketch():
-    assert car_rules.GEAR_CAP_PCT == {Gear.R: sketch_value("GEAR_CAP_R_PCT"), Gear.P: 0,
-                                      Gear.FIRST: sketch_value("GEAR_CAP_1_PCT"),
-                                      Gear.SECOND: sketch_value("GEAR_CAP_2_PCT"),
-                                      Gear.THIRD: sketch_value("GEAR_CAP_3_PCT")}
-    for name in ("REAR_STOP_CM", "RUN_WARN_S", "RUN_STOP_S", "SHIFT_STOP_MS"):
+    assert car_rules.GEAR_SHARE_PCT == {Gear.R: sketch_value("GEAR_SHARE_R_PCT"), Gear.P: 0,
+                                        Gear.FIRST: sketch_value("GEAR_SHARE_1_PCT"),
+                                        Gear.SECOND: sketch_value("GEAR_SHARE_2_PCT"),
+                                        Gear.THIRD: sketch_value("GEAR_SHARE_3_PCT")}
+    for name in ("REAR_STOP_CM", "RUN_WARN_S", "RUN_STOP_S", "SHIFT_STOP_MS", "MAX_OUTPUT_STEP_PCT"):
         assert getattr(car_rules, name) == sketch_value(name), name
 
 

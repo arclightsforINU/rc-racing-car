@@ -36,12 +36,13 @@ def test_decode_status_fields():
     assert state.raw == frame
 
 
-def test_byte_6_carries_the_wiper_and_the_gear_and_pot_cap_and_an_older_sketch_reports_no_cap():
-    state = decode_status(status_frame(wiper=1 | (28 + 1) << 2))
-    assert (state.wiper, state.gear_pot_cap_pct) == (1, 28)
-    assert decode_status(status_frame(wiper=1 | 1 << 2)).gear_pot_cap_pct == 0     # P: nothing goes
+def test_byte_6_carries_the_wiper_and_the_max_output_in_2_percent_steps_and_an_older_sketch_reports_none():
+    state = decode_status(status_frame(wiper=1 | (30 + 1) << 2))
+    assert (state.wiper, state.max_output_pct) == (1, 60)
+    assert decode_status(status_frame(wiper=1 | 1 << 2)).max_output_pct == 0          # pot fully down
+    assert decode_status(status_frame(wiper=1 | (50 + 1) << 2)).max_output_pct == 100
     older = decode_status(status_frame(wiper=2))
-    assert (older.wiper, older.gear_pot_cap_pct) == (2, None)
+    assert (older.wiper, older.max_output_pct) == (2, None)
 
 
 def test_stage1_sentinels_become_none():

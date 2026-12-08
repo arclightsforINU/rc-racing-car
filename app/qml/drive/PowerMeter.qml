@@ -1,23 +1,25 @@
 import QtQuick
 import "../components"
 
-// Arc gauge for the car's output in percent of the full ESC range: reverse to the left of zero, forward to the right.
+// Arc gauge for the car's output in percent of the full ESC range (all the battery and motor give): reverse to the
+// left of zero, forward to the right.
 // `value` moves the gauge (the lamp check drives it past the real output); `output` is what the number says.
 Item {
     id: meter
     property real value: 0
     property var output: null
-    property var capPct: null         // the most the car puts out in this gear, after the max output setting
-    property var gearCapPct: null     // the gear's own cap
-    property var maxOutputPct: null   // capPct as the car reports it; null from a sketch that does not
+    property var capPct: null         // the most the car puts out in this gear: its share of the max output
+    property var maxOutputPct: null   // the max output the car's potentiometer sets; null where it is not reported
+    property var rangePct: [-60, 100] // the scale: what the car can reach at that max output (carlink.views.gauge_range_pct)
     property bool reverse: false
     property bool present: true
 
-    // The scale covers every gear cap (R 30, 1st 25, 2nd 35, 3rd 50, carlink.car_rules) with some margin.
-    readonly property real minPct: -40
-    readonly property real maxPct: 60
-    readonly property real tickStepPct: 5
-    readonly property real labelStepPct: 20
+    readonly property real minPct: rangePct[0]
+    readonly property real maxPct: rangePct[1]
+    // Numbers every 5, 10 or 20, the finest that puts at most five on the forward side; four ticks to a number.
+    // Ticks and numbers count from zero, so an end of the scale that falls between them carries none.
+    readonly property real labelStepPct: [5, 10, 20].find(step => maxPct / step <= 5) || 20
+    readonly property real tickStepPct: labelStepPct / 4
     readonly property real startDeg: Dials.startDeg
     readonly property real sweepDeg: Dials.sweepDeg
     readonly property real lineWidth: 2
@@ -42,6 +44,15 @@ Item {
     readonly property real valueDeg: angleOf(shown)
     readonly property bool filled: present && Math.abs(valueDeg - zeroDeg) > 0.5
     readonly property real capSignedPct: capPct === null || capPct === undefined ? 0 : (reverse ? -capPct : capPct)
+    readonly property bool maxOutputKnown: maxOutputPct !== null && maxOutputPct !== undefined
+
+    // The multiples of `step` the scale covers, from its reverse end.
+    function stepsOf(step) {
+        var first = Math.ceil(minPct / step - 1e-6)
+        return { first: first, count: Math.floor(maxPct / step + 1e-6) - first + 1 }
+    }
+    readonly property var ticks: stepsOf(tickStepPct)
+    readonly property var labels: stepsOf(labelStepPct)
 
     ArcStroke {
         cx: meter.cx; cy: meter.cy; radius: meter.radius
@@ -58,11 +69,11 @@ Item {
     }
 
     Repeater {
-        model: Math.round((meter.maxPct - meter.minPct) / meter.tickStepPct) + 1
+        model: meter.ticks.count
         delegate: Item {
             id: tick
             required property int index
-            readonly property real pct: meter.minPct + index * meter.tickStepPct
+            readonly property real pct: (meter.ticks.first + index) * meter.tickStepPct
             readonly property bool major: Math.abs(pct / meter.labelStepPct - Math.round(pct / meter.labelStepPct)) < 1e-6
             x: meter.cx; y: meter.cy
             rotation: meter.angleOf(pct)
@@ -76,10 +87,10 @@ Item {
         }
     }
     Repeater {
-        model: Math.round((meter.maxPct - meter.minPct) / meter.labelStepPct) + 1
+        model: meter.labels.count
         delegate: Text {
             required property int index
-            readonly property real pct: meter.minPct + index * meter.labelStepPct
+            readonly property real pct: (meter.labels.first + index) * meter.labelStepPct
             readonly property real labelRadius: meter.tickOuter - 8 - 14
             x: meter.cx + labelRadius * Math.cos(meter.angleOf(pct) * Math.PI / 180) - width / 2
             y: meter.cy + labelRadius * Math.sin(meter.angleOf(pct) * Math.PI / 180) - height / 2
@@ -131,11 +142,13 @@ Item {
     }
     Text {
         anchors { horizontalCenter: parent.horizontalCenter; top: reading.bottom; topMargin: Theme.gap }
-        visible: meter.capSignedPct !== 0
-        text: meter.maxOutputPct === null || meter.maxOutputPct === undefined
-              ? meter.txt["limit.gear"] + " " + Math.abs(meter.capSignedPct) + meter.txt["unit.pct"]
-              : meter.txt[meter.maxOutputPct < meter.gearCapPct ? "drive.maxOutputOfGear" : "drive.maxOutput"]
-                    .replace("%1", meter.maxOutputPct).replace("%2", meter.gearCapPct)
+        // The max output wherever the car reports it, and the gear's cap where the gear may use less of it.
+        readonly property real gearCap: Math.abs(meter.capSignedPct)
+        visible: meter.maxOutputKnown || gearCap > 0
+        text: !meter.maxOutputKnown
+              ? meter.txt["limit.gear"] + " " + gearCap + meter.txt["unit.pct"]
+              : meter.txt[gearCap > 0 && gearCap < meter.maxOutputPct ? "drive.maxOutputOfGear" : "drive.maxOutput"]
+                    .replace("%1", meter.maxOutputPct).replace("%2", gearCap)
         color: Theme.textFaint
         font.pixelSize: Theme.label
         font.weight: Theme.weightLabel

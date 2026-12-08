@@ -113,7 +113,9 @@ A Python `None` in a map reaches QML as `undefined`, not `null`: where a value b
 `backend.* === null`.
 
 - car: present, live, hint, gear ("R","P","1","2","3" or ""), ignition, output (-100..100 %),
-  steering (-100..100), capPct (gear cap % or null), limit (carlink Limit name lower-case or ""),
+  steering (-100..100), capPct (the gear's share of the max output, % or null), maxOutputPct (the
+  potentiometer's max output % or null), gaugeRangePct ([reverse, forward] % the drive gauge spans),
+  limit (carlink Limit name lower-case or ""),
   headlightMode ("off","on","auto","not_reported" or ""), wiper (0,1,2), face (LCD face rule
   1..6, 7 while the LCD shows a cue's message), lcdText (the two 16-character LCD rows while face
   is 7 and the cue is known, else []), hasFrontSonar, hasWheelSpeed (stage 2 parts the car says

@@ -71,7 +71,24 @@ def test_the_obstacle_behind_moves_the_rear_distance(executable):
         port.close()
 
 
-def test_turning_the_potentiometer_down_lowers_the_cap_the_car_reports(executable):
+def test_the_potentiometer_sets_the_max_output_end_to_end_and_the_car_reports_it(executable):
+    car = SimulatedCar(executable)
+    port = car.open(DEVICE)
+    parser = StatusFrameParser()
+    try:
+        drive(port, parser, NEUTRAL_CONTROLS, 3.5)
+        drive(port, parser, IGNITION, 0.2)
+        reported = []
+        for pot in (1023, 512, 0):
+            car.set("pot", pot)
+            reported.append(drive(port, parser, BRAKE_FULL, 1.0)[-1].max_output_pct)
+        assert reported == [100, 50, 0]
+    finally:
+        port.close()
+
+
+def test_half_the_accelerator_gives_a_fifth_of_the_gears_output_on_the_log_taper(executable):
+    """The pedal doubles the output every quarter of its travel, so half way is (2^2 - 1) / (2^4 - 1) = 20 %."""
     car = SimulatedCar(executable)
     port = car.open(DEVICE)
     parser = StatusFrameParser()
@@ -79,11 +96,10 @@ def test_turning_the_potentiometer_down_lowers_the_cap_the_car_reports(executabl
         drive(port, parser, NEUTRAL_CONTROLS, 3.5)
         drive(port, parser, IGNITION, 0.2)
         drive(port, parser, BRAKE_FULL, 2.5)
-        drive(port, parser, (0x8000, 0xFFFF, 0, 1 << 0, 0xFFFF), 0.2)   # left paddle: P -> R, cap 30
-        full = drive(port, parser, BRAKE_FULL, 1.0)[-1]
-        car.set("pot", 0)
-        down = drive(port, parser, BRAKE_FULL, 1.5)[-1]
-        assert (full.gear, full.gear_pot_cap_pct, down.gear_pot_cap_pct) == (Gear.R, 30, 6)   # 20 % of 30
+        drive(port, parser, (0x8000, 0xFFFF, 0, 1 << 1, 0xFFFF), 0.2)   # right paddle: P -> 1
+        drive(port, parser, NEUTRAL_CONTROLS, 0.2)
+        state = drive(port, parser, (0x8000, 0, 0x8000, 0, 0xFFFF), 1.0)[-1]
+        assert (state.gear, state.output) == (Gear.FIRST, 10)             # first gear: half of a full max output
     finally:
         port.close()
 

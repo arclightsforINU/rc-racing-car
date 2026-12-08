@@ -79,7 +79,7 @@ class CarState:
     headlight_mode: HeadlightMode = HeadlightMode.NOT_REPORTED
     has_front_sonar: bool = False   # stage 2 parts, as the sketch's HAS_ flags say
     has_wheel_speed: bool = False
-    # The gear's cap scaled by the car's potentiometer, before the other limits; None from a sketch that
-    # does not report it and in a recorded run (car_rules.output_cap_pct falls back to the gear's cap).
-    gear_pot_cap_pct: Optional[int] = None
+    # The max output the car's potentiometer sets, percent of the full ESC range; None from a sketch that
+    # does not report it and in a recorded run (car_rules.output_cap_pct then takes it as 100).
+    max_output_pct: Optional[int] = None
     raw: bytes = field(default=b"", repr=False, compare=False)

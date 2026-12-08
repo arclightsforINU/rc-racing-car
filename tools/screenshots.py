@@ -58,10 +58,10 @@ SCENES = {
                     car=dict(gear=int(Gear.SECOND), face=TURN_FACE, status=int(ON | Status.HEADLIGHT | Status.LEFT), output=31,
                              steering=-14, wiper=1, detail=detail(Limit.GEAR, HeadlightMode.AUTO), rear=96,
                              run_time=318)),
-    # The potentiometer at 80 %: second gear's 35 % cap comes down to 28 % (byte 6 bits 2-7: cap + 1).
+    # The potentiometer at 60 %: max output 60, second gear 71 % of it, 42 (byte 6 bits 2-7: 2 % steps + 1).
     "pot_limited": dict(session="admin", wheel=reading(steer=0x8000, accel=0xFFFF, buttons=0),
-                        car=dict(gear=int(Gear.SECOND), face=IDLE_FACE, status=int(ON), output=28, steering=0,
-                                 wiper=(28 + 1) << 2, detail=detail(Limit.POT, HeadlightMode.AUTO), rear=0xFFFF,
+                        car=dict(gear=int(Gear.SECOND), face=IDLE_FACE, status=int(ON), output=42, steering=0,
+                                 wiper=(60 // 2 + 1) << 2, detail=detail(Limit.POT, HeadlightMode.AUTO), rear=0xFFFF,
                                  run_time=95)),
     "high_beam": dict(session="admin", wheel=reading(steer=0x8000, accel=0x6000, dpad=0),
                       car=dict(gear=int(Gear.THIRD), face=IDLE_FACE, status=int(ON | Status.HEADLIGHT | Status.HIGH_BEAM),

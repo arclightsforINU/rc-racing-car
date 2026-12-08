@@ -310,20 +310,60 @@ def test_the_tyres_roll_forward_when_driving_and_back_when_reversing(make):
     assert w.item("CarTwin").property("roll") < forward
 
 
-def test_the_drive_gauge_says_how_far_the_potentiometer_lowers_the_gear_cap(make):
-    from carlink.car_state import Limit
+def max_output(pct):
+    """Byte 6 bits 2-7 as the car sends them: the max output in 2 % steps + 1."""
+    return (pct // 2 + 1) << 2
+
+
+def test_the_drive_gauge_says_the_max_output_the_potentiometer_sets_and_the_gears_share_of_it(make):
+    from carlink.car_state import Gear, Limit
     from ui_helpers import screenshots
     w = make()
     sign_in_with_pin(w, "Jinseong")
     w.connect(DRIVING)
-    gear_only = w.txt("limit.gear") + " 35" + w.txt("unit.pct")
-    assert gear_only in w.texts()
-    w.car(dict(DRIVING, wiper=(35 + 1) << 2))
-    settle(300)
-    assert w.txt("drive.maxOutput").replace("%1", "35") in w.texts()
-    w.car(dict(DRIVING, output=28, wiper=(28 + 1) << 2, detail=screenshots.detail(Limit.POT, 0)))
-    settle(300)
-    assert w.txt("drive.maxOutputOfGear").replace("%1", "28").replace("%2", "35") in w.texts()
+    assert w.txt("limit.gear") + " 71" + w.txt("unit.pct") in w.texts()          # an older sketch: the gear's cap
+    w.car(dict(DRIVING, output=28, wiper=max_output(60), detail=screenshots.detail(Limit.POT, 0)))
+    assert w.txt("drive.maxOutputOfGear").replace("%1", "60").replace("%2", "42") in w.texts()
+    w.car(dict(DRIVING, gear=int(Gear.THIRD), wiper=max_output(60)))
+    assert w.txt("drive.maxOutput").replace("%1", "60") in w.texts()             # third gear uses all of it
+    w.car(dict(DRIVING, gear=int(Gear.P), output=0, wiper=max_output(60)))
+    assert w.txt("drive.maxOutput").replace("%1", "60") in w.texts()             # and P still says it
+
+
+def test_the_drive_gauges_numbers_run_to_the_max_output(make):
+    from ui_helpers import walk
+    w = make()
+    sign_in_with_pin(w, "Jinseong")
+    w.connect(DRIVING)
+
+    def numbers():
+        meter = w.item("PowerMeter")
+        return sorted(int(i.property("text")) for i in walk(meter)
+                      if i.metaObject().className().startswith("QQuickText") and i.property("text").lstrip("-").isdigit()
+                      and i.property("text") != "31")
+    assert numbers() == [-60, -40, -20, 0, 20, 40, 60, 80, 100]        # not reported: a full max output
+    w.car(dict(DRIVING, wiper=max_output(60)))
+    assert numbers() == [-20, 0, 20, 40, 60]                           # reverse reaches -36
+    w.car(dict(DRIVING, wiper=max_output(30)))
+    assert numbers() == [-10, 0, 10, 20, 30]
+
+
+def test_the_pedal_numbers_on_the_wheel_page_do_not_move_what_is_beside_them(make):
+    from PySide6.QtCore import QPointF
+    from ui_helpers import screenshots
+    w = make()
+    sign_in_with_pin(w, "Jinseong")
+    w.window.setProperty("page", [p["key"] for p in w.window.property("pages").toVariant()].index("wheel"))
+    settle(400)
+
+    def edges():
+        return [round(bar.mapToScene(QPointF(0, 0)).x(), 1) for bar in w.items("PedalBar")]
+    w.wheel.value = screenshots.reading(brake=0x0800, accel=0x0800)        # one digit each
+    settle(400)
+    narrow = edges()
+    w.wheel.value = screenshots.reading(brake=0xFFFF, accel=0xFFFF)        # 100 each
+    settle(400)
+    assert len(narrow) == 2 and edges() == narrow
 
 
 def test_the_run_time_meter_is_the_gauges_twin_and_the_facts_line_up_with_the_pedals(make):
@@ -438,3 +478,75 @@ def test_the_engaged_gears_two_lines_sit_under_the_centre_of_its_strokes(make):
         # Edge pixels read a curve's outermost point (P's bowl, 2, 3) a little short, so the strokes measure up to
         # about 0.4 px left of where the font puts them.
         assert abs(ink_centre(area[:lines_at]) - ink_centre(area[lines_at:])) <= 0.6, gear.name
+
+
+def test_an_admin_removes_every_user_and_the_first_start_screens_open(make):
+    w = make()
+    sign_in_with_pin(w, "Jinseong")
+    w.window.setProperty("page", 7)
+    settle(300)
+    w.item("SettingsScreen_QMLTYPE").setProperty("section", 6)
+    settle(300)
+    w.click_text(w.txt("auth.um.removeAll"))
+    assert w.txt("auth.um.removeAllTitle") in w.texts()
+    before = len(w.audio.played)
+    w.click_text(w.txt("auth.um.removeAllConfirm"))
+    settle(800)
+    assert w.cockpit.first_run and not w.bridge.session["active"]
+    assert w.item("Onboarding_QMLTYPE") is not None and w.txt("auth.um.removeAll") not in w.texts()
+    assert "goodbye" in w.audio.played[before:]
+
+
+def test_quitting_after_a_confirm_dialog_was_open_does_not_crash():
+    """In its own process, torn down as app/main.py does, so a crash on the way out fails this test."""
+    import subprocess
+    import sys
+    import textwrap
+    from pathlib import Path
+    script = textwrap.dedent("""
+        from ui_helpers import Window, settle
+        from test_ui_account import sign_in_with_pin
+        w = Window()
+        sign_in_with_pin(w, "Jinseong")
+        w.window.setProperty("page", 7)
+        settle(300)
+        w.item("SettingsScreen_QMLTYPE").setProperty("section", 6)
+        settle(300)
+        w.click_text(w.txt("auth.um.removeAll"))
+        assert w.txt("auth.um.removeAllTitle") in w.texts()
+        w.bridge.close()
+        del w.window, w.engine
+        settle(50)
+    """)
+    done = subprocess.run([sys.executable, "-c", script], cwd=Path(__file__).parent, capture_output=True, timeout=120)
+    assert done.returncode == 0, done.stderr.decode(errors="replace")[-2000:]
+
+
+def test_coming_back_to_the_users_after_an_enrolment_says_nothing_more(make):
+    from PySide6.QtCore import QMetaObject
+    from faceid import EnrollmentView, Snapshot
+    face = ScriptedFace()
+    w = make(face=face)
+    sign_in_with_pin(w, "Jinseong")
+    w.window.setProperty("page", 7)
+    settle(300)
+    screen = w.item("SettingsScreen_QMLTYPE")
+    screen.setProperty("section", 6)
+    settle(300)
+    row = w.item("UserRow", lambda i: i.property("user")["name"] == "Minji")
+    QMetaObject.invokeMethod(row, "faceRequested")         # the row's "enrol face" action opens the sheet
+    settle(300)
+    assert w.bridge.face["mode"] == "enroll"
+    for stage, step in [("enrolling", "face.enroll.look_straight"), ("enrolling", "face.enroll.turn_left"),
+                        ("enrolling", "face.enroll.turn_right"), ("enrolled", "face.enroll.done")]:
+        face.snap = Snapshot(EnrollmentView(stage, step, 0.5, None, (), (), "", step, (), ""), None, "", True)
+        w.bridge.tick()
+        settle(30)
+    settle(1800)                               # the sheet shows the result, then closes
+    steps = ["voice.ko.face.enroll." + key for key in ("look_straight", "turn_left", "turn_right", "done")]
+    assert w.audio.said == steps
+    screen.setProperty("section", 0)             # leaving and reopening the users builds a new face sheet
+    settle(300)
+    screen.setProperty("section", 6)
+    settle(300)
+    assert w.audio.said == steps

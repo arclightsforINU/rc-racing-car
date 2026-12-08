@@ -69,9 +69,9 @@ class ScriptedFace:
         return self.snap
 
 
-def enrolled_view(stage="enrolled", poses=("front", "left", "right", "up", "down")):
-    return EnrollmentView(stage, "face.enroll.done", 1.0, (0.3, 0.2, 0.4, 0.5), (), tuple(poses), "",
-                          (TEMPLATE,) * 5 if stage == "enrolled" else (), "")
+def enrolled_view(stage="enrolled", poses=("front", "left", "right"), step="face.enroll.done"):
+    return EnrollmentView(stage, "face.enroll.done", 1.0, (0.3, 0.2, 0.4, 0.5), (), tuple(poses), "", step,
+                          (TEMPLATE,) * 3 if stage == "enrolled" else (), "")
 
 
 def matched_view(user_id):
@@ -101,10 +101,10 @@ def test_enrolment_progress_reaches_qml_and_the_finished_templates_are_saved_onc
     assert (bridge.face["mode"], bridge.face["stage"]) == ("enroll", "starting")
 
     preview = np.zeros((4, 6, 3), dtype=np.uint8)
-    face.snap = Snapshot(enrolled_view("enrolling", poses=("front",)), preview, "", True)
+    face.snap = Snapshot(enrolled_view("enrolling", poses=("front",), step="face.enroll.turn_left"), preview, "", True)
     bridge.tick()
     shown = bridge.face
-    assert shown["poses"]["front"] and not shown["poses"]["left"]
+    assert shown["poses"] == {"front": True, "left": False, "right": False}
     assert shown["box"] == {"x": 0.3, "y": 0.2, "w": 0.4, "h": 0.5} and shown["frame"] == 1
     assert bridge.face_preview().width() == 6
 
@@ -112,8 +112,52 @@ def test_enrolment_progress_reaches_qml_and_the_finished_templates_are_saved_onc
     bridge.tick()
     bridge.tick()
     assert bridge.face["done"] and face.stops == 1
-    assert cockpit.users[0].faces == (TEMPLATE,) * 5
+    assert cockpit.users[0].faces == (TEMPLATE,) * 3
     assert bridge.session["users"][0]["hasFace"]
+
+
+class Speaking(NullAudio):
+    def __init__(self):
+        self.said = []
+
+    def say(self, name):
+        self.said.append(name)
+
+
+def test_each_enrolment_step_is_spoken_once_and_a_new_enrolment_starts_over(app, tmp_path):
+    audio = Speaking()
+    cockpit = Cockpit(WheelInput(NoWheel()), audio, "", tmp_path / "settings.json", tmp_path / "logs",
+                      users_path=tmp_path / "users.json")
+    cockpit.set_setting("language", "ko")
+    admin = cockpit.add_user("Admin", "admin", 0, PIN)
+    face = ScriptedFace()
+    bridge = Bridge(cockpit, strings.load(), list_ports=lambda: [], face=face)
+
+    def show(stage, prompt, step):
+        templates = (TEMPLATE,) * 3 if stage == "enrolled" else ()
+        face.snap = Snapshot(EnrollmentView(stage, prompt, 0.5, None, (), (), "", step, templates, ""), None, "", True)
+        bridge.tick()
+
+    try:
+        bridge.startFaceEnroll(admin.id)
+        bridge.tick()
+        for stage, prompt, step in [("enrolling", "face.enroll.look_straight", "face.enroll.look_straight"),
+                                    ("enrolling", "face.hold_still", "face.enroll.look_straight"),
+                                    ("enrolling", "face.enroll.turn_left", "face.enroll.turn_left"),
+                                    ("enrolling", "face.too_dark", "face.enroll.turn_left"),
+                                    ("enrolling", "face.enroll.turn_left", "face.enroll.turn_left"),
+                                    ("enrolling", "face.enroll.turn_right", "face.enroll.turn_right"),
+                                    ("enrolled", "face.enroll.done", "face.enroll.done")]:
+            show(stage, prompt, step)
+        bridge.tick()
+        bridge.tick()                            # the finished flow stays on show
+        steps = ["voice.ko.face.enroll." + key for key in ("look_straight", "turn_left", "turn_right", "done")]
+        assert audio.said == steps and cockpit.users[0].faces == (TEMPLATE,) * 3
+        bridge.startFaceEnroll(admin.id)
+        show("enrolling", "face.enroll.look_straight", "face.enroll.look_straight")
+        assert audio.said == steps + ["voice.ko.face.enroll.look_straight"]
+    finally:
+        bridge.close()
 
 
 def test_recognition_signs_the_matched_user_in(made):

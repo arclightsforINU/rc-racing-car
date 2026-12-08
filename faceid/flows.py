@@ -32,7 +32,7 @@ MATCHED = "matched"
 FAILED = "failed"
 
 ENROLL_TURN_DEG = 10.0       # a pose counts once the head has turned this far its way from straight
-ENROLL_CROSS_DEG = 15.0      # and no further than this the other way (left/right against up/down)
+ENROLL_CROSS_DEG = 15.0      # and has tilted no further than this up or down
 ENROLL_HOLD_FRAMES = 3       # consecutive good frames in the target pose; their templates are averaged
 ENROLL_TIMEOUT_S = 90.0
 
@@ -48,20 +48,21 @@ RECOGNITION_TIMEOUT_S = 15.0
 class PoseTarget(NamedTuple):
     name: str
     yaw: float      # the direction to turn: 1 left, -1 right, 0 neither
-    pitch: float    # 1 up, -1 down, 0 neither
     prompt: str
 
 
 # The first pose is where this person looks straight, taken wherever sign-in would take it; the
-# others are a small turn from it (ENROLL_TURN_DEG), the way sign-in's own frames vary. Angles on the estimator's own scale carry the camera's place above,
-# below or beside the screen and how far this face is from the average one (about +7 degrees yaw and
-# +12 pitch on a laptop camera), which would put a target out of reach.
+# others are a small turn from it (ENROLL_TURN_DEG), the way sign-in's own frames vary. Angles on the
+# estimator's own scale carry the camera's place above, below or beside the screen and how far this face
+# is from the average one (about +7 degrees yaw and +12 pitch on a laptop camera), which would put a
+# target out of reach.
+# There is no up or down pose: from five landmarks the estimator reads pitch at a fraction of the real
+# tilt. On the Pointing'04 head-pose images (15 people, 2 series) a head 30 degrees down read 6.5 degrees
+# down on average and about one series in ten read it as up, while turns read within about 20 % of the truth.
 ENROLL_POSES: Tuple[PoseTarget, ...] = (
-    PoseTarget("front", 0.0, 0.0, "face.enroll.look_straight"),
-    PoseTarget("left", 1.0, 0.0, "face.enroll.turn_left"),
-    PoseTarget("right", -1.0, 0.0, "face.enroll.turn_right"),
-    PoseTarget("up", 0.0, 1.0, "face.enroll.look_up"),
-    PoseTarget("down", 0.0, -1.0, "face.enroll.look_down"),
+    PoseTarget("front", 0.0, "face.enroll.look_straight"),
+    PoseTarget("left", 1.0, "face.enroll.turn_left"),
+    PoseTarget("right", -1.0, "face.enroll.turn_right"),
 )
 
 
@@ -79,6 +80,8 @@ class FlowView:
 class EnrollmentView(FlowView):
     poses_done: Tuple[str, ...]      # names from ENROLL_POSES
     current_pose: str                # "" once the flow is final
+    step: str                        # the pose's prompt while enrolling, the outcome once final; unlike
+                                     # prompt it does not follow each frame's quality
     templates: Tuple[bytes, ...]     # ENROLL_POSES count of 512-byte templates, only when stage is ENROLLED
     duplicate_of: str                # user id, only when stage is DUPLICATE
 
@@ -177,13 +180,12 @@ class Enrollment:
             stage=stage, prompt=prompt, progress=progress, box=box, landmarks=landmarks,
             poses_done=tuple(p.name for p in ENROLL_POSES[:done]),
             current_pose="" if final else ENROLL_POSES[done].name,
+            step=prompt if final else ENROLL_POSES[done].prompt,
             templates=templates, duplicate_of=duplicate_of)
 
 
 def _turned(pose: Pose, target: PoseTarget) -> bool:
-    along = pose.yaw * target.yaw + pose.pitch * target.pitch
-    across = abs(pose.yaw * target.pitch - pose.pitch * target.yaw)
-    return along >= ENROLL_TURN_DEG and across <= ENROLL_CROSS_DEG
+    return pose.yaw * target.yaw >= ENROLL_TURN_DEG and abs(pose.pitch) <= ENROLL_CROSS_DEG
 
 
 def _near_frontal(obs: Observation) -> bool:

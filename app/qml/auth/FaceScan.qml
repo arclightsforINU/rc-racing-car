@@ -3,8 +3,9 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import "../components"
 
-// The face flow's view of backend.face. Enrolling fills a ring of segments in copper as head poses
-// are captured (Apple Face ID); recognising runs a light around the ring (Genesis Face Connect).
+// The face flow's view of backend.face. Enrolling fills the picture's rim and then each half of the ring
+// in copper as head poses are captured (Apple Face ID); recognising runs a light around the ring
+// (Genesis Face Connect).
 // The camera sits in a circle, or a silhouette while there is no picture. The owner starts the
 // flow (startFaceEnroll / startFaceSignIn) and reacts to retryRequested() and cancelled().
 ColumnLayout {
@@ -21,15 +22,6 @@ ColumnLayout {
 
     readonly property bool enrolling: mode === "enroll"
 
-    // Enrolling, each new prompt is spoken (backend.speak plays those that have a voice), but not "hold still",
-    // which comes and goes with every frame.
-    property string lastSpoken: ""
-    readonly property string enrolPrompt: enrolling && prompt !== "face.hold_still" ? prompt : ""
-    onEnrolPromptChanged: {
-        if (enrolPrompt === "" || enrolPrompt === lastSpoken) return
-        lastSpoken = enrolPrompt
-        backend.speak(enrolPrompt)
-    }
     readonly property bool done: face.done === true
     readonly property bool failed: face.failed === true
     readonly property bool scanning: !done && !failed
@@ -48,11 +40,9 @@ ColumnLayout {
     readonly property int staggerMs: 14
     readonly property int pulseMs: 1100
 
-    // Compass quadrant of the ring (0 up, 1 right, 2 down, 3 left) and the pose it collects.
-    readonly property var quadrantPose: ["up", "right", "down", "left"]
-    readonly property var promptPose: ({
-        "turn_left": "left", "turn_right": "right", "look_up": "up", "look_down": "down", "look_straight": "front"
-    })
+    // Half of the ring (0 right, 1 left) and the pose it collects; the picture's rim collects "front".
+    readonly property var sidePose: ["right", "left"]
+    readonly property var promptPose: ({ "turn_left": "left", "turn_right": "right", "look_straight": "front" })
     // Prompts that ask the user to fix something rather than to do the next step.
     readonly property var adjustPrompts: [
         "face.no_face", "face.too_far", "face.too_dark", "face.too_bright", "face.blurry",
@@ -63,7 +53,7 @@ ColumnLayout {
     readonly property string promptText: prompt !== "" ? (txt[prompt] || "") : scanning ? txt["face.starting"] : ""
     readonly property color promptColor: failed ? Theme.red : done ? Theme.green
                                          : adjustPrompts.indexOf(prompt) >= 0 ? Theme.amber : Theme.text
-    readonly property var poseNames: ["front", "left", "right", "up", "down"]
+    readonly property var poseNames: ["front", "left", "right"]
     readonly property int posesDone: poseNames.filter(name => face.poses && face.poses[name] === true).length
 
     // The picture's rim is the "front" pose while enrolling.
@@ -154,9 +144,7 @@ ColumnLayout {
             Icon {
                 readonly property var places: ({
                     "left": { x: 10, y: view.height / 2 - 18, path: Icons.chevronLeft },
-                    "right": { x: view.width - 46, y: view.height / 2 - 18, path: Icons.chevronRight },
-                    "up": { x: view.width / 2 - 18, y: 10, path: Icons.chevronUp },
-                    "down": { x: view.width / 2 - 18, y: view.height - 46, path: Icons.chevronDown }
+                    "right": { x: view.width - 46, y: view.height / 2 - 18, path: Icons.chevronRight }
                 })
                 readonly property var place: places[scan.pose]
                 visible: place !== undefined && scan.scanning
@@ -210,14 +198,14 @@ ColumnLayout {
                 id: tick
                 required property int index
                 angle: index * 360 / scan.tickCount
-                readonly property int quadrant: Math.floor(((angle + 45) % 360) / 90)
-                readonly property real inQuadrant: (angle + 45) % 90
-                readonly property bool gap: scan.enrolling && inQuadrant === 0
-                readonly property bool lit: scan.enrolling ? (scan.done || scan.failed || scan.poseDone(scan.quadrantPose[quadrant]))
+                readonly property int side: Math.floor(angle / 180)
+                readonly property real inSide: angle % 180
+                readonly property bool gap: scan.enrolling && inSide === 0
+                readonly property bool lit: scan.enrolling ? (scan.done || scan.failed || scan.poseDone(scan.sidePose[side]))
                                                            : !scan.scanning
                 // Lit by the pose being collected or by the sweeping light.
                 readonly property real live: !scan.scanning ? 0
-                                             : scan.enrolling ? (scan.quadrantPose[quadrant] === scan.pose ? scan.pulse : 0)
+                                             : scan.enrolling ? (scan.sidePose[side] === scan.pose ? scan.pulse : 0)
                                              : trailLevel(scan.sweep, scan.sweepTail)
                 property real settled: lit ? 1 : 0
                 level: Math.max(live, settled)
@@ -232,7 +220,7 @@ ColumnLayout {
                 x: dial.width / 2; y: dial.height / 2
                 Behavior on settled {
                     SequentialAnimation {
-                        PauseAnimation { duration: tick.lit ? (scan.enrolling ? tick.inQuadrant / 5 : tick.index) * scan.staggerMs : 0 }
+                        PauseAnimation { duration: tick.lit ? (scan.enrolling ? tick.inSide / 5 : tick.index) * scan.staggerMs : 0 }
                         NumberAnimation { duration: Theme.normal; easing.type: Easing.InOutCubic }
                     }
                 }

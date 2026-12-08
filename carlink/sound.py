@@ -20,7 +20,7 @@ from typing import Callable, Dict, Iterator, List, Optional, Protocol, Sequence,
 import numpy as np
 
 from .alerts import Level
-from .car_rules import GEAR_CAP_PCT, output_cap_pct
+from .car_rules import GEAR_SHARE_PCT, output_cap_pct
 from .car_state import CarState, Gear, Status
 from .drive_voice import DriveMix, make_voices
 
@@ -79,8 +79,7 @@ SOUND_NAMES = tuple(dict.fromkeys(
 UI_SOUNDS = ("ui_tap", "ui_toggle", "ui_select", "ui_open", "ui_close", "ui_confirm", "ui_error")
 UI_LEVEL = 0.45
 # Spoken face-enrolment guidance, one file per UI language (sounds/generate_voice.py).
-VOICE_PROMPTS = ("face.enroll.look_straight", "face.enroll.turn_left", "face.enroll.turn_right", "face.enroll.look_up",
-                 "face.enroll.look_down", "face.enroll.done")
+VOICE_PROMPTS = ("face.enroll.look_straight", "face.enroll.turn_left", "face.enroll.turn_right", "face.enroll.done")
 VOICE_LANGUAGES = ("ko", "en")
 
 
@@ -97,15 +96,15 @@ SOUND_FILES: Dict[str, Path] = {
 
 IDLE_REVS = 0.12
 # The virtual drivetrain, in road speed as a share of full output: speed gained per second at full output in
-# first gear (a gear pulls in inverse proportion to its cap, as a longer ratio multiplies the torque less),
+# first gear (a gear pulls in inverse proportion to its share, as a longer ratio multiplies the torque less),
 # speed lost per second when the output falls below the speed, and the longest gap one step integrates.
-FIRST_GEAR_PULL = 0.15
-COAST_PER_S = 0.08
+FIRST_GEAR_PULL = 0.30
+COAST_PER_S = 0.16
 MAX_STEP_S = 0.2
 # Throttle, as in a racing game: pressing it lifts the revs ahead of the speed (the clutch slips) by up to
 # THROTTLE_SLIP of the rev range; the voices make it louder and grittier (drive_voice.THROTTLE_FLOOR).
 THROTTLE_SLIP = 0.35
-# Each gear's limiter as a share of the rev range, from GEAR_PEAK_FLOOR for a gear with no cap up to 1 for the
+# Each gear's limiter as a share of the rev range, from GEAR_PEAK_FLOOR for a gear with no share up to 1 for the
 # longest: a longer gear has a higher top speed and peaks on a higher note, so the peaks climb through the
 # gears as the road speed does, while an upshift still drops the revs.
 GEAR_PEAK_FLOOR = 0.4
@@ -123,6 +122,7 @@ STREAM_BLOCK_S = 0.04
 
 class Audio(Protocol):
     def play(self, name: str) -> None: ...
+    def say(self, name: str) -> None: ...
     def start_loop(self, name: str) -> None: ...
     def stop_loop(self, name: str) -> None: ...
     def set_volume(self, name: str, volume: float) -> None: ...
@@ -132,6 +132,9 @@ class Audio(Protocol):
 
 class NullAudio:
     def play(self, name: str) -> None:
+        pass
+
+    def say(self, name: str) -> None:
         pass
 
     def start_loop(self, name: str) -> None:
@@ -154,10 +157,9 @@ class _DriveStream:
     """Keeps a reserved mixer channel playing the drive mix, one block queued behind the playing one, from
     its own thread, so a slow frame of the window never starves it."""
 
-    def __init__(self, mixer, mix: DriveMix) -> None:
+    def __init__(self, mixer, channel, mix: DriveMix) -> None:
         rate, _, self._channels = mixer.get_init()
-        mixer.set_reserved(1)
-        self._channel = mixer.Channel(0)
+        self._channel = channel
         self._sound = mixer.Sound
         self._mix = mix
         self._frames = int(STREAM_BLOCK_S * rate)
@@ -186,14 +188,23 @@ class _DriveStream:
 
 
 class PygameAudio:
+    """Channel 0 streams the drive sound and channel 1 speaks; play() takes any other free channel."""
+
     def __init__(self, mixer, files: Dict[str, Path] = SOUND_FILES) -> None:
         self._mixer = mixer
         self._sounds = {name: mixer.Sound(str(path)) for name, path in files.items()}
         self._drive = DriveMix(make_voices(mixer.get_init()[0]))
-        self._stream = _DriveStream(mixer, self._drive)
+        mixer.set_reserved(2)
+        self._voice = mixer.Channel(1)
+        self._stream = _DriveStream(mixer, mixer.Channel(0), self._drive)
 
     def play(self, name: str) -> None:
         self._sounds[name].play()
+
+    def say(self, name: str) -> None:
+        """Speaks name at once, or right after the phrase being spoken, in place of one already waiting, so
+        phrases never overlap and the next one heard is the latest."""
+        self._voice.queue(self._sounds[name])
 
     def start_loop(self, name: str) -> None:
         self._sounds[name].play(loops=-1)
@@ -258,20 +269,20 @@ class Drivetrain:
         target = 0.0 if clutch_in else abs(state.output) / 100
         self.load = 0.0 if clutch_in else min(abs(state.output) / max(output_cap_pct(state), 1), 1.0)
         if target > self.speed:
-            pull = FIRST_GEAR_PULL * GEAR_CAP_PCT[Gear.FIRST] / max(GEAR_CAP_PCT[state.gear], 1)
+            pull = FIRST_GEAR_PULL * GEAR_SHARE_PCT[Gear.FIRST] / max(GEAR_SHARE_PCT[state.gear], 1)
             self.speed = min(target, self.speed + pull * dt)
         else:
             self.speed = max(target, self.speed - COAST_PER_S * dt)
 
     def revs(self, gear: Gear, geared: bool) -> float:
         """Up to the gear's peak (GEAR_PEAK_FLOOR). Geared (an engine): from IDLE_REVS, the speed over this
-        gear's top speed (its cap), idle in P where nothing drives. Not geared (an electric motor, which has no
-        idle): from 0, the speed over the car's top speed. The throttle's slip lifts either."""
+        gear's top speed (its share of a full max output), idle in P where nothing drives. Not geared (an electric
+        motor, which has no idle): from 0, the speed over the car's top speed. The throttle's slip lifts either."""
         idle = IDLE_REVS if geared else 0.0
-        top_pct = GEAR_CAP_PCT[gear] if geared else max(GEAR_CAP_PCT.values())
+        top_pct = GEAR_SHARE_PCT[gear] if geared else max(GEAR_SHARE_PCT.values())
         if top_pct == 0:
             return idle
-        peak = GEAR_PEAK_FLOOR + (1.0 - GEAR_PEAK_FLOOR) * top_pct / max(GEAR_CAP_PCT.values())
+        peak = GEAR_PEAK_FLOOR + (1.0 - GEAR_PEAK_FLOOR) * top_pct / max(GEAR_SHARE_PCT.values())
         return idle + (peak - idle) * max(min(self.speed * 100 / top_pct, 1.0), THROTTLE_SLIP * self.load)
 
 
@@ -376,7 +387,7 @@ class SoundPlanner:
         not a touch sound, so mute and the touch setting leave it."""
         name = voice_name(language, prompt)
         if name in SOUND_FILES:
-            self._audio.play(name)
+            self._audio.say(name)
 
     def touch(self, name: str) -> None:
         """Touch feedback from the UI; refuses names outside UI_SOUNDS (ValueError)."""

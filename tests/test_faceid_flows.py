@@ -80,11 +80,11 @@ TURN = flows.ENROLL_TURN_DEG + 8     # a clear turn: what a person does when ask
 def complete_pose(runner, who, target):
     view = None
     for _ in range(flows.ENROLL_HOLD_FRAMES):
-        view = runner.feed(seen(runner.sample(who), TURN * target.yaw, TURN * target.pitch))
+        view = runner.feed(seen(runner.sample(who), TURN * target.yaw))
     return view
 
 
-def test_enrollment_takes_five_poses_and_returns_five_512_byte_templates():
+def test_enrollment_takes_three_poses_and_returns_three_512_byte_templates():
     runner = enrol()
     names = []
     for target in ENROLL_POSES:
@@ -95,8 +95,8 @@ def test_enrollment_takes_five_poses_and_returns_five_512_byte_templates():
     assert view.stage == ENROLLED
     assert view.progress == 1.0
     assert view.prompt == "face.enroll.done"
-    assert [p.name for p in ENROLL_POSES] == ["front", "left", "right", "up", "down"]
-    assert len(view.templates) == 5 and all(len(t) == 512 for t in view.templates)
+    assert [p.name for p in ENROLL_POSES] == ["front", "left", "right"]
+    assert len(view.templates) == 3 and all(len(t) == 512 for t in view.templates)
     assert all(float(template_from_bytes(t) @ ANN) > 0.95 for t in view.templates)
     assert view.current_pose == ""
 
@@ -133,8 +133,30 @@ def test_enrollment_measures_every_pose_from_where_the_person_looks_straight():
     view = None
     for target in ENROLL_POSES:
         for _ in range(flows.ENROLL_HOLD_FRAMES):
-            view = runner.feed(seen(runner.sample(ANN), STRAIGHT_YAW + TURN * target.yaw, STRAIGHT_PITCH + TURN * target.pitch))
+            view = runner.feed(seen(runner.sample(ANN), STRAIGHT_YAW + TURN * target.yaw, STRAIGHT_PITCH))
     assert view.stage == ENROLLED
+
+
+def test_the_step_follows_the_poses_not_each_frames_prompt():
+    runner = enrol()
+    assert runner.flow.view.step == "face.enroll.look_straight"
+    first = complete_pose(runner, ANN, ENROLL_POSES[0])
+    assert first.step == "face.enroll.turn_left"
+    views = [runner.feed(frame) for frame in (seen(None, issue=TOO_DARK), None, seen(ANN, 25.0), seen(ANN, 2.0))]
+    assert [v.prompt for v in views] == ["face.too_dark", "face.no_face", "face.hold_still", "face.enroll.turn_left"]
+    assert {v.step for v in views} == {"face.enroll.turn_left"}
+    for target in ENROLL_POSES[1:]:
+        view = complete_pose(runner, ANN, target)
+    assert view.stage == ENROLLED and view.step == "face.enroll.done"
+
+
+def test_a_turn_tilted_far_up_or_down_does_not_count():
+    runner = enrol()
+    complete_pose(runner, ANN, ENROLL_POSES[0])
+    view = runner.feed(seen(runner.sample(ANN), TURN, flows.ENROLL_CROSS_DEG + 3), frames=20)
+    assert view.poses_done == ("front",)
+    view = complete_pose(runner, ANN, ENROLL_POSES[1])
+    assert view.poses_done == ("front", "left")
 
 
 def test_enrollment_does_not_count_a_turn_that_is_small_from_where_the_person_looks_straight():

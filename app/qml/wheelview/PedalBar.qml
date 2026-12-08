@@ -51,6 +51,7 @@ ColumnLayout {
     }
     Readout {
         value: pedal.known ? Fmt.num(pedal.pct) : Fmt.none
+        widest: "100"
         unit: "%"
         size: Theme.title
         weight: Theme.weightDisplay

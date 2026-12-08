@@ -403,7 +403,8 @@ def test_a_driver_cannot_manage_other_accounts(accounts):
     for call in (lambda: cockpit.remove_user(cy.id), lambda: cockpit.add_user("Di", "driver", 0, "1234"),
                  lambda: cockpit.set_role(cy.id, Role.ADMIN), lambda: cockpit.set_role(bo.id, Role.ADMIN),
                  lambda: cockpit.set_pin(cy.id, "9999"), lambda: cockpit.rename(cy.id, "Zed"),
-                 lambda: cockpit.set_faces(cy.id, []), lambda: cockpit.remove_user("unknown")):
+                 lambda: cockpit.set_faces(cy.id, []), lambda: cockpit.remove_user("unknown"),
+                 cockpit.remove_all_users):
         with pytest.raises(PermissionError):
             call()
     assert [u.name for u in cockpit.users] == ["Ada", "Bo", "Cy"]
@@ -444,6 +445,20 @@ def test_an_admin_manages_accounts_but_not_their_own_removal(accounts, setup):
     reloaded = Cockpit(WheelInput(FakeWheel()), Recorder(), "", tmp_path / "settings.json", tmp_path / "x")
     assert [u.name for u in reloaded.users] == ["Ada", "Bo"] and reloaded.users[1].role is Role.ADMIN
     reloaded.close()
+
+
+def test_an_admin_removes_every_account_and_the_program_starts_over(accounts, setup):
+    cockpit, ada, bo, cy = accounts
+    audio, tmp_path = setup[1], setup[4]
+    cockpit.set_faces(bo.id, [bytes(FACE_BYTES)])
+    cockpit.remove_all_users()
+    assert cockpit.users == () and cockpit.first_run and cockpit.user is None and not cockpit.guest
+    assert audio.named("play")[-1] == "goodbye" and cockpit.users_error == ""
+    reloaded = Cockpit(WheelInput(FakeWheel()), Recorder(), "", tmp_path / "settings.json", tmp_path / "x")
+    assert reloaded.first_run
+    reloaded.close()
+    first = cockpit.add_user("Di", "driver", 0, "1234")
+    assert first.role is Role.ADMIN and cockpit.user.id == first.id
 
 
 def test_the_last_admin_rules_reach_the_cockpit(setup):
@@ -572,10 +587,10 @@ def test_the_session_cannot_be_left_while_the_car_is_driving(accounts, setup):
     cockpit.connect()
     report(cockpit, port, 1, Gear.SECOND, ON)
     assert cockpit.change_user_blocker == "gear"
-    for leave in (cockpit.sign_out, cockpit.sign_in_guest):
+    for leave in (cockpit.sign_out, cockpit.sign_in_guest, cockpit.remove_all_users):
         with pytest.raises(PermissionError):
             leave()
-    assert cockpit.user.id == ada.id
+    assert cockpit.user.id == ada.id and len(cockpit.users) == 3
     report(cockpit, port, 2, Gear.P, ON)
     assert cockpit.change_user_blocker == ""
     cockpit.sign_out()

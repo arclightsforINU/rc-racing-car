@@ -51,6 +51,7 @@ from functools import reduce
 from operator import xor
 from typing import List, Optional, Sequence
 
+from .car_rules import MAX_OUTPUT_STEP_PCT
 from .car_state import CarState, Gear, HeadlightMode, Limit, Status
 
 CONTROL_START = b"\xAA\x55"
@@ -62,7 +63,7 @@ STATUS_END = b"\x5A\xA5"
 
 # Must equal SERIAL_BAUD and SKETCH_VERSION in rc_car/settings.h; tests/test_protocol.py compares them.
 SERIAL_BAUD = 115200
-EXPECTED_SKETCH_VERSION = "2026.12.08.1"
+EXPECTED_SKETCH_VERSION = "2026.12.08.2"
 
 STATUS_FRAME_SIZE = 24
 CHECKED_RANGE = slice(2, 21)
@@ -113,9 +114,9 @@ TEST_FILLER_BYTES = 7
 CUE_NAME_BYTES = 8
 DETAIL_FRONT_SONAR = 0x40
 DETAIL_WHEEL_SPEED = 0x80
-# Byte 6: the wiper in bits 0-1, the gear's cap scaled by the potentiometer + 1 in bits 2-7 (0 = not reported).
+# Byte 6: the wiper in bits 0-1, the max output in MAX_OUTPUT_STEP_PCT steps + 1 in bits 2-7 (0 = not reported).
 WIPER_MASK = 0x03
-WIPER_CAP_SHIFT = 2
+WIPER_MAX_OUTPUT_SHIFT = 2
 
 
 class FrameError(ValueError):
@@ -160,6 +161,10 @@ def _none_if(value: int, sentinel: int) -> Optional[int]:
     return None if value == sentinel else value
 
 
+def _max_output(steps_plus_one: int) -> Optional[int]:
+    return (steps_plus_one - 1) * MAX_OUTPUT_STEP_PCT if steps_plus_one else None
+
+
 def decode_status(frame: bytes) -> CarState:
     if len(frame) != STATUS_FRAME_SIZE:
         raise FrameError(f"status frame must be {STATUS_FRAME_SIZE} bytes, got {len(frame)}")
@@ -192,7 +197,7 @@ def decode_status(frame: bytes) -> CarState:
         headlight_mode=headlight_mode,
         has_front_sonar=bool(detail & DETAIL_FRONT_SONAR),
         has_wheel_speed=bool(detail & DETAIL_WHEEL_SPEED),
-        gear_pot_cap_pct=(wiper >> WIPER_CAP_SHIFT) - 1 if wiper >> WIPER_CAP_SHIFT else None,
+        max_output_pct=_max_output(wiper >> WIPER_MAX_OUTPUT_SHIFT),
         raw=bytes(frame),
     )
 

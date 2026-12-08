@@ -5,7 +5,7 @@ import pytest
 
 from carlink import settings
 from carlink.sound import (DRIVE_SOUNDS, SOUND_FILES, SOUNDS_DIR, SOUND_NAMES, UI_LEVEL, UI_SOUNDS, VOICE_LANGUAGES,
-                           VOICE_PROMPTS, NullAudio, PygameAudio, open_audio)
+                           VOICE_PROMPTS, NullAudio, PygameAudio, open_audio, voice_name)
 
 LOOPS = ("horn", "rear_tone")
 
@@ -114,6 +114,27 @@ def eventually(condition, seconds=3.0):
     while time.monotonic() < end and not condition():
         time.sleep(0.02)
     return condition()
+
+
+def test_pygame_audio_speaks_one_phrase_at_a_time_and_only_the_latest_waits(monkeypatch):
+    """The dummy driver plays in real time, so the first phrase is still playing when the others arrive."""
+    pygame = pytest.importorskip("pygame")
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+    pygame.mixer.init(frequency=44100, size=-16, channels=2, buffer=512)
+    pygame.mixer.set_num_channels(16)
+    audio = PygameAudio(pygame.mixer)
+    try:
+        first, second, third = (voice_name("ko", prompt) for prompt in VOICE_PROMPTS[:3])
+        audio.say(first)
+        audio.say(second)
+        audio.say(third)
+        voice = pygame.mixer.Channel(1)
+        assert voice.get_sound() is audio._sounds[first] and voice.get_queue() is audio._sounds[third]
+        assert [i for i in range(2, 16) if pygame.mixer.Channel(i).get_busy()] == []
+        audio.play("ready")                    # a one-shot never takes the voice channel
+        assert voice.get_sound() is audio._sounds[first]
+    finally:
+        audio.close()
 
 
 @pytest.mark.parametrize("voice", [drive.voice for drive in DRIVE_SOUNDS.values() if drive.voice])

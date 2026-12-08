@@ -11,13 +11,23 @@ from typing import Dict, List, Optional, Sequence
 from wheel import CENTRED, FULL, WheelInput, WheelReading
 
 from .alerts import Active, Event
-from .car_rules import GEAR_CAP_PCT, RUN_STOP_S, RUN_WARN_S, output_cap_pct
-from .car_state import FACE_GREETING, Gear, Status
+from .car_rules import RUN_STOP_S, RUN_WARN_S, gear_cap_pct, max_output_pct, output_cap_pct
+from .car_state import FACE_GREETING, CarState, Gear, Status
 from .cockpit import Frame
 from .faults import FAULT_KEYS, PORT_REASONS
 from .lcd_text import lcd_lines
 from .protocol import SERIAL_BAUD, encode_control
 from .trip import TripSummary
+
+# The drive gauge spans the output the car can reach at the max output set, reverse to forward, so turning the
+# potentiometer down rescales it; it never spans less than this much forward, so its ticks stay apart.
+GAUGE_MIN_TOP_PCT = 10
+
+
+def gauge_range_pct(state: Optional[CarState]) -> List[int]:
+    top = max(GAUGE_MIN_TOP_PCT, max_output_pct(state))
+    return [-gear_cap_pct(Gear.R, top), gear_cap_pct(Gear.THIRD, top)]
+
 
 GEAR_TEXT = {Gear.R: "R", Gear.P: "P", Gear.FIRST: "1", Gear.SECOND: "2", Gear.THIRD: "3"}
 GEAR_ORDER = ("R", "P", "1", "2", "3")
@@ -37,7 +47,7 @@ def car_map(frame: Frame) -> Dict:
     base = {"present": state is not None, "live": frame.live, "hint": frame.hint,
             "warnAtS": RUN_WARN_S, "stopAtS": RUN_STOP_S}
     if state is None:
-        return {**base, "gear": "", "ignition": False, "output": 0, "steering": 0, "capPct": None, "gearCapPct": None, "maxOutputPct": None,
+        return {**base, "gear": "", "ignition": False, "output": 0, "steering": 0, "capPct": None, "maxOutputPct": None, "gaugeRangePct": gauge_range_pct(None),
                 "limit": "", "headlightMode": "", "wiper": 0, "face": 0, "speedCmS": None, "frontCm": None,
                 "rearCm": None, "batteryMv": None, "runTimeS": 0, "remainingS": RUN_STOP_S, "seq": None,
                 "statusBits": 0, "lcdText": [], "hasFrontSonar": False, "hasWheelSpeed": False,
@@ -49,8 +59,8 @@ def car_map(frame: Frame) -> Dict:
         "output": state.output,
         "steering": state.steering,
         "capPct": output_cap_pct(state),
-        "gearCapPct": GEAR_CAP_PCT[state.gear],
-        "maxOutputPct": state.gear_pot_cap_pct,
+        "maxOutputPct": state.max_output_pct,
+        "gaugeRangePct": gauge_range_pct(state),
         "limit": state.limit.name.lower(),
         "headlightMode": state.headlight_mode.name.lower(),
         "wiper": state.wiper,

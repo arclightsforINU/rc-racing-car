@@ -1,6 +1,9 @@
 import QtQuick
 
 // A labelled value with its unit; numbers use tabular figures so they do not jitter as they change.
+// `widest` names the widest value it shows: its width is kept, the number set flush against the unit, so a
+// value with fewer digits does not shrink the readout and move what is laid out beside it. The unit keeps
+// its place while there is no value for the same reason.
 Item {
     id: readout
     property string label: ""
@@ -10,8 +13,12 @@ Item {
     property color color: Theme.text
     property int align: Text.AlignLeft
     property int weight: Theme.weightDisplay
+    property string widest: ""
 
-    implicitWidth: Math.max(caption.implicitWidth, number.implicitWidth + (unitText.visible ? unitText.implicitWidth + 6 : 0))
+    readonly property real numberWidth: Math.max(number.implicitWidth, widestInk.advanceWidth)
+    implicitWidth: Math.max(caption.implicitWidth, numberWidth + (unitText.visible ? unitText.implicitWidth + 6 : 0))
+
+    TextMetrics { id: widestInk; font: number.font; text: readout.widest }
     implicitHeight: (label ? caption.implicitHeight + 6 : 0) + number.implicitHeight
 
     Text {
@@ -36,6 +43,8 @@ Item {
         spacing: 6
         Text {
             id: number
+            width: readout.numberWidth
+            horizontalAlignment: Text.AlignRight
             text: readout.value
             color: readout.value === Fmt.none ? Theme.textFaint : readout.color
             font.pixelSize: readout.size
@@ -44,7 +53,8 @@ Item {
         }
         Text {
             id: unitText
-            visible: readout.unit !== "" && readout.value !== Fmt.none
+            visible: readout.unit !== ""
+            opacity: readout.value === Fmt.none ? 0 : 1
             text: readout.unit
             color: Theme.textDim
             font.pixelSize: Math.max(Theme.label, Math.round(readout.size * 0.32))

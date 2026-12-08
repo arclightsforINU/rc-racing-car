@@ -67,6 +67,9 @@ KO = {
     "auth.um.added": "%1 님을 추가했습니다", "auth.um.renamed": "이름을 바꿨습니다", "auth.um.pinSet": "PIN을 바꿨습니다",
     "auth.um.roleSet": "권한을 바꿨습니다", "auth.um.removed": "삭제했습니다", "auth.um.faceSaved": "얼굴을 등록했습니다",
     "auth.um.problems": "사용자 파일 문제: %1",
+    "auth.um.removeAll": "모든 사용자 삭제", "auth.um.removeAllTitle": "모든 사용자를 삭제할까요?",
+    "auth.um.removeAllBody": "관리자를 포함한 모든 프로필, PIN, 등록한 얼굴이 지워지고 처음 시작 화면으로 돌아갑니다. 되돌릴 수 없습니다.",
+    "auth.um.removeAllConfirm": "모두 삭제",
 
     # face scan
     "face.starting": "카메라를 준비하는 중입니다", "face.retry": "다시 시도",
@@ -76,7 +79,6 @@ KO = {
     "face.hold_still": "움직이지 마세요", "face.look_straight": "정면을 봐 주세요",
     "face.enroll.look_straight": "정면을 봐 주세요",
     "face.enroll.turn_left": "고개를 왼쪽으로 천천히 돌리세요", "face.enroll.turn_right": "고개를 오른쪽으로 천천히 돌리세요",
-    "face.enroll.look_up": "고개를 위로 드세요", "face.enroll.look_down": "고개를 아래로 숙이세요",
     "face.enroll.done": "얼굴을 등록했습니다", "face.enroll.duplicate": "다른 사용자의 얼굴로 이미 등록되어 있습니다",
     "face.matched": "확인되었습니다",
     "face.failed.timeout": "시간이 지났습니다",
@@ -154,6 +156,10 @@ EN = {
     "auth.um.added": "%1 added", "auth.um.renamed": "Renamed", "auth.um.pinSet": "PIN changed",
     "auth.um.roleSet": "Role changed", "auth.um.removed": "Removed", "auth.um.faceSaved": "Face enrolled",
     "auth.um.problems": "Problem with the users file: %1",
+    "auth.um.removeAll": "Remove all users", "auth.um.removeAllTitle": "Remove all users?",
+    "auth.um.removeAllBody": "Every profile, admins included, is deleted with its PIN and enrolled faces, and the program "
+                             "returns to its first start. This cannot be undone.",
+    "auth.um.removeAllConfirm": "Remove all",
 
     # face scan
     "face.starting": "Starting the camera", "face.retry": "Try again",
@@ -163,7 +169,6 @@ EN = {
     "face.hold_still": "Hold still", "face.look_straight": "Look straight at the camera",
     "face.enroll.look_straight": "Look straight at the camera",
     "face.enroll.turn_left": "Slowly turn your head to the left", "face.enroll.turn_right": "Slowly turn your head to the right",
-    "face.enroll.look_up": "Tilt your head up", "face.enroll.look_down": "Tilt your head down",
     "face.enroll.done": "Face enrolled", "face.enroll.duplicate": "This face is already enrolled for another user",
     "face.matched": "Recognised",
     "face.failed.timeout": "Timed out",

@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import "../components"
 
-// Accounts for admins: add, rename, change role, reset PIN, enrol a face, remove. Every change
-// comes back from the backend as {ok, error}; an error is shown as a toast. Settings places this
-// panel in its column with Layout.fillWidth.
+// Accounts for admins: add, rename, change role, reset PIN, enrol a face, remove one or all. Every
+// change comes back from the backend as {ok, error}; an error is shown as a toast. Settings places
+// this panel in its column with Layout.fillWidth.
 Panel {
     id: manager
     readonly property var txt: backend.strings
@@ -26,6 +26,21 @@ Panel {
             confirmText: txt["auth.um.remove"],
             danger: true,
             onConfirm: () => manager.answer(backend.removeUser(user.id), txt["auth.um.removed"])
+        })
+    }
+
+    // Removing everyone ends the session, which unloads this panel before the answer comes back, so the
+    // answer is handled without it; on success the first-run screens take over.
+    function confirmRemoveAll() {
+        app.confirm({
+            title: txt["auth.um.removeAllTitle"],
+            body: txt["auth.um.removeAllBody"],
+            confirmText: txt["auth.um.removeAllConfirm"],
+            danger: true,
+            onConfirm: () => {
+                const result = backend.removeAllUsers()
+                if (!result.ok) app.toast("error", result.error)
+            }
         })
     }
 
@@ -63,6 +78,15 @@ Panel {
             onFaceRequested: faceSheet.show(modelData)
             onRemoveRequested: manager.confirmRemove(modelData)
         }
+    }
+
+    ActionRow {
+        Layout.fillWidth: true
+        Layout.topMargin: Theme.gap
+        danger: true
+        enabled: manager.session.canChangeUser === true
+        text: manager.txt["auth.um.removeAll"]
+        onClicked: manager.confirmRemoveAll()
     }
 
     UserSheet { id: sheet }

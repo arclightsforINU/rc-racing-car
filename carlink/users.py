@@ -249,6 +249,11 @@ class UserStore:
         self._users.remove(user)
         self._attempts.pop(user_id, None)
 
+    def remove_all(self) -> None:
+        """Empties the store, admins included: the way back to the first run."""
+        self._users.clear()
+        self._attempts.clear()
+
     def set_role(self, user_id: str, role: Role) -> User:
         """Raises PermissionError when it would demote the last admin."""
         user, role = self._get(user_id), _role(role)

@@ -21,6 +21,9 @@ class Recorder:
     def play(self, name):
         self.calls.append(("play", name))
 
+    def say(self, name):
+        self.calls.append(("say", name))
+
     def start_loop(self, name):
         self.calls.append(("start", name))
 
@@ -231,11 +234,11 @@ def drive_for(train, seconds, gear, output, start=0.0):
 
 def test_from_a_standstill_first_revs_up_quicker_than_third_but_each_gear_peaks_higher_than_the_one_below():
     first, third = Drivetrain(), Drivetrain()
-    drive_for(first, 1.0, Gear.FIRST, 25)
-    drive_for(third, 1.0, Gear.THIRD, 50)
+    drive_for(first, 1.0, Gear.FIRST, 50)
+    drive_for(third, 1.0, Gear.THIRD, 100)
     assert first.revs(Gear.FIRST, True) > third.revs(Gear.THIRD, True)
     peaks = []
-    for gear, cap in ((Gear.FIRST, 25), (Gear.SECOND, 35), (Gear.THIRD, 50)):
+    for gear, cap in ((Gear.FIRST, 50), (Gear.SECOND, 71), (Gear.THIRD, 100)):     # a full max output
         train = Drivetrain()
         drive_for(train, 10.0, gear, cap)
         peaks.append(train.revs(gear, True))
@@ -244,13 +247,13 @@ def test_from_a_standstill_first_revs_up_quicker_than_third_but_each_gear_peaks_
 
 def test_at_one_speed_an_upshift_drops_the_revs_and_a_downshift_raises_them():
     train = Drivetrain()
-    drive_for(train, 2.0, Gear.SECOND, 35)     # fast enough that the speed, not the throttle's slip, sets the revs
+    drive_for(train, 2.0, Gear.SECOND, 71)     # fast enough that the speed, not the throttle's slip, sets the revs
     assert IDLE_REVS < train.revs(Gear.THIRD, True) < train.revs(Gear.SECOND, True) < train.revs(Gear.FIRST, True)
 
 
 def test_letting_off_coasts_the_revs_down_and_p_idles_whatever_the_speed():
     train = Drivetrain()
-    now = drive_for(train, 10.0, Gear.SECOND, 35)
+    now = drive_for(train, 10.0, Gear.SECOND, 71)
     full = train.revs(Gear.SECOND, True)
     drive_for(train, 1.0, Gear.SECOND, 0, start=now)
     assert IDLE_REVS < train.revs(Gear.SECOND, True) < full
@@ -259,20 +262,20 @@ def test_letting_off_coasts_the_revs_down_and_p_idles_whatever_the_speed():
 
 def test_pressing_the_throttle_lifts_the_revs_ahead_of_the_speed_and_harder_lifts_them_more():
     light, hard = Drivetrain(), Drivetrain()
-    drive_for(light, 0.1, Gear.FIRST, 10)
-    drive_for(hard, 0.1, Gear.FIRST, 25)
+    drive_for(light, 0.1, Gear.FIRST, 20)
+    drive_for(hard, 0.1, Gear.FIRST, 50)
     assert IDLE_REVS + 0.15 < hard.revs(Gear.FIRST, True) and light.revs(Gear.FIRST, True) < hard.revs(Gear.FIRST, True)
 
 
 def test_the_throttle_is_full_at_the_cap_the_potentiometer_leaves():
     train = Drivetrain()
-    train.update(make_state(gear=Gear.SECOND, output=28, gear_pot_cap_pct=28), 0.02)
+    train.update(make_state(gear=Gear.SECOND, output=42, max_output_pct=60), 0.02)
     assert train.load == 1.0
 
 
 def test_the_electric_motor_follows_the_speed_whatever_the_gear():
     train = Drivetrain()
-    drive_for(train, 1.0, Gear.SECOND, 35)
+    drive_for(train, 1.0, Gear.SECOND, 71)
     assert train.revs(Gear.FIRST, False) == train.revs(Gear.THIRD, False) > IDLE_REVS
 
 
@@ -287,7 +290,7 @@ def test_after_a_second_of_full_output_the_engine_revs_higher_in_first_than_in_t
         for i in range(51):
             step(planner, make_state(status=ON, gear=gear, output=output), now=i * 0.02)
         return audio.drive[1]
-    assert revs_after_a_second(Gear.FIRST, 25) > revs_after_a_second(Gear.THIRD, 50)
+    assert revs_after_a_second(Gear.FIRST, 50) > revs_after_a_second(Gear.THIRD, 100)
 
 
 def reverse(rear, status=ON):
@@ -432,15 +435,16 @@ def test_enrolment_guidance_is_spoken_in_the_language_even_when_muted_and_other_
     planner.speak("ko", "face.enroll.turn_left")
     planner.speak("en", "face.enroll.done")
     planner.speak("ko", "face.too_far")
-    assert audio.named("play") == ["voice.ko.face.enroll.turn_left", "voice.en.face.enroll.done"]
+    assert audio.named("say") == ["voice.ko.face.enroll.turn_left", "voice.en.face.enroll.done"]
+    assert audio.named("play") == []
 
 
 def test_a_gear_change_takes_the_throttle_off_briefly_then_it_comes_back():
     from carlink.sound import SHIFT_CUT_S
     train = Drivetrain()
-    now = drive_for(train, 1.0, Gear.FIRST, 25)
+    now = drive_for(train, 1.0, Gear.FIRST, 50)
     assert train.load == 1.0
-    train.update(make_state(gear=Gear.SECOND, output=35), now + 0.02)
+    train.update(make_state(gear=Gear.SECOND, output=71), now + 0.02)
     assert train.load == 0.0
-    drive_for(train, SHIFT_CUT_S + 0.1, Gear.SECOND, 35, start=now + 0.02)
+    drive_for(train, SHIFT_CUT_S + 0.1, Gear.SECOND, 71, start=now + 0.02)
     assert train.load == 1.0

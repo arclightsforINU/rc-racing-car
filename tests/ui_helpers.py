@@ -76,9 +76,13 @@ def settle_until(condition, timeout_ms):
 class RecordingAudio(NullAudio):
     def __init__(self):
         self.played = []
+        self.said = []
 
     def play(self, name):
         self.played.append(name)
+
+    def say(self, name):
+        self.said.append(name)
 
 
 class ScriptedFace:

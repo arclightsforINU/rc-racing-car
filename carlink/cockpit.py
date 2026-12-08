@@ -352,6 +352,17 @@ class Cockpit:
         self._users.remove(user_id)
         self._save_users()
 
+    def remove_all_users(self) -> None:
+        """Deletes every account with its PIN and faces and ends the session, which takes the program back
+        to its first run. Admin only, and like sign-out refused while the car is driving (PermissionError)."""
+        self._require_admin()
+        self._require_may_change_user()
+        name = self._session_name()
+        self._users.remove_all()
+        self._session_id, self._guest = None, False
+        self._save_users()
+        self._announce(Cue.GOODBYE, name)
+
     def set_role(self, user_id: str, role: Role) -> User:
         self._require_admin()
         user = self._users.set_role(user_id, role)
