@@ -1,0 +1,804 @@
+{
+ "sources": {
+  "src/check.js": "5857999b549c274239597a4cc9d3c506ce9cb4b8eac3c99eb30df87869fc4069",
+  "src/base.html": "0f0b1d3bc4c754aee03e5a17534e81915a0b0933f2188d1e05733e2f2f83ccb2",
+  "scripts/real.py": "a05586308b9640608add75cf51be2579beb18dc0980981858cd73ddc7104bb54",
+  "scripts/rail.py": "f00f8b963e359d238ab03309f25ad04be30a37a8180f2e0dc67f82c86ff06b22"
+ },
+ "circuits": {
+  "all": {
+   "color": "#5b6472",
+   "ko": {
+    "title": "전체",
+    "pin": "19가닥",
+    "job": "1단계는 노트북 USB 선 하나로 조종 신호와 5V를 받아 조명 9개, 부저, ESC, 조향 서보, 와이퍼, 후방 초음파, 가변저항, 조도 센서, LCD를 움직입니다.",
+    "pathTitle": "UNO 소켓에 꽂는 선 19가닥",
+    "checkTitle": "먼저 확인",
+    "path": [
+     "디지털 10: D3 와이퍼 · D4 왼쪽 깜빡이 · D5 전조등 · D6 미등·브레이크 · D7 오른쪽 깜빡이 · D8 초음파 Trig · D9 ESC · D10 조향 서보 · D11 초음파 Echo · D13 후진등",
+     "전원 4: 5V 1가닥(b10으로) · GND 3가닥(b14, 앞 레일 띠, 뒤 레일 띠로). GND 소켓 3개는 UNO 안에서 이어져 있어 어느 GND 소켓에 꽂아도 됩니다.",
+     "아날로그 5: A0 가변저항 · A1 부저 · A2 조도 센서 · A4 LCD SDA · A5 LCD SCL"
+    ],
+    "check": [
+     "비워 두는 소켓: D0, D1, D2, D12, A3, 3.3V, VIN. 여기에 꽂힌 선은 1단계 선이 아닙니다.",
+     "UNO 소켓의 선이 19가닥보다 많거나 적으면 왼쪽 목록과 하나씩 맞춰 봅니다.",
+     "선 색 규칙은 그림마다 다릅니다: 핀 배선도는 그 아래 설명, 미니 브레드보드와 쉴드 그림은 1단계 배선의 \"이 그림의 색\".",
+     "켜고 끄는 순서는 다는 순서 마지막 단계에 있습니다."
+    ]
+   },
+   "en": {
+    "title": "All",
+    "pin": "19 wires",
+    "job": "Stage 1 takes the control signal and the 5V from one laptop USB cable and runs 9 lights, the buzzer, the ESC, the steering servo, the wiper, the rear sonar, the potentiometer, the light sensor and the LCD.",
+    "pathTitle": "19 wires into the UNO sockets",
+    "checkTitle": "Check first",
+    "path": [
+     "Digital, 10 wires: D3 wiper, D4 left turn signal, D5 headlights, D6 tail/brake lights, D7 right turn signal, D8 sonar Trig, D9 ESC, D10 steering servo, D11 sonar Echo, D13 reverse light",
+     "Power, 4 wires: 5V 1 wire (to b10), GND 3 wires (to b14, the front rail strip and the rear rail strip). The 3 GND sockets are joined inside the UNO, so any GND socket will do.",
+     "Analog, 5 wires: A0 potentiometer, A1 buzzer, A2 light sensor, A4 LCD SDA, A5 LCD SCL"
+    ],
+    "check": [
+     "Sockets left empty: D0, D1, D2, D12, A3, 3.3V, VIN. A wire in any of these is not a stage 1 wire.",
+     "If the UNO sockets hold more or fewer than 19 wires, compare them one by one with the list on the left.",
+     "Wire color rules differ per drawing: the pin map explains them right below it; for the mini breadboard and shield drawings see \"Colors in this drawing\" in Stage 1 wiring.",
+     "The power-on and power-off order is in the last step of Assembly order."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "all-pins-light.png",
+     "dark": "all-pins-dark.png"
+    },
+    "board": "all-board.png",
+    "rails": {
+     "light": "all-rails-light.png",
+     "dark": "all-rails-dark.png"
+    }
+   }
+  },
+  "head": {
+   "color": "#c9a000",
+   "ko": {
+    "title": "전조등",
+    "pin": "D5",
+    "job": "앞 흰 LED 2개. 버튼 3으로 끔 → 켬 → 자동(조도 센서가 어둡다고 하면 켬). 평소 밝기 40%, 방향패드 ↑를 누르는 동안 100%.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "UNO D5 → <span style=\"background-color:#c9a000;color:#000000\">&nbsp;1&nbsp;</span>노랑 선 → a1. 1줄 a~e 다섯 구멍은 브레드보드 안에서 이어져 있습니다.",
+     "1줄에서 330Ω 두 개가 가운데 홈을 건넙니다: e1 → f1, d1 → f2. LED마다 저항이 하나씩입니다.",
+     "j1 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;14&nbsp;</span>초록 암 점퍼 → 전조등 왼쪽 LED 긴 다리(+). j2 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;15&nbsp;</span> → 오른쪽 LED 긴 다리(+).",
+     "LED 짧은 다리(−) → 앞 레일 띠의 파란 − 줄 → <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>회색 선 1가닥 → UNO GND."
+    ],
+    "check": [
+     "하나만 안 켜짐: 그 LED의 방향(긴 다리가 점퍼 쪽), 그 LED의 330Ω(e1→f1 또는 d1→f2), 짧은 다리가 띠의 파란 − 줄에 꽂혔는지 봅니다.",
+     "둘 다 안 켜짐: 1번 선이 D5와 a1에 꽂혔는지, 앞 레일 띠의 GND 선이 UNO GND에 꽂혔는지 봅니다.",
+     "앞 깜빡이까지 같이 안 켜지면 앞 띠 GND 선이나 띠의 − 줄 끊김입니다(GND 카드).",
+     "2줄 a~e는 비어 있는 것이 맞습니다."
+    ]
+   },
+   "en": {
+    "title": "Headlights",
+    "pin": "D5",
+    "job": "The 2 white LEDs at the front. Button 3 cycles off -&gt; on -&gt; auto (on when the light sensor says it is dark). Normal brightness 40%, 100% while D-pad up is held.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "UNO D5 -&gt; <span style=\"background-color:#c9a000;color:#000000\">&nbsp;1&nbsp;</span>yellow wire -&gt; a1. The five holes a-e of row 1 are connected inside the breadboard.",
+     "In row 1, two 330 ohm resistors bridge the center groove: e1 -&gt; f1, d1 -&gt; f2. Each LED has its own resistor.",
+     "j1 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;14&nbsp;</span>green female jumper -&gt; long leg (+) of the left headlight LED. j2 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;15&nbsp;</span> -&gt; long leg (+) of the right LED.",
+     "LED short leg (-) -&gt; blue (-) line of the front rail strip -&gt; <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>gray wire (1 wire) -&gt; UNO GND."
+    ],
+    "check": [
+     "Only one LED is off: check that LED's direction (long leg toward the jumper), that LED's 330 ohm resistor (e1-&gt;f1 or d1-&gt;f2), and that the short leg is in the blue (-) line of the strip.",
+     "Both off: check that wire 1 is in D5 and a1, and that the front rail strip GND wire is in the UNO GND.",
+     "If the front turn signals are also off, the front strip GND wire or the (-) line of the strip is broken (see the GND card).",
+     "Row 2 a-e is meant to be empty."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "head-pins-light.png",
+     "dark": "head-pins-dark.png"
+    },
+    "board": "head-board.png",
+    "rails": {
+     "light": "head-rails-light.png",
+     "dark": "head-rails-dark.png"
+    }
+   }
+  },
+  "tail": {
+   "color": "#c9a000",
+   "ko": {
+    "title": "미등·브레이크",
+    "pin": "D6",
+    "job": "뒤 빨강 LED 2개. 시동 중 20%(미등), 브레이크를 밟으면 100%, 70% 넘게 세게 밟으면 4Hz로 깜빡입니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "UNO D6 → <span style=\"background-color:#c9a000;color:#000000\">&nbsp;4&nbsp;</span>노랑 선 → a7.",
+     "7줄에서 330Ω 두 개: e7 → f7, d7 → f8.",
+     "j7 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;20&nbsp;</span> → 미등 왼쪽 LED +. j8 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;21&nbsp;</span> → 미등 오른쪽 LED +.",
+     "LED − → 뒤 레일 띠 − 줄 → <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>회색 선 → UNO GND."
+    ],
+    "check": [
+     "하나만 안 켜짐: 그 LED의 방향(긴 다리가 점퍼 쪽), 그 LED의 330Ω(e7→f7 또는 d7→f8), 짧은 다리가 띠의 파란 − 줄에 꽂혔는지 봅니다.",
+     "둘 다 안 켜짐: 4번 선(D6 → a7)과 뒤 레일 띠 GND 선.",
+     "뒤 조명, 부저, 초음파가 함께 안 되면 뒤 띠 GND 선부터 봅니다.",
+     "8줄 a~e는 비어 있는 것이 맞습니다."
+    ]
+   },
+   "en": {
+    "title": "Tail/brake lights",
+    "pin": "D6",
+    "job": "The 2 red LEDs at the back. 20% while the car is running (tail lights), 100% when the brake is pressed, and blinking at 4 Hz when pressed hard (over 70%).",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "UNO D6 -&gt; <span style=\"background-color:#c9a000;color:#000000\">&nbsp;4&nbsp;</span>yellow wire -&gt; a7.",
+     "In row 7, two 330 ohm resistors: e7 -&gt; f7, d7 -&gt; f8.",
+     "j7 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;20&nbsp;</span> -&gt; left tail LED +. j8 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;21&nbsp;</span> -&gt; right tail LED +.",
+     "LED - -&gt; rear rail strip (-) line -&gt; <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>gray wire (1 wire) -&gt; UNO GND."
+    ],
+    "check": [
+     "Only one LED is off: check that LED's direction (long leg toward the jumper), that LED's 330 ohm resistor (e7-&gt;f7 or d7-&gt;f8), and that the short leg is in the blue (-) line of the strip.",
+     "Both off: wire 4 (D6 -&gt; a7) and the rear rail strip GND wire.",
+     "If the rear lights, the buzzer and the sonar all fail together, check the rear strip GND wire first.",
+     "Row 8 a-e is meant to be empty."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "tail-pins-light.png",
+     "dark": "tail-pins-dark.png"
+    },
+    "board": "tail-board.png",
+    "rails": {
+     "light": "tail-rails-light.png",
+     "dark": "tail-rails-dark.png"
+    }
+   }
+  },
+  "turn": {
+   "color": "#c9a000",
+   "ko": {
+    "title": "깜빡이",
+    "pin": "D7 오른쪽 · D4 왼쪽",
+    "job": "노랑 LED 4개(앞뒤 2개씩). 핸들을 30% 넘게 꺾으면 그쪽이 1.5Hz로 깜빡이고, 10% 안으로 돌아오면 꺼집니다. 방향패드 ←/→는 3번 깜빡임, 버튼 5 비상등은 양쪽 모두.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "오른쪽: UNO D7 → <span style=\"background-color:#c9a000;color:#000000\">&nbsp;3&nbsp;</span>노랑 선 → a4. 4줄에서 330Ω 두 개로 나뉩니다: e4 → f4(앞), d4 → f5(뒤).",
+     "j4 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;17&nbsp;</span> → 앞 오른쪽 LED +. j5 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;18&nbsp;</span> → 뒤 오른쪽 LED +.",
+     "왼쪽: UNO D4 → <span style=\"background-color:#c9a000;color:#000000\">&nbsp;2&nbsp;</span>노랑 선 → a3. 3줄에서 330Ω e3 → f3, j3 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;16&nbsp;</span> → 앞 왼쪽 LED +.",
+     "뒤 왼쪽: 브레드보드 위 노랑 점퍼 b3 → a6이 신호를 6줄로 옮깁니다. 330Ω e6 → f6, j6 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;19&nbsp;</span> → 뒤 왼쪽 LED +.",
+     "앞 두 개의 − → 앞 레일 띠, 뒤 두 개의 − → 뒤 레일 띠. 띠마다 <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>회색 선 → UNO GND."
+    ],
+    "check": [
+     "뒤 왼쪽만 안 켜짐: b3 → a6 점퍼.",
+     "오른쪽 앞뒤가 모두 안 켜지면 3번 선(D7 → a4), 왼쪽 앞뒤가 모두 안 켜지면 2번 선(D4 → a3).",
+     "앞 두 개 또는 뒤 두 개만 같이 안 켜지면 그쪽 레일 띠 GND 선.",
+     "5줄 a~e는 비어 있는 것이 맞습니다(d4의 저항이 f5로 건너감).",
+     "이전 판대로 D7 소켓에 가변저항 다리를 꽂았다면 뺍니다. 가변저항은 30~32번 점퍼로 a10·a12·a14에 이어집니다."
+    ]
+   },
+   "en": {
+    "title": "Turn signals",
+    "pin": "D7 right / D4 left",
+    "job": "4 yellow LEDs (2 at the front, 2 at the back). Steering more than 30% makes that side blink at 1.5 Hz, and it stops when the wheel returns within 10%. D-pad left/right blinks 3 times; button 5 (hazard lights) blinks both sides.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "Right: UNO D7 -&gt; <span style=\"background-color:#c9a000;color:#000000\">&nbsp;3&nbsp;</span>yellow wire -&gt; a4. Row 4 splits into two 330 ohm resistors: e4 -&gt; f4 (front), d4 -&gt; f5 (rear).",
+     "j4 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;17&nbsp;</span> -&gt; front right LED +. j5 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;18&nbsp;</span> -&gt; rear right LED +.",
+     "Left: UNO D4 -&gt; <span style=\"background-color:#c9a000;color:#000000\">&nbsp;2&nbsp;</span>yellow wire -&gt; a3. In row 3, 330 ohm e3 -&gt; f3, j3 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;16&nbsp;</span> -&gt; front left LED +.",
+     "Rear left: the yellow jumper on the breadboard, b3 -&gt; a6, moves the signal to row 6. 330 ohm e6 -&gt; f6, j6 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;19&nbsp;</span> -&gt; rear left LED +.",
+     "The (-) of the two front LEDs -&gt; front rail strip, the (-) of the two rear LEDs -&gt; rear rail strip. Each strip: <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>gray wire (1 wire) -&gt; UNO GND."
+    ],
+    "check": [
+     "Only the rear left is off: the b3 -&gt; a6 jumper.",
+     "If both right LEDs are off, wire 3 (D7 -&gt; a4); if both left LEDs are off, wire 2 (D4 -&gt; a3).",
+     "If just the two front or just the two rear LEDs are off, check the GND wire of that rail strip.",
+     "Row 5 a-e is meant to be empty (the resistor at d4 jumps across to f5).",
+     "If you plugged a potentiometer leg into the D7 socket as in the earlier version, pull it out. The potentiometer connects through jumpers 30-32 to a10, a12 and a14."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "turn-pins-light.png",
+     "dark": "turn-pins-dark.png"
+    },
+    "board": "turn-board.png",
+    "rails": {
+     "light": "turn-rails-light.png",
+     "dark": "turn-rails-dark.png"
+    }
+   }
+  },
+  "rev": {
+   "color": "#c9a000",
+   "ko": {
+    "title": "후진등",
+    "pin": "D13",
+    "job": "뒤 흰 LED 1개. R단에서 켜집니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "UNO D13 → <span style=\"background-color:#c9a000;color:#000000\">&nbsp;5&nbsp;</span>노랑 선 → a9.",
+     "9줄에서 330Ω e9 → f9.",
+     "j9 → <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;22&nbsp;</span> → 후진등 LED +.",
+     "LED − → 암 점퍼 → 뒤 레일 띠 → <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>회색 선 → UNO GND."
+    ],
+    "check": [
+     "전원을 넣거나, 프로그램을 올리거나, 노트북 프로그램을 연결할 때 후진등이 몇 번 깜빡이는 것은 정상입니다. UNO가 다시 켜질 때 D13을 깜빡입니다.",
+     "D13은 UNO의 L 표시등과 같이 켜집니다. L은 켜지는데 후진등이 꺼져 있으면 5번 선, 330Ω, LED 방향, 뒤 띠를 봅니다."
+    ]
+   },
+   "en": {
+    "title": "Reverse light",
+    "pin": "D13",
+    "job": "1 white LED at the back. It lights in gear R.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "UNO D13 -&gt; <span style=\"background-color:#c9a000;color:#000000\">&nbsp;5&nbsp;</span>yellow wire -&gt; a9.",
+     "In row 9, 330 ohm e9 -&gt; f9.",
+     "j9 -&gt; <span style=\"background-color:#1f9d55;color:#000000\">&nbsp;22&nbsp;</span> -&gt; reverse light LED +.",
+     "LED - -&gt; female jumper -&gt; rear rail strip -&gt; <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>gray wire (1 wire) -&gt; UNO GND."
+    ],
+    "check": [
+     "It is normal for the reverse light to blink a few times when you power on, upload a program, or connect the laptop program. The UNO blinks D13 when it restarts.",
+     "D13 lights together with the UNO \"L\" indicator. If L is on but the reverse light is off, check wire 5, the 330 ohm resistor, the LED direction and the rear strip."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "rev-pins-light.png",
+     "dark": "rev-pins-dark.png"
+    },
+    "board": "rev-board.png",
+    "rails": {
+     "light": "rev-rails-light.png",
+     "dark": "rev-rails-dark.png"
+    }
+   }
+  },
+  "buzz": {
+   "color": "#c9a000",
+   "ko": {
+    "title": "부저",
+    "pin": "A1",
+    "job": "차 위의 키트 부저. R단에서 1초마다 짧게 삑, 조종 신호가 끊기면 빠르게 삑삑. 거리에 따른 후방 경고음과 엔진음은 노트북이 냅니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "UNO A1 → <span style=\"background-color:#c9a000;color:#000000\">&nbsp;13&nbsp;</span>노랑 선 → b15.",
+     "15줄에서 220Ω e15 → f15.",
+     "j15 → <span style=\"background-color:#c9a000;color:#000000\">&nbsp;29&nbsp;</span>노랑 선 → 부저 +.",
+     "부저 − → 뒤 레일 띠 → <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>회색 선 → UNO GND."
+    ],
+    "check": [
+     "부저의 + 표시(또는 긴 다리)가 29번 선 쪽인지 봅니다.",
+     "15줄 저항은 220Ω(빨강·빨강으로 시작)입니다. 330Ω(주황·주황으로 시작)과 바뀌지 않았는지 봅니다.",
+     "a15는 비어 있는 것이 맞습니다. 신호는 b15로 들어옵니다."
+    ]
+   },
+   "en": {
+    "title": "Buzzer",
+    "pin": "A1",
+    "job": "The kit buzzer on the car. In gear R it beeps briefly every second, and when the control signal is lost it beeps rapidly. The laptop makes the distance-based rear warning sounds and the engine sound.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "UNO A1 -&gt; <span style=\"background-color:#c9a000;color:#000000\">&nbsp;13&nbsp;</span>yellow wire -&gt; b15.",
+     "In row 15, 220 ohm e15 -&gt; f15.",
+     "j15 -&gt; <span style=\"background-color:#c9a000;color:#000000\">&nbsp;29&nbsp;</span>yellow wire -&gt; buzzer +.",
+     "Buzzer - -&gt; rear rail strip -&gt; <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>gray wire (1 wire) -&gt; UNO GND."
+    ],
+    "check": [
+     "Check that the + mark (or long leg) of the buzzer is on the wire 29 side.",
+     "The row 15 resistor is 220 ohm (starts with red-red). Make sure it was not swapped with a 330 ohm (starts with orange-orange).",
+     "a15 is meant to be empty. The signal comes in at b15."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "buzz-pins-light.png",
+     "dark": "buzz-pins-dark.png"
+    },
+    "board": "buzz-board.png",
+    "rails": {
+     "light": "buzz-rails-light.png",
+     "dark": "buzz-rails-dark.png"
+    }
+   }
+  },
+  "esc": {
+   "color": "#e8820c",
+   "ko": {
+    "title": "ESC",
+    "pin": "D9",
+    "job": "모터의 속도와 방향. D9로 1000~2000µs 신호를 받습니다(1500 = 중립, 켤 때 3초 중립). ESC의 빨강 선은 5.6V를 내보내 조향 서보와 와이퍼의 전원이 됩니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "신호: ESC 흰 선 → <span style=\"background-color:#e8820c\">&nbsp;&nbsp;&nbsp;</span>주황 점퍼 → UNO D9. 브레드보드를 거치지 않습니다.",
+     "전원: ESC 빨강 → <span style=\"background-color:#e8820c;color:#000000\">&nbsp;23&nbsp;</span> → f13. 13줄 f~j가 서보 + 줄(5.6V)이 됩니다.",
+     "GND: ESC 검정 → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;26&nbsp;</span> → g14. 14줄 f~j(서보 GND 줄) → 브레드보드 위 검정 점퍼 f14 → e14 → 14줄 a~e → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span> b14 → UNO GND.",
+     "100µF가 j13(+)과 j14(−)에서 서보 전원의 흔들림을 받아 줍니다."
+    ],
+    "check": [
+     "서보 플러그는 가운데 자리가 +(빨강)입니다. 그림 색대로면 신호 점퍼와 + 점퍼가 둘 다 주황이므로, 흰 선 쪽 자리에서 나온 주황이 D9로 가야 합니다.",
+     "신호를 안 받으면 GND 길(26번, f14 → e14 점퍼, 11번)부터 봅니다. GND가 UNO와 이어지지 않으면 ESC가 D9 신호를 읽지 못합니다.",
+     "서보 + 줄(13줄 f~j, 5.6V)과 로직 5V 줄(10줄 a~e)은 절대 잇지 않습니다.",
+     "배터리를 꽂고 ESC 스위치를 켜야 서보 + 줄에 전기가 옵니다. 점검은 바퀴를 띄운 채로만 합니다."
+    ]
+   },
+   "en": {
+    "title": "ESC",
+    "pin": "D9",
+    "job": "Motor speed and direction. D9 receives a 1000-2000 us signal (1500 = neutral, 3 seconds of neutral at power-on). The red wire of the ESC outputs 5.6V, which powers the steering servo and the wiper.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "Signal: ESC white wire -&gt; <span style=\"background-color:#e8820c\">&nbsp;&nbsp;&nbsp;</span>orange jumper -&gt; UNO D9. It does not go through the breadboard.",
+     "Power: ESC red -&gt; <span style=\"background-color:#e8820c;color:#000000\">&nbsp;23&nbsp;</span> -&gt; f13. Row 13 f-j becomes the servo + line (5.6V).",
+     "GND: ESC black -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;26&nbsp;</span> -&gt; g14. Row 14 f-j (servo GND line) -&gt; black jumper on the breadboard f14 -&gt; e14 -&gt; row 14 a-e -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span> b14 -&gt; UNO GND.",
+     "The 100 uF at j13 (+) and j14 (-) smooths out ripple on the servo power."
+    ],
+    "check": [
+     "In the servo plug the middle position is + (red). With the drawing colors the signal jumper and the + jumper are both orange, so the orange wire from the white-wire position must go to D9.",
+     "If it gets no signal, check the GND path first (wire 26, the f14 -&gt; e14 jumper, wire 11). If GND is not connected to the UNO, the ESC cannot read the D9 signal.",
+     "Never connect the servo + line (row 13 f-j, 5.6V) to the logic 5V line (row 10 a-e).",
+     "The servo + line only gets power after you plug in the battery and switch the ESC on. Do the check only with the wheels off the ground."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "esc-pins-light.png",
+     "dark": "esc-pins-dark.png"
+    },
+    "board": "esc-board.png",
+    "rails": {
+     "light": "esc-rails-light.png",
+     "dark": "esc-rails-dark.png"
+    }
+   }
+  },
+  "steer": {
+   "color": "#e8820c",
+   "ko": {
+    "title": "조향 서보",
+    "pin": "D10",
+    "job": "앞바퀴 방향. D10으로 1500 ± 150µs 신호를 받고, 가운데 2%는 직진으로 봅니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "신호: 서보 흰 선 → <span style=\"background-color:#e8820c\">&nbsp;&nbsp;&nbsp;</span>주황 점퍼 → UNO D10.",
+     "전원: 서보 빨강 → <span style=\"background-color:#e8820c;color:#000000\">&nbsp;24&nbsp;</span> → g13. ESC가 f13으로 넣은 5.6V를 13줄에서 받습니다.",
+     "GND: 서보 검정 → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;27&nbsp;</span> → h14 → 서보 GND 줄 → f14 → e14 점퍼 → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span> b14 → UNO GND."
+    ],
+    "check": [
+     "전혀 안 움직이면 ESC 스위치부터 봅니다. 이 서보의 전원은 ESC에서 옵니다.",
+     "플러그 가운데 자리가 +입니다. 흰 선 쪽 자리의 주황 점퍼가 D10으로 갑니다.",
+     "떨거나 제멋대로 움직이면 GND 길(27번, 점퍼, 11번)과 100µF 극성(긴 다리가 j13)을 봅니다."
+    ]
+   },
+   "en": {
+    "title": "Steering servo",
+    "pin": "D10",
+    "job": "Front wheel direction. D10 receives a 1500 +/- 150 us signal, and the middle 2% counts as straight ahead.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "Signal: servo white wire -&gt; <span style=\"background-color:#e8820c\">&nbsp;&nbsp;&nbsp;</span>orange jumper -&gt; UNO D10.",
+     "Power: servo red -&gt; <span style=\"background-color:#e8820c;color:#000000\">&nbsp;24&nbsp;</span> -&gt; g13. Row 13 takes the 5.6V that the ESC feeds in at f13.",
+     "GND: servo black -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;27&nbsp;</span> -&gt; h14 -&gt; servo GND line -&gt; f14 -&gt; e14 jumper -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span> b14 -&gt; UNO GND."
+    ],
+    "check": [
+     "If it does not move at all, check the ESC switch first. This servo is powered from the ESC.",
+     "The middle position of the plug is +. The orange jumper at the white-wire position goes to D10.",
+     "If it jitters or moves on its own, check the GND path (wire 27, the jumper, wire 11) and the polarity of the 100 uF (long leg at j13)."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "steer-pins-light.png",
+     "dark": "steer-pins-dark.png"
+    },
+    "board": "steer-board.png",
+    "rails": {
+     "light": "steer-rails-light.png",
+     "dark": "steer-rails-dark.png"
+    }
+   }
+  },
+  "wiper": {
+   "color": "#e8820c",
+   "ko": {
+    "title": "와이퍼",
+    "pin": "D3",
+    "job": "SG90 와이퍼. 버튼 4로 끔 → 간헐(3초마다 1회) → 연속. 0~90° 한 번 왕복에 1.2초 이상.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "신호: SG90 주황 선 → <span style=\"background-color:#e8820c\">&nbsp;&nbsp;&nbsp;</span>주황 점퍼 → UNO D3.",
+     "전원: SG90 빨강 → <span style=\"background-color:#e8820c;color:#000000\">&nbsp;25&nbsp;</span> → h13(서보 + 줄, ESC의 5.6V).",
+     "GND: SG90 갈색 → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;28&nbsp;</span> → i14 → 서보 GND 줄 → 점퍼 → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span> → UNO GND."
+    ],
+    "check": [
+     "SG90은 선 색이 다릅니다: 주황 = 신호, 빨강 = +, 갈색 = GND.",
+     "안 움직이면 ESC 스위치(전원), 플러그 방향, GND 길 순서로 봅니다."
+    ]
+   },
+   "en": {
+    "title": "Wiper",
+    "pin": "D3",
+    "job": "SG90 wiper. Button 4 cycles off -&gt; intermittent (once every 3 seconds) -&gt; continuous. One 0-90 degree sweep there and back takes at least 1.2 seconds.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "Signal: SG90 orange wire -&gt; <span style=\"background-color:#e8820c\">&nbsp;&nbsp;&nbsp;</span>orange jumper -&gt; UNO D3.",
+     "Power: SG90 red -&gt; <span style=\"background-color:#e8820c;color:#000000\">&nbsp;25&nbsp;</span> -&gt; h13 (servo + line, 5.6V from the ESC).",
+     "GND: SG90 brown -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;28&nbsp;</span> -&gt; i14 -&gt; servo GND line -&gt; jumper -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span> -&gt; UNO GND."
+    ],
+    "check": [
+     "The SG90 wire colors are different: orange = signal, red = +, brown = GND.",
+     "If it does not move, check in this order: the ESC switch (power), the plug direction, the GND path."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "wiper-pins-light.png",
+     "dark": "wiper-pins-dark.png"
+    },
+    "board": "wiper-board.png",
+    "rails": {
+     "light": "wiper-rails-light.png",
+     "dark": "wiper-rails-dark.png"
+    }
+   }
+  },
+  "sonar": {
+   "color": "#2f6fd6",
+   "ko": {
+    "title": "후방 초음파",
+    "pin": "D8 Trig · D11 Echo",
+    "job": "뒤 거리. R단에서 60ms마다 재서 노트북으로 보내고, 뒤 15cm 안이면 후진 출력을 0으로 막습니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "VCC ← <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;7&nbsp;</span>빨강 선 ← c10(10줄, 로직 5V 줄).",
+     "Trig ← <span style=\"background-color:#2f6fd6\">&nbsp;&nbsp;&nbsp;</span>파랑 선 ← UNO D8. 브레드보드를 거치지 않습니다.",
+     "Echo → <span style=\"background-color:#2f6fd6\">&nbsp;&nbsp;&nbsp;</span>파랑 선 → UNO D11. 브레드보드를 거치지 않습니다.",
+     "GND → 뒤 레일 띠 → <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>회색 선 → UNO GND."
+    ],
+    "check": [
+     "Trig와 Echo가 바뀌면 거리가 안 나오고 R단에서 \"센서 이상\"이 뜹니다. D8 = Trig, D11 = Echo.",
+     "R단에서 계기판에 \"센서 이상\"이 뜨면 GND(뒤 띠)와 VCC(7번)부터 봅니다. 뒤에 손을 대도 뒤 거리가 \"-\"에서 바뀌지 않을 때도 같습니다.",
+     "센서 앞을 덮개나 선이 가리지 않는지 봅니다."
+    ]
+   },
+   "en": {
+    "title": "Rear sonar",
+    "pin": "D8 Trig · D11 Echo",
+    "job": "Rear distance. In gear R it measures every 60 ms and sends the value to the laptop; if something is within 15 cm behind the car, the reverse output is forced to 0.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "VCC &lt;- <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;7&nbsp;</span>red wire &lt;- c10 (row 10, logic 5V line).",
+     "Trig &lt;- <span style=\"background-color:#2f6fd6\">&nbsp;&nbsp;&nbsp;</span>blue wire &lt;- UNO D8. It does not go through the breadboard.",
+     "Echo -&gt; <span style=\"background-color:#2f6fd6\">&nbsp;&nbsp;&nbsp;</span>blue wire -&gt; UNO D11. It does not go through the breadboard.",
+     "GND -&gt; rear rail strip -&gt; <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>gray wire (1 wire) -&gt; UNO GND."
+    ],
+    "check": [
+     "If Trig and Echo are swapped, no distance shows and gear R shows \"sensor fault\". D8 = Trig, D11 = Echo.",
+     "If the dashboard shows \"sensor fault\" in gear R, check GND (rear strip) and VCC (wire 7) first. The same applies when the rear distance stays at \"-\" even when you put a hand behind the car.",
+     "Check that no cover or wire blocks the front of the sensor."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "sonar-pins-light.png",
+     "dark": "sonar-pins-dark.png"
+    },
+    "board": "sonar-board.png",
+    "rails": {
+     "light": "sonar-rails-light.png",
+     "dark": "sonar-rails-dark.png"
+    }
+   }
+  },
+  "pot": {
+   "color": "#2f6fd6",
+   "ko": {
+    "title": "가변저항",
+    "pin": "A0",
+    "job": "최대 출력 손잡이: 기어 상한을 20~100%로 줄입니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "가변저항은 판 위에 붙어 있고 브레드보드에 꽂지 않습니다. 암-암에 수-수를 꽂은 점퍼 3가닥의 암 끝이 핀에, 수 끝이 브레드보드에 꽂힙니다.",
+     "핀 3(오른쪽) ← <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;30&nbsp;</span>빨강 점퍼 ← a10(10줄 = 5V). 핀 1(왼쪽) → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;32&nbsp;</span>검정 점퍼 → a14(14줄 = GND). 가운데 핀 2 → <span style=\"background-color:#2f6fd6;color:#ffffff\">&nbsp;31&nbsp;</span>파랑 점퍼 → a12, 12줄 → <span style=\"background-color:#2f6fd6;color:#ffffff\">&nbsp;10&nbsp;</span>파랑 선 → b12 → UNO A0.",
+     "10줄은 <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;6&nbsp;</span>번 선(UNO 5V), 14줄은 <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span>번 선(UNO GND)에서 받습니다."
+    ],
+    "check": [
+     "돌려도 출력 상한이 바뀌지 않으면(바퀴를 띄우고 1단에서 액셀을 끝까지 밟았을 때, 노트북 핸들 화면의 받은 값 \"출력=\"이 끝까지 올리면 50, 끝까지 내리면 0이어야 함) 암 끝이 핀에 끝까지 들어갔는지(핀이 납작해 헐겁습니다), 수 끝이 a10·a12·a14에 들어갔는지 봅니다.",
+     "돌리는 방향이 반대로 느껴지면 핀 1번과 3번(a14와 a10의 점퍼)이 바뀐 것입니다. 동작은 같고 \"끝까지 올림\" 방향만 반대가 됩니다."
+    ]
+   },
+   "en": {
+    "title": "Potentiometer",
+    "pin": "A0",
+    "job": "The knob that lowers the upper limit of the maximum output (20-100% of the gear limit).",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "The potentiometer is fixed on the board and is not plugged into the breadboard. It uses 3 jumpers, each a male-male jumper plugged into a female-female jumper: the female end goes on the pin, the male end into the breadboard.",
+     "Pin 3 (right) &lt;- <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;30&nbsp;</span>red jumper &lt;- a10 (row 10 = 5V). Pin 1 (left) -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;32&nbsp;</span>black jumper -&gt; a14 (row 14 = GND). Middle pin 2 -&gt; <span style=\"background-color:#2f6fd6;color:#ffffff\">&nbsp;31&nbsp;</span>blue jumper -&gt; a12, row 12 -&gt; <span style=\"background-color:#2f6fd6;color:#ffffff\">&nbsp;10&nbsp;</span>blue wire -&gt; b12 -&gt; UNO A0.",
+     "Row 10 is fed by wire <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;6&nbsp;</span> (UNO 5V) and row 14 by wire <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span> (UNO GND)."
+    ],
+    "check": [
+     "If turning it does not change the output limit (with the wheels off the ground, full throttle in gear 1; the received value \"output=\" on the laptop steering screen should read 50 with the knob turned all the way up and 0 all the way down), check that the female ends are pushed all the way onto the pins (the pins are flat and loose) and that the male ends are in a10, a12 and a14.",
+     "If the turning direction feels reversed, pins 1 and 3 (the jumpers at a14 and a10) are swapped. It works the same; only the \"all the way up\" direction is reversed."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "pot-pins-light.png",
+     "dark": "pot-pins-dark.png"
+    },
+    "board": "pot-board.png",
+    "rails": {
+     "light": "pot-rails-light.png",
+     "dark": "pot-rails-dark.png"
+    }
+   }
+  },
+  "cds": {
+   "color": "#2f6fd6",
+   "ko": {
+    "title": "조도 센서",
+    "pin": "A2",
+    "job": "주변 밝기. 전조등이 \"자동\"일 때 어두우면 전조등을 켭니다. 밝을수록 A2 값이 커집니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "조도 센서는 판 위 기둥 끝에 서서 덮개 지붕의 빛 구멍 바로 아래를 보고, 브레드보드에 꽂지 않습니다. 암 점퍼 끝 두 개가 센서 다리에 끼워지고, 수 끝이 브레드보드에 꽂힙니다. 점퍼는 기둥을 따라 올라갑니다.",
+     "<span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;33&nbsp;</span>빨강 점퍼 → e10(10줄 = 5V). <span style=\"background-color:#2f6fd6;color:#ffffff\">&nbsp;34&nbsp;</span>파랑 점퍼 → e11(11줄).",
+     "11줄 → <span style=\"background-color:#2f6fd6;color:#ffffff\">&nbsp;9&nbsp;</span>파랑 선 → b11 → UNO A2.",
+     "11줄 → 10kΩ c11 → c14(14줄 = GND), c칸을 따라 눕혀 꽂음. 순서로 보면 5V → 조도 센서 → A2 → 10kΩ → GND."
+    ],
+    "check": [
+     "10kΩ(갈색·검정으로 시작)는 c11과 c14에 꽂고, 가운데 홈을 건너지 않습니다.",
+     "전조등 자동(버튼 3 두 번)에서 센서를 손으로 가려도 전조등이 켜지지 않으면 10kΩ가 빠졌거나 c11·c14에 안 들어간 것입니다(늘 밝게 읽힘).",
+     "자동에서 밝은 곳에서도 전조등이 늘 켜져 있으면 33·34번 점퍼가 e10·e11이나 센서 다리에서 빠진 것이고, 덮개를 씌운 뒤에만 그러면 센서가 지붕 구멍 바로 아래에서 위를 보고 있지 않은 것입니다(늘 어둡게 읽힘): 기둥 높이나 자리를 맞춥니다. 6mm 구멍을 통해 보므로 덮개를 씌우면 덮개가 없을 때보다 빛을 덜 받습니다. 씌운 상태와 벗긴 상태에서 각각 한 번씩 점검합니다.",
+     "저절로 켜졌다 꺼졌다 하면 9번 선(b11 → A2)을 봅니다."
+    ]
+   },
+   "en": {
+    "title": "Light sensor",
+    "pin": "A2",
+    "job": "Ambient brightness. When the headlights are on \"auto\", they turn on when it is dark. The brighter it is, the larger the A2 value.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "The light sensor stands on a post on the board, looking at the spot right under the light hole in the cover roof, and is not plugged into the breadboard. Two female jumper ends go onto the sensor legs and the male ends go into the breadboard. The jumpers run up along the post.",
+     "<span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;33&nbsp;</span>red jumper -&gt; e10 (row 10 = 5V). <span style=\"background-color:#2f6fd6;color:#ffffff\">&nbsp;34&nbsp;</span>blue jumper -&gt; e11 (row 11).",
+     "Row 11 -&gt; <span style=\"background-color:#2f6fd6;color:#ffffff\">&nbsp;9&nbsp;</span>blue wire -&gt; b11 -&gt; UNO A2.",
+     "Row 11 -&gt; 10k ohm c11 -&gt; c14 (row 14 = GND), laid flat along column c. In order: 5V -&gt; light sensor -&gt; A2 -&gt; 10k ohm -&gt; GND."
+    ],
+    "check": [
+     "The 10k ohm (starts with brown-black) goes in c11 and c14 and does not cross the center groove.",
+     "With the headlights on auto (button 3 twice), if covering the sensor with your hand does not turn the headlights on, the 10k ohm is missing or not in c11 and c14 (it always reads bright).",
+     "If in auto mode the headlights stay on even in a bright place, jumper 33 or 34 has come out of e10, e11 or the sensor legs; if this only happens after the cover is on, the sensor is not looking up from right under the roof hole (it always reads dark): adjust the post height or position. Because it looks through a 6 mm hole, the sensor gets less light with the cover on than without it. Check once with the cover on and once with it off.",
+     "If it switches on and off by itself, check wire 9 (b11 -&gt; A2)."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "cds-pins-light.png",
+     "dark": "cds-pins-dark.png"
+    },
+    "board": "cds-board.png",
+    "rails": {
+     "light": "cds-rails-light.png",
+     "dark": "cds-rails-dark.png"
+    }
+   }
+  },
+  "lcd": {
+   "color": "#1f9d55",
+   "ko": {
+    "title": "LCD",
+    "pin": "A4 SDA · A5 SCL",
+    "job": "운전자 얼굴. 1602 LCD(뒷면 I2C 어댑터)에 6단계 표정을 띄웁니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "LCD 뒷면 핀 4개(GND, VCC, SDA, SCL)에 암 점퍼를 꽂습니다.",
+     "VCC ← <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;8&nbsp;</span>빨강 ← d10(5V 줄). GND → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;12&nbsp;</span>검정 → d14(GND 줄).",
+     "SDA ↔ <span style=\"background-color:#1f9d55\">&nbsp;&nbsp;&nbsp;</span>초록 선 ↔ UNO A4. SCL ↔ <span style=\"background-color:#1f9d55\">&nbsp;&nbsp;&nbsp;</span>초록 선 ↔ UNO A5. 둘 다 브레드보드를 거치지 않습니다."
+    ],
+    "check": [
+     "화면 불은 들어오는데 글자가 안 보이면 뒷면 파란 조정 나사를 돌립니다.",
+     "불도 안 들어오면 8번·12번 선. 글자가 안 나오면 SDA·SCL이 바뀌었는지 봅니다(A4 = SDA, A5 = SCL).",
+     "LED + 점퍼도 초록입니다. LCD의 초록 2가닥은 UNO A4·A5로 바로 가고, LED의 초록 9가닥은 브레드보드 j1~j9에서 나갑니다."
+    ]
+   },
+   "en": {
+    "title": "LCD",
+    "pin": "A4 SDA · A5 SCL",
+    "job": "The driver face. Shows a 6-level expression on the 1602 LCD (I2C adapter on the back).",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "Plug female jumpers onto the 4 pins on the back of the LCD (GND, VCC, SDA, SCL).",
+     "VCC &lt;- <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;8&nbsp;</span>red &lt;- d10 (5V line). GND -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;12&nbsp;</span>black -&gt; d14 (GND line).",
+     "SDA &lt;-&gt; <span style=\"background-color:#1f9d55\">&nbsp;&nbsp;&nbsp;</span>green wire &lt;-&gt; UNO A4. SCL &lt;-&gt; <span style=\"background-color:#1f9d55\">&nbsp;&nbsp;&nbsp;</span>green wire &lt;-&gt; UNO A5. Neither goes through the breadboard."
+    ],
+    "check": [
+     "If the backlight is on but no characters show, turn the blue adjustment screw on the back.",
+     "If the backlight is also off, check wires 8 and 12. If no characters appear, check whether SDA and SCL are swapped (A4 = SDA, A5 = SCL).",
+     "The LED + jumpers are green too. The 2 green wires of the LCD go straight to UNO A4 and A5, while the 9 green wires of the LEDs leave from breadboard j1-j9."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "lcd-pins-light.png",
+     "dark": "lcd-pins-dark.png"
+    },
+    "board": "lcd-board.png",
+    "rails": {
+     "light": "lcd-rails-light.png",
+     "dark": "lcd-rails-dark.png"
+    }
+   }
+  },
+  "v5": {
+   "color": "#d9363e",
+   "ko": {
+    "title": "로직 5V 줄",
+    "pin": "5V",
+    "job": "노트북 USB의 5V를 UNO가 받아 센서 쪽 부품에 나눠 줍니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "UNO 5V → <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;6&nbsp;</span>빨강 선 → b10. 10줄 a~e 다섯 구멍이 로직 5V 줄입니다.",
+     "10줄에 꽂힌 것: a10 → <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;30&nbsp;</span> 가변저항 핀 3, c10 → <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;7&nbsp;</span> 초음파 VCC, d10 → <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;8&nbsp;</span> LCD VCC, e10 → <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;33&nbsp;</span> 조도 센서.",
+     "LED와 부저는 각자 UNO 핀에서 전기를 받으므로 이 줄을 거치지 않습니다."
+    ],
+    "check": [
+     "5V 쪽 부품(초음파, LCD, 가변저항, 조도 센서)이 모두 안 되면 6번 선부터 봅니다.",
+     "10줄과 14줄(GND)을 바로 잇는 선이 있으면 합선입니다. UNO의 USB 보호 퓨즈가 끊겨 꺼지거나 노트북이 경고를 띄웁니다.",
+     "10줄은 13줄 f~j(서보 + 줄, 5.6V)와 절대 잇지 않습니다."
+    ]
+   },
+   "en": {
+    "title": "Logic 5V line",
+    "pin": "5V",
+    "job": "The UNO takes the 5V from the laptop USB and passes it on to the sensor-side parts.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "UNO 5V -&gt; <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;6&nbsp;</span>red wire -&gt; b10. The five holes a-e of row 10 are the logic 5V line.",
+     "On row 10: a10 -&gt; <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;30&nbsp;</span> potentiometer pin 3, c10 -&gt; <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;7&nbsp;</span> sonar VCC, d10 -&gt; <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;8&nbsp;</span> LCD VCC, e10 -&gt; <span style=\"background-color:#d9363e;color:#ffffff\">&nbsp;33&nbsp;</span> light sensor.",
+     "The LEDs and the buzzer get their power from their own UNO pins, so they do not go through this line."
+    ],
+    "check": [
+     "If all the 5V parts (sonar, LCD, potentiometer, light sensor) fail, check wire 6 first.",
+     "A wire joining row 10 directly to row 14 (GND) is a short circuit. The UNO USB protection fuse trips and it shuts off, or the laptop shows a warning.",
+     "Never connect row 10 to row 13 f-j (servo + line, 5.6V)."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "v5-pins-light.png",
+     "dark": "v5-pins-dark.png"
+    },
+    "board": "v5-board.png",
+    "rails": {
+     "light": "v5-rails-light.png",
+     "dark": "v5-rails-dark.png"
+    }
+   }
+  },
+  "gnd": {
+   "color": "#8a94a3",
+   "ko": {
+    "title": "GND",
+    "pin": "GND ×3",
+    "job": "모든 회로가 돌아오는 공통 길. UNO의 GND 소켓 3개는 안에서 이어져 있어 어느 소켓에 꽂아도 됩니다. ESC와 서보도 이 GND를 같이 써야 신호를 알아듣습니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "UNO GND(첫 번째) → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span>검정 선 → b14. 14줄 a~e: a14 → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;32&nbsp;</span> 가변저항 핀 1, c14 10kΩ, d14 → <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;12&nbsp;</span> LCD GND.",
+     "브레드보드 위 검정 점퍼 e14 → f14가 14줄 f~j(서보 GND 줄)와 잇습니다: g14 <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;26&nbsp;</span> ESC 검정, h14 <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;27&nbsp;</span> 조향 서보 검정, i14 <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;28&nbsp;</span> SG90 갈색, j14 100µF −.",
+     "UNO GND(두 번째) → <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>회색 선 1가닥 → 앞 레일 띠 − 줄: 앞 LED 4개의 −.",
+     "UNO GND(세 번째) → <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>회색 선 1가닥 → 뒤 레일 띠 − 줄: 뒤 LED 5개의 −, 초음파 GND, 부저 −."
+    ],
+    "check": [
+     "한 묶음이 같이 안 되면 그 묶음의 GND 선을 봅니다: 앞 조명 전부 → 앞 띠 선, 뒤 조명·부저·초음파 전부 → 뒤 띠 선, ESC·서보 전부 → e14 → f14 점퍼와 11번.",
+     "레일 띠는 파란 − 줄만 씁니다. + 줄은 쓰지 않습니다.",
+     "− 줄이 가운데서 끊긴 띠(빨강·파랑 선이 가운데서 끊겨 있음)는 끊긴 양쪽의 − 줄을 짧은 수-수 점퍼로 이어야 합니다."
+    ]
+   },
+   "en": {
+    "title": "GND",
+    "pin": "GND ×3",
+    "job": "The common return path of every circuit. The 3 GND sockets of the UNO are joined inside, so any socket will do. The ESC and the servos must share this GND too, or they cannot understand their signals.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "UNO GND (first) -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;11&nbsp;</span>black wire -&gt; b14. Row 14 a-e: a14 -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;32&nbsp;</span> potentiometer pin 1, c14 10k ohm, d14 -&gt; <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;12&nbsp;</span> LCD GND.",
+     "The black jumper on the breadboard, e14 -&gt; f14, joins row 14 f-j (servo GND line): g14 <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;26&nbsp;</span> ESC black, h14 <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;27&nbsp;</span> steering servo black, i14 <span style=\"background-color:#5b6472;color:#ffffff\">&nbsp;28&nbsp;</span> SG90 brown, j14 100 uF -.",
+     "UNO GND (second) -&gt; <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>gray wire (1 wire) -&gt; front rail strip (-) line: the (-) of the 4 front LEDs.",
+     "UNO GND (third) -&gt; <span style=\"background-color:#8a94a3\">&nbsp;&nbsp;&nbsp;</span>gray wire (1 wire) -&gt; rear rail strip (-) line: the (-) of the 5 rear LEDs, sonar GND, buzzer -."
+    ],
+    "check": [
+     "If one group fails together, check the GND wire of that group: all front lights -&gt; front strip wire; all rear lights, buzzer and sonar -&gt; rear strip wire; ESC and servos -&gt; e14 -&gt; f14 jumper and wire 11.",
+     "The rail strips use only the blue (-) line. The + line is not used.",
+     "If the (-) line of a strip is split in the middle (the red and blue lines are broken in the middle), join the two (-) halves with a short male-male jumper."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "gnd-pins-light.png",
+     "dark": "gnd-pins-dark.png"
+    },
+    "board": "gnd-board.png",
+    "rails": {
+     "light": "gnd-rails-light.png",
+     "dark": "gnd-rails-dark.png"
+    }
+   }
+  },
+  "usb": {
+   "color": "#7d4cc2",
+   "ko": {
+    "title": "노트북 USB",
+    "pin": "D0 · D1 비움",
+    "job": "노트북과 UNO 사이의 통신(조종 신호 받기, 상태 신호 보내기)과 UNO의 5V 전원. 둘 다 USB 케이블 하나가 맡습니다.",
+    "pathTitle": "연결",
+    "checkTitle": "안 될 때 볼 곳",
+    "path": [
+     "USB 케이블만 꽂습니다. 핀 배선도의 보라 선 두 가닥은 케이블 안에서 D0·D1로 가는 통신을 그린 것입니다.",
+     "D0·D1 소켓에는 아무것도 꽂지 않습니다."
+    ],
+    "check": [
+     "D0·D1에 선이 꽂혀 있으면 프로그램 올리기와 통신이 실패할 수 있으니 뽑습니다.",
+     "2단계 블루투스(HC-06)가 이 두 핀을 쓰므로, 그때 꽂습니다.",
+     "통신이 0.3초 끊기면 차가 중립으로 서고, 비상등과 빠른 부저가 켜집니다."
+    ]
+   },
+   "en": {
+    "title": "Laptop USB",
+    "pin": "D0 / D1 empty",
+    "job": "Communication between the laptop and the UNO (receiving control signals, sending status) and the 5V power for the UNO. One USB cable does both.",
+    "pathTitle": "Connection",
+    "checkTitle": "If it does not work",
+    "path": [
+     "Plug in only the USB cable. The two purple wires in the pin map show the communication to D0 and D1 inside the cable.",
+     "Nothing is plugged into the D0 and D1 sockets."
+    ],
+    "check": [
+     "A wire in D0 or D1 can make uploading and communication fail, so pull it out.",
+     "Stage 2 Bluetooth (HC-06) uses these two pins, so plug it in at that point.",
+     "If communication drops for 0.3 seconds, the car stops in neutral, and the hazard lights and the fast buzzer come on."
+    ]
+   },
+   "images": {
+    "pins": {
+     "light": "usb-pins-light.png",
+     "dark": "usb-pins-dark.png"
+    },
+    "board": "usb-board.png",
+    "rails": {
+     "light": "usb-rails-light.png",
+     "dark": "usb-rails-dark.png"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,9 @@
+singleton Theme 1.0 Theme.qml
+singleton Icons 1.0 Icons.qml
+singleton Telltales 1.0 Telltales.qml
+singleton Fmt 1.0 Fmt.qml
+singleton Feedback 1.0 Feedback.qml
+TwoLines 1.0 TwoLines.qml
+singleton Tone 1.0 Tone.qml
+singleton Zones 1.0 Zones.qml
+singleton Dials 1.0 Dials.qml

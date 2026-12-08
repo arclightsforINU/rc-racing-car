@@ -1,0 +1,53 @@
+"""Wheel screen text (keys wheel.*): the input test with its buttons, pedals and device choice.
+wheel.job.* name what each wheel button does on the car (software/rc_car/wheel_link.h) and in the
+laptop program (6 horn on both, 7 to 12 the program's own); wheel.dpad.* name the D-pad directions the car uses."""
+
+KO = {
+    "wheel.panel.steering": "조향", "wheel.panel.buttons": "버튼",
+    "wheel.panel.dpad": "방향 패드", "wheel.panel.device": "핸들 장치", "wheel.panel.car": "차가 받는 값",
+    "wheel.brake": "브레이크", "wheel.accel": "가속", "wheel.raw": "원본",
+    "wheel.job.gearDown": "기어 내림", "wheel.job.gearUp": "기어 올림", "wheel.job.headlights": "전조등",
+    "wheel.job.wiper": "와이퍼", "wheel.job.hazard": "비상등", "wheel.job.horn": "경적",
+    "wheel.job.screen": "화면 전환", "wheel.job.info": "주행 정보 넘기기", "wheel.job.ignition": "시동", "wheel.job.unused": "사용 안 함",
+    "wheel.job.previousPage": "이전 페이지", "wheel.job.nextPage": "다음 페이지", "wheel.job.dismiss": "알림 닫기",
+    "wheel.job.mute": "음소거",
+    "wheel.dpad.centre": "중앙", "wheel.dpad.highBeam": "상향등", "wheel.dpad.turnLeft": "왼쪽 깜빡이",
+    "wheel.dpad.turnRight": "오른쪽 깜빡이",
+    "wheel.dpad.legend": "위: 상향등 (누르는 동안)\n왼쪽, 오른쪽: 깜빡이",
+    "wheel.device.auto": "자동", "wheel.device.autoNote": "처음 찾은 핸들을 씁니다", "wheel.device.inUse": "사용 중",
+    "wheel.device.missing": "연결되어 있지 않음", "wheel.device.reader": "읽는 방식",
+    "wheel.device.problem": "핸들 입력 문제",
+    "wheel.device.none": "핸들을 찾지 못했습니다. USB로 연결하면 잠시 뒤 자동으로 찾습니다.",
+    "wheel.car.idle": "차와 연결되어 있지 않아 아무것도 보내지 않습니다.",
+    "wheel.car.neutral": "차에는 중립 값(핸들 중앙, 페달 뗌, 버튼 없음)만 보냅니다.",
+    "wheel.car.none": "없음",
+    "wheel.hint.back": "버튼 7을 누르면 주행 화면으로 돌아갑니다",
+    "wheel.status.working": "작동 중", "wheel.status.none": "핸들 없음",
+    "wheel.buttons.none": "누른 버튼 없음", "wheel.car.live": "전송 중", "wheel.car.notConnected": "연결 안 됨",
+    "wheel.car.neutralShort": "중립만 전송",
+}
+
+EN = {
+    "wheel.panel.steering": "Steering", "wheel.panel.buttons": "Buttons",
+    "wheel.panel.dpad": "D-pad", "wheel.panel.device": "Wheel device", "wheel.panel.car": "Sent to the car",
+    "wheel.brake": "Brake", "wheel.accel": "Accelerator", "wheel.raw": "Raw",
+    "wheel.job.gearDown": "Gear down", "wheel.job.gearUp": "Gear up", "wheel.job.headlights": "Headlights",
+    "wheel.job.wiper": "Wiper", "wheel.job.hazard": "Hazard", "wheel.job.horn": "Horn",
+    "wheel.job.screen": "Switch screen", "wheel.job.info": "Next drive info", "wheel.job.ignition": "Ignition", "wheel.job.unused": "Not used",
+    "wheel.job.previousPage": "Previous page", "wheel.job.nextPage": "Next page", "wheel.job.dismiss": "Close alert",
+    "wheel.job.mute": "Mute",
+    "wheel.dpad.centre": "Centre", "wheel.dpad.highBeam": "High beam", "wheel.dpad.turnLeft": "Left turn",
+    "wheel.dpad.turnRight": "Right turn",
+    "wheel.dpad.legend": "Up: high beam (hold)\nLeft, right: turn signals",
+    "wheel.device.auto": "Automatic", "wheel.device.autoNote": "Uses the first wheel found", "wheel.device.inUse": "In use",
+    "wheel.device.missing": "Not connected", "wheel.device.reader": "Reader",
+    "wheel.device.problem": "Wheel input problem",
+    "wheel.device.none": "No wheel found. Plug it in with USB and it is found within a moment.",
+    "wheel.car.idle": "Not connected to the car, so nothing is sent.",
+    "wheel.car.neutral": "The car only receives neutral controls: wheel centred, pedals released, no buttons.",
+    "wheel.car.none": "none",
+    "wheel.hint.back": "Press button 7 to return to Drive",
+    "wheel.status.working": "Working", "wheel.status.none": "No wheel",
+    "wheel.buttons.none": "None pressed", "wheel.car.live": "Live", "wheel.car.notConnected": "Not connected",
+    "wheel.car.neutralShort": "Neutral only",
+}
