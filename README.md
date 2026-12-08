@@ -15,6 +15,7 @@ than the one it was built for, so use the sketch and the program from the same r
 | `rc_car_tests/` | Computer | Host tests of the car sketch against small Arduino stand-ins: `sh rc_car_tests/run.sh`. |
 | `rc_car_sim/` | Computer | The world of the simulated car in RC Cockpit's demo build. |
 | `WheelMonitor/` | Laptop | RC Cockpit source (Python, PySide6); see its README. Its history starts in [WCL-INU/T98F296GTB_WheelMonitor](https://github.com/WCL-INU/T98F296GTB_WheelMonitor). |
+| `tools/stage_zips.py` | Computer | Writes the two car zips of a release into `dist/`. |
 
 ### Stage 1 and stage 2
 
@@ -51,6 +52,18 @@ Each release carries these zips:
 
 The camera firmware is uploaded through the USB-TTL cable; the steps are in `rc_cam/README.md`.
 
+### Making a release
+
+1. Run the tests: `sh rc_car_tests/run.sh`, and RC Cockpit's tests as its README says.
+2. When the car sketch changes, raise `SKETCH_VERSION` in `rc_car/settings.h` and `EXPECTED_SKETCH_VERSION`
+   in `WheelMonitor/carlink/protocol.py` together; RC Cockpit's tests compare them.
+3. Build the four RC Cockpit zips as `WheelMonitor/README.md` says (the Windows ones on Windows) and put them
+   in `dist/`.
+4. `python3 tools/stage_zips.py` writes `dist/rc_car_stage1.zip` and `dist/rc_car_stage2.zip`.
+5. `gh release create <version> dist/*.zip --title <version>`, where `<version>` is the sketch version.
+
+`dist/` is not in git.
+
 ### Checked for this release
 
 - The sketch compiles for the Arduino UNO (arduino:avr 1.8.8). Stage 1: 23,910 bytes of program storage
@@ -71,3 +84,4 @@ The camera firmware is uploaded through the USB-TTL cable; the steps are in `rc_
 - HC-06은 코드를 바꿀 필요가 없습니다. 차에 달기 전에 `AT+BAUD8`로 속도를 115200으로 바꿉니다.
 - 차 스케치는 Arduino IDE에서 `rc_car/rc_car.ino`를 열어 올립니다. 폴더 이름은 `rc_car`로 둡니다. 라이브러리는 LiquidCrystal I2C(Frank de Brabander)를 설치하고, 보드는 Arduino Uno를 고릅니다. 2단계는 올리는 동안 D0의 HC-06 TXD 선을 뺍니다.
 - 프로그램은 차의 스케치 버전이 자기와 맞지 않으면 경고합니다. 같은 릴리스의 스케치와 프로그램을 같이 씁니다.
+- 고친 코드는 `git commit` 후 `git push`로 올립니다. 릴리스 zip을 새로 만드는 순서는 영어 본문의 "Making a release"에 있습니다. 차 코드 zip 두 개는 `python3 tools/stage_zips.py`가 `dist/`에 만듭니다.
