@@ -43,7 +43,7 @@ KO = {
     "limit.not_reported": "보고 안 함", "limit.link_lost": "신호 끊김", "limit.arming": "ESC 준비",
     "limit.ignition_off": "시동 꺼짐", "limit.time_stop": "10분 정지", "limit.park": "P단",
     "limit.rear_stop": "후방 근접", "limit.throttle_held": "페달 떼기 필요", "limit.pot": "최대 출력",
-    "limit.gear": "기어 상한", "limit.": "-",
+    "limit.gear": "기어 상한", "limit.front_obstacle": "앞 장애물", "limit.front_fault": "앞 센서 이상", "limit.": "-",
 }
 
 EN = {
@@ -88,5 +88,5 @@ EN = {
     "limit.not_reported": "Not reported", "limit.link_lost": "Signal lost", "limit.arming": "ESC arming",
     "limit.ignition_off": "Ignition off", "limit.time_stop": "10-minute stop", "limit.park": "Park",
     "limit.rear_stop": "Rear obstacle", "limit.throttle_held": "Lift the pedal", "limit.pot": "Max output",
-    "limit.gear": "Gear cap", "limit.": "-",
+    "limit.gear": "Gear cap", "limit.front_obstacle": "Obstacle ahead", "limit.front_fault": "Front sensor fault", "limit.": "-",
 }

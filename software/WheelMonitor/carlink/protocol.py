@@ -63,7 +63,7 @@ STATUS_END = b"\x5A\xA5"
 
 # Must equal SERIAL_BAUD and SKETCH_VERSION in rc_car/settings.h; tests/test_protocol.py compares them.
 SERIAL_BAUD = 115200
-EXPECTED_SKETCH_VERSION = "2026.12.09.1"
+EXPECTED_SKETCH_VERSION = "2026.12.11.1"
 
 STATUS_FRAME_SIZE = 24
 CHECKED_RANGE = slice(2, 21)

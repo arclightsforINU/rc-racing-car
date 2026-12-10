@@ -95,6 +95,7 @@ StatusReport buildReport(const Inputs& in, const DriveState& d, const AccessoryS
            statusBit(ST_HEADLIGHT, a.headlights) | statusBit(ST_HIGH_BEAM, a.highBeam) |
            statusBit(ST_LEFT, a.left) | statusBit(ST_RIGHT, a.right) | statusBit(ST_HAZARD, a.hazard) |
            statusBit(ST_REVERSE_LIGHT, a.reverseLight) | statusBit(ST_LINK_LOST, !in.linkAlive) |
+           statusBit(ST_EMERGENCY_BRAKE, d.emergencyBrake) |
            statusBit(ST_TIME_WARN, d.timeWarn) | statusBit(ST_TIME_STOP, d.timeStop) |
            statusBit(ST_SENSOR_FAULT, sonar::notAnswering());
   r.wiper = a.wiperMode;

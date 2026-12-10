@@ -14,7 +14,8 @@ ColumnLayout {
     // Colour of the limit: a normal state is plain, a restriction that needs the driver is amber, a stop is red.
     readonly property var limitTones: ({
         link_lost: Theme.red, time_stop: Theme.red, rear_stop: Theme.red,
-        arming: Theme.amber, throttle_held: Theme.amber, pot: Theme.amber
+        arming: Theme.amber, throttle_held: Theme.amber, pot: Theme.amber,
+        front_obstacle: Theme.amber, front_fault: Theme.amber
     })
     readonly property string limit: present ? car.limit : ""
     readonly property color limitTone: limitTones[limit] || Theme.text

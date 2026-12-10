@@ -15,7 +15,8 @@
 //   16-17 battery                    u16 mV, 0 = not measured
 //   18    detail                     bits 0-3 limit holding the output cap (Limit in car_types.h:
 //                                    0 not reported, 1 link lost, 2 arming, 3 ignition off, 4 time stop,
-//                                    5 park, 6 rear stop, 7 throttle held, 8 pot, 9 gear),
+//                                    5 park, 6 rear stop, 7 throttle held, 8 pot, 9 gear,
+//                                    10 front obstacle, 11 front sonar fault),
 //                                    bits 4-5 headlight mode + 1 (1 off, 2 on, 3 auto; 0 not reported),
 //                                    bit 6 front sonar fitted, bit 7 wheel speed sensor fitted
 //                                    (HAS_FRONT_SONAR, HAS_WHEEL_SPEED in settings.h)
@@ -31,7 +32,7 @@
 // output (they follow the blinking); hazard means hazard mode is active.
 enum StatusBit : uint8_t {
   ST_IGNITION = 0,
-  ST_BRAKE_LIGHT,     // brake light at full: brake pedal pressed
+  ST_BRAKE_LIGHT,     // brake light at full: brake pedal pressed or the front emergency brake
   ST_HEADLIGHT,       // headlights on at any level
   ST_HIGH_BEAM,       // high beam held
   ST_LEFT,
@@ -39,10 +40,10 @@ enum StatusBit : uint8_t {
   ST_HAZARD,
   ST_REVERSE_LIGHT,
   ST_LINK_LOST,
-  ST_EMERGENCY_BRAKE,  // stage 2, always 0 in stage 1
-  ST_SCHOOL_ZONE,      // stage 2
-  ST_BATTERY_WARN,     // stage 2
-  ST_BATTERY_STOP,     // stage 2
+  ST_EMERGENCY_BRAKE,  // stage 2: DriveState::emergencyBrake; always 0 in stage 1
+  ST_SCHOOL_ZONE,      // not set by this sketch: no sensor for it
+  ST_BATTERY_WARN,     // not set by this sketch: the battery is not measured (byte 16-17 is 0)
+  ST_BATTERY_STOP,     // not set by this sketch
   ST_TIME_WARN,
   ST_TIME_STOP,
   ST_SENSOR_FAULT,     // a sonar is not answering (its echo line never rises); distance stays none

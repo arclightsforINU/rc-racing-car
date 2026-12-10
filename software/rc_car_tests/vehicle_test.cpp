@@ -174,6 +174,11 @@ static void headlights_need_ignition() {
   in.held |= DPAD_UP; run(100);
   CHECK(head() == 0 && !lamps().highBeam);
 }
+static void brake_light_with_the_emergency_brake() {
+  drivingSettled(); run(100); CHECK(!lamps().brakeLight);
+  drv.emergencyBrake = true; run(20); CHECK(lamps().brakeLight);
+  drv.emergencyBrake = false; run(20); CHECK(!lamps().brakeLight);
+}
 static void high_beam_with_ignition() {
   drivingSettled();
   in.held |= DPAD_UP; run(50);
@@ -463,6 +468,7 @@ int main(int argc, char** argv) {
       {"goodbye_blinks_once_when_parked", goodbye_blinks_once_when_parked},
       {"goodbye_blinks_with_ignition_on", goodbye_blinks_with_ignition_on}, {"goodbye_not_in_gear", goodbye_not_in_gear},
       {"goodbye_ends_when_leaving_p", goodbye_ends_when_leaving_p},
+      {"brake_light_with_the_emergency_brake", brake_light_with_the_emergency_brake},
   };
   for (const Scenario& s : SCENARIOS) {
     if (strcmp(s.name, argv[1]) != 0) continue;

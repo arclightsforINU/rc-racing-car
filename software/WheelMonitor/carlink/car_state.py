@@ -27,6 +27,8 @@ class Limit(IntEnum):
     THROTTLE_HELD = 7  # the accelerator must be released once after the link or ignition came up
     POT = 8            # gear cap scaled down by the potentiometer
     GEAR = 9           # gear cap, potentiometer fully up
+    FRONT_OBSTACLE = 10  # stage 2: the front distance, 250 cm down to 0 at 100 cm
+    FRONT_FAULT = 11     # stage 2: the front sonar is not answering, first gear's cap at most
 
 
 class HeadlightMode(IntEnum):

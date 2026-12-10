@@ -472,7 +472,7 @@ void update(const Inputs& in, const DriveState& drive, uint32_t now) {
   uint8_t headlight = headlightPct(drive.ignitionOn && LIGHT_LIT[lightMode](), escortPct(now));
   current.headlights = headlight > 0;
   current.reverseLight = drive.gear == GEAR_R;
-  current.brakeLight = drive.ignitionOn && in.brake > 0;
+  current.brakeLight = drive.ignitionOn && (in.brake > 0 || drive.emergencyBrake);
   current.lightMode = lightMode;
   current.wiperMode = wiperMode;
 

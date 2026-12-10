@@ -25,6 +25,8 @@ QtObject {
         throttle_held: { tone: "warn", fix: "hint.hint_release_accel" },
         link_lost: { tone: "warn", fix: "connect.fix.link_lost" },
         rear_stop: { tone: "warn", fix: "connect.fix.rear_stop" },
+        front_obstacle: { tone: "warn", fix: "connect.fix.front_obstacle" },
+        front_fault: { tone: "warn", fix: "connect.fix.front_fault" },
         not_reported: { tone: "idle", fix: "connect.fix.not_reported" }
     })
 

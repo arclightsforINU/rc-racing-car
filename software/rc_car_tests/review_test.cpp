@@ -1,5 +1,6 @@
 // One scenario per process (drive.cpp keeps file-level state): ./rt <name>
-// The limit_* scenarios check which cap drive::state().limit reports.
+// The limit_* scenarios check which cap drive::state().limit reports. The front_* scenarios need a build
+// with HAS_FRONT_SONAR true (run.sh builds one), except front_not_fitted, which needs the stage 1 settings.
 #include "Arduino.h"
 #include "drive.h"
 #include "Servo.h"
@@ -7,7 +8,8 @@
 #include "wheel_link.h"
 #include <stdio.h>
 #include <string.h>
-extern uint16_t g_rear;
+extern uint16_t g_rear, g_front;
+extern bool g_frontNoEcho;
 static int fails = 0;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s (out=%d gear=%d)\n", __LINE__, #c, drive::state().output, drive::state().gear); fails++; } } while (0)
 static uint32_t now = 0;
@@ -190,6 +192,53 @@ int main(int argc, char** argv) {
     Inputs wheel = mk(0,0); wheel.steer = 80;   // the wheel is ignored in test mode, except when steering is the part
     step(withTest(wheel, TEST_HEADLIGHT, 100), 1); CHECK(steerUs() == center);
     step(wheel, 1); CHECK(steerUs() == center + (STEER_REVERSE ? -1 : 1) * 80 * range / 100);   // and followed again afterwards
+  // front sonar (stage 2)
+  } else if (!strcmp(n, "front_cap_follows_the_distance")) {
+    startInFirst();
+    g_front = 300; step(mk(100,0), 40); CHECK(drive::state().output == 50 && drive::state().limit == LIMIT_GEAR);
+    g_front = 160; step(mk(100,0), 1);  CHECK(drive::state().output == 40 && drive::state().limit == LIMIT_FRONT_OBSTACLE);
+    g_front = 101; step(mk(100,0), 1);  CHECK(drive::state().output == 0);
+    g_front = 250; step(mk(100,0), 40); CHECK(drive::state().output == 50 && drive::state().limit == LIMIT_GEAR);
+    g_front = 65535; step(mk(100,0), 1); CHECK(drive::state().output == 50);   // nothing in range
+    CHECK(!drive::state().emergencyBrake);
+  } else if (!strcmp(n, "front_brake_once_when_closing_in")) {
+    startInFirst(); forwardRun();
+    g_front = 150; step(mk(100,0), 1);
+    g_front = 95;  step(mk(100,0), 1);
+    CHECK(drive::state().output == -FRONT_BRAKE_PCT && drive::state().emergencyBrake);
+    step(mk(100,0), FRONT_BRAKE_MS / 10 - 2); CHECK(drive::state().output == -FRONT_BRAKE_PCT);
+    step(mk(100,0), 2); CHECK(drive::state().output == 0 && drive::state().emergencyBrake);
+    g_front = 80; step(mk(100,0), 50);   // still closing: no second pulse, the cap holds neutral
+    CHECK(drive::state().output == 0 && minOut >= -FRONT_BRAKE_PCT && drive::state().emergencyBrake);
+    resetRange(); g_front = 101; step(mk(0,0), 1); CHECK(!drive::state().emergencyBrake);
+    g_front = 95; step(mk(0,0), 1); CHECK(drive::state().output == 0);   // after the brake the ESC would take it as reverse
+  } else if (!strcmp(n, "front_no_brake_without_a_forward_run")) {
+    startInFirst();
+    g_front = 150; step(mk(0,0), 1); g_front = 95; step(mk(0,0), 1);
+    CHECK(drive::state().output == 0 && minOut == 0 && !drive::state().emergencyBrake);
+  } else if (!strcmp(n, "front_no_brake_when_not_closing_in")) {
+    startInFirst(); forwardRun();
+    g_front = 95; step(mk(100,0), 5);    // first reading inside: nothing to compare with
+    g_front = 94; step(mk(100,0), 5);    // within the sonar's jitter
+    CHECK(drive::state().output == 0 && minOut == 0 && !drive::state().emergencyBrake);
+    g_front = 91; step(mk(100,0), 1);
+    CHECK(drive::state().output == -FRONT_BRAKE_PCT && drive::state().emergencyBrake);
+  } else if (!strcmp(n, "front_fault_caps_at_first_gear")) {
+    startInFirst(); step(mk(0,0,BTN_PADDLE_UP)); step(mk(0,0,BTN_PADDLE_UP));
+    CHECK(drive::state().gear == GEAR_3);
+    step(mk(100,0), 40); CHECK(drive::state().output == 100);
+    g_frontNoEcho = true; step(mk(100,0), 1);
+    CHECK(drive::state().output == GEAR_SHARE_1_PCT && drive::state().limit == LIMIT_FRONT_FAULT);
+    g_frontNoEcho = false; step(mk(100,0), 40); CHECK(drive::state().output == 100);
+  } else if (!strcmp(n, "front_ignored_in_reverse")) {
+    startInFirst(); step(mk(0,0), 200);
+    step(mk(0,50,BTN_PADDLE_DOWN)); step(mk(0,50,BTN_PADDLE_DOWN)); CHECK(drive::state().gear == GEAR_R);
+    g_front = 50; g_frontNoEcho = true; step(mk(0,0), 3); step(mk(100,0), 40);
+    CHECK(drive::state().output == -GEAR_SHARE_R_PCT && drive::state().limit == LIMIT_GEAR && !drive::state().emergencyBrake);
+  } else if (!strcmp(n, "front_not_fitted")) {
+    startInFirst(); forwardRun();
+    g_front = 150; step(mk(100,0), 1); g_front = 50; g_frontNoEcho = true; step(mk(100,0), 10);
+    CHECK(drive::state().output == 50 && drive::state().limit == LIMIT_GEAR && !drive::state().emergencyBrake);
   } else { printf("unknown\n"); return 2; }
   printf("%s: %s\n", n, fails ? "FAILED" : "ok");
   return fails;

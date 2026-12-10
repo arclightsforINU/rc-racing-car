@@ -28,7 +28,7 @@ constexpr uint8_t PIN_SONAR_REAR_ECHO  = 11;  // PB3; the pin-change code in son
 constexpr uint8_t PIN_SONAR_FRONT_ECHO = 12;  // PB4
 
 // ---------- Identification ----------
-constexpr char SKETCH_VERSION[] PROGMEM = "2026.12.09.1";  // in the "#RC-CAR" console line
+constexpr char SKETCH_VERSION[] PROGMEM = "2026.12.11.1";  // in the "#RC-CAR" console line
 
 // ---------- Link to the laptop ----------
 constexpr uint32_t SERIAL_BAUD       = 115200;
@@ -98,6 +98,14 @@ constexpr uint8_t MAX_OUTPUT_STEP_PCT = 2;    // the max output moves in these s
 constexpr uint8_t POT_DEAD_LOW_PCT   = 4;     // pot travel treated as 0 / 100 at the ends
 constexpr uint8_t POT_DEAD_HIGH_PCT  = 96;
 constexpr uint8_t REAR_STOP_CM       = 15;    // in R, an echo this close or closer -> cap 0
+// Front sonar (stage 2), forward gears: the cap falls from 100 % at FRONT_SLOW_CM to 0 at FRONT_STOP_CM.
+// Inside FRONT_STOP_CM a car still closing in gets one brake pulse, then neutral until the way is clear.
+constexpr uint16_t FRONT_SLOW_CM     = 250;
+constexpr uint16_t FRONT_STOP_CM     = 100;
+constexpr uint8_t  FRONT_CLOSING_CM  = 3;     // a reading this much nearer than the one before is closing in;
+                                              // above the HC-SR04's 1 cm jitter (50 cm/s at one reading per 60 ms)
+constexpr uint8_t  FRONT_BRAKE_PCT   = 100;
+constexpr uint16_t FRONT_BRAKE_MS    = 500;
 constexpr uint16_t RUN_WARN_S        = 8 * 60;
 constexpr uint16_t RUN_STOP_S        = 10 * 60;
 
@@ -219,6 +227,7 @@ constexpr uint16_t SONAR_TIMEOUT_MS  = 35;      // HC-SR04 "nothing there" pulse
 constexpr uint16_t SONAR_START_WINDOW_MS = 5;
 constexpr uint8_t  SONAR_FAULT_MISSES = 5;       // consecutive misses (about 300 ms) before the fault bit
 constexpr uint16_t SONAR_MAX_CM      = 400;
+static_assert(FRONT_STOP_CM < FRONT_SLOW_CM && FRONT_SLOW_CM <= SONAR_MAX_CM, "front distances out of the sonar's range");
 
 // ---------- Wheel speed ----------
 constexpr uint16_t WHEEL_MM_PER_PULSE = 220;    // one mark per turn of a 70 mm wheel; set to the real marks

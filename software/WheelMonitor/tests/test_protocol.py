@@ -150,9 +150,15 @@ def test_a_sketch_without_the_detail_byte_reads_as_not_reported():
     assert (state.limit, state.headlight_mode) == (Limit.NOT_REPORTED, HeadlightMode.NOT_REPORTED)
 
 
+@pytest.mark.parametrize("code, name", [(0x0A, "FRONT_OBSTACLE"), (0x0B, "FRONT_FAULT")])
+def test_the_front_sonar_limits_decode(code, name):
+    from carlink.car_state import Limit
+    assert decode_status(status_frame(detail=code)).limit is Limit[name]
+
+
 def test_an_unknown_limit_is_a_bad_frame():
     with pytest.raises(FrameError):
-        decode_status(status_frame(detail=0x0A))
+        decode_status(status_frame(detail=0x0C))
 
 
 def test_cue_frame_layout_matches_the_sketch():

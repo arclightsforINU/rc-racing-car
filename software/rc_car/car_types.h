@@ -19,6 +19,8 @@ enum Limit : uint8_t {
   LIMIT_THROTTLE_HELD,
   LIMIT_POT,           // the gear's share of a max output the potentiometer set below 100 %
   LIMIT_GEAR,          // the gear's share with the potentiometer fully up
+  LIMIT_FRONT_OBSTACLE,  // stage 2: the front distance, FRONT_SLOW_CM down to FRONT_STOP_CM
+  LIMIT_FRONT_FAULT,     // stage 2: the front sonar is not answering, first gear's share at most
 };
 
 // Sign-in event announced by the laptop (cue frame, wheel_link.h). The numbers
@@ -88,6 +90,8 @@ struct DriveState {
   // Throttle output or wheel speed was non-zero within SHIFT_STOP_MS, so a car braking to a stop
   // stays "moving" until that long after the throttle was cut. Brake output does not count.
   bool moving = false;
+  // Stage 2: the front brake pulse has fired; set until the way ahead is clear or the gear is not a forward one.
+  bool emergencyBrake = false;
   Limit limit = LIMIT_ARMING;  // owner of the lowest cap; ties go to the first in drive.cpp's CAPS
   uint8_t maxOutputPct = 100;  // set by the potentiometer, 0..100 in MAX_OUTPUT_STEP_PCT steps
 };

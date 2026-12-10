@@ -33,6 +33,9 @@ struct GearSpec {
 // Reverse entry steps, used only while the ESC still takes a negative pulse as brake.
 enum ReverseEntry : uint8_t { ENTRY_IDLE, ENTRY_BRAKE, ENTRY_NEUTRAL };
 
+// Front emergency brake (stage 2): one brake pulse, then held at neutral until the way ahead is clear.
+enum FrontBrake : uint8_t { FRONT_READY, FRONT_BRAKING, FRONT_HELD };
+
 // What the ESC itself believes, inferred from the pulses it was given. It does
 // not know the gear. A forward-brake-reverse ESC takes a negative pulse as a
 // brake only after it has run forward; once that brake has ended in neutral,
@@ -56,6 +59,9 @@ bool armed = false;      // throttle released at least once since the link or ig
 EscModel escModel;
 ReverseEntry reverseEntry = ENTRY_IDLE;
 uint32_t reverseEntryMs = 0;
+FrontBrake frontBrake = FRONT_READY;
+uint32_t frontBrakeMs = 0;
+uint16_t lastFrontCm = DISTANCE_NONE;
 
 // ---------- Gears ----------
 
@@ -105,6 +111,10 @@ const GearSpec GEARS[GEAR_COUNT] = {
 bool brakeHeld(const Inputs& in) { return in.brake > 0; }
 bool stoppedLongEnough(uint32_t now) { return now - lastMovingMs >= SHIFT_STOP_MS; }
 
+// The front sonar is fitted and read: in the forward gears (car.cpp SONAR_FOR_GEAR).
+bool watchingFront() { return HAS_FRONT_SONAR && current.gear >= GEAR_1; }
+uint16_t frontCm() { return watchingFront() ? sonar::distanceCm(SONAR_FRONT) : DISTANCE_NONE; }
+
 bool canStartIgnition(const Inputs& in) { return current.gear == GEAR_P && brakeHeld(in); }
 bool canStopIgnition() { return current.gear == GEAR_P; }
 
@@ -133,15 +143,26 @@ Cap capPark(const Inputs&, uint32_t) { return blockedIf(current.gear == GEAR_P, 
 Cap capRearProximity(const Inputs&, uint32_t) {
   return blockedIf(current.gear == GEAR_R && sonar::distanceCm(SONAR_REAR) <= REAR_STOP_CM, LIMIT_REAR_STOP);
 }
+// DISTANCE_NONE (nothing in range, not measured yet, or not watching) is beyond FRONT_SLOW_CM.
+Cap capFrontObstacle(const Inputs&, uint32_t) {
+  uint16_t cm = frontCm();  // constrain is a macro: read once
+  uint16_t room = constrain(cm, FRONT_STOP_CM, FRONT_SLOW_CM) - FRONT_STOP_CM;
+  return {static_cast<uint8_t>(room * 100UL / (FRONT_SLOW_CM - FRONT_STOP_CM)), LIMIT_FRONT_OBSTACLE};
+}
 Cap capThrottleHeld(const Inputs&, uint32_t) { return blockedIf(!armed, LIMIT_THROTTLE_HELD); }
+// A front sonar that stopped answering cannot see an obstacle: no faster than first gear.
+Cap capFrontFault(const Inputs&, uint32_t) {
+  bool blind = watchingFront() && sonar::notAnswering(SONAR_FRONT);
+  return {static_cast<uint8_t>(blind ? GEARS[GEAR_1].sharePct * maxOutputPct / 100 : 100), LIMIT_FRONT_FAULT};
+}
 Cap capGearAndPot(const Inputs&, uint32_t) {
   return {static_cast<uint8_t>(GEARS[current.gear].sharePct * maxOutputPct / 100),
           maxOutputPct < 100 ? LIMIT_POT : LIMIT_GEAR};
 }
 
 // The reported limit is the first of the lowest caps, so this order is the priority on a tie.
-const CapFn CAPS[] = {capLinkLost, capArming,        capIgnitionOff,  capRunTime,
-                      capPark,     capRearProximity, capThrottleHeld, capGearAndPot};
+const CapFn CAPS[] = {capLinkLost,      capArming,       capIgnitionOff, capRunTime,   capPark,
+                      capRearProximity, capFrontObstacle, capThrottleHeld, capFrontFault, capGearAndPot};
 
 Cap finalCap(const Inputs& in, uint32_t now) {
   Cap lowest = {100, LIMIT_GEAR};
@@ -150,6 +171,32 @@ Cap finalCap(const Inputs& in, uint32_t now) {
     if (c.pct < lowest.pct) lowest = c;
   }
   return lowest;
+}
+
+// ---------- Front emergency brake ----------
+
+// Inside FRONT_STOP_CM the obstacle cap already holds the throttle at 0. A car still closing in there gets
+// one brake pulse, and only after a forward run: to the ESC a negative pulse is otherwise reverse.
+void watchFront(uint32_t now) {
+  uint16_t cm = frontCm();
+  bool closing = cm != DISTANCE_NONE && lastFrontCm != DISTANCE_NONE && cm + FRONT_CLOSING_CM <= lastFrontCm;
+  lastFrontCm = cm;
+  if (cm > FRONT_STOP_CM) {
+    frontBrake = FRONT_READY;
+    return;
+  }
+  if (frontBrake == FRONT_READY && closing && escModel.ranForward) {
+    frontBrake = FRONT_BRAKING;
+    frontBrakeMs = now;
+  }
+  if (frontBrake == FRONT_BRAKING && now - frontBrakeMs >= FRONT_BRAKE_MS) frontBrake = FRONT_HELD;
+}
+
+// The stronger of the driver's own brake and the emergency brake.
+Request withFrontBrake(Request r) {
+  if (frontBrake != FRONT_BRAKING) return r;
+  int8_t brake = -static_cast<int8_t>(FRONT_BRAKE_PCT);
+  return {min(r.pct, brake), true};
 }
 
 // ---------- Circuit check ----------
@@ -274,11 +321,13 @@ void update(const Inputs& in, uint32_t now) {
   }
   armed = in.linkAlive && (armed || in.accel == 0);
   updateRunTime(now);
+  watchFront(now);
+  current.emergencyBrake = frontBrake != FRONT_READY;
 
   Cap cap = finalCap(in, now);
   current.limit = cap.why;
   current.maxOutputPct = maxOutputPct;
-  Request r = in.test.active ? testRequest(in.test, in, now) : GEARS[current.gear].request(in, cap.pct, now);
+  Request r = in.test.active ? testRequest(in.test, in, now) : withFrontBrake(GEARS[current.gear].request(in, cap.pct, now));
   current.output = r.direct ? r.pct : ramped(current.output, r.pct);
   trackEsc(current.output, now);
   // Brake output does not count as moving, or the stop that a shift to P waits for could never come.

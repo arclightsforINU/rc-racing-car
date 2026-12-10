@@ -8,6 +8,10 @@ S=$T/../rc_car
 B=$(mktemp -d)
 trap 'rm -rf "$B"' EXIT
 build() { c++ -std=c++11 -I"$T" -I"$S" -w "$@"; }
+# A copy of the sketch with both stage 2 parts fitted.
+P=$B/parts
+cp -R "$S" "$P"
+sed -i.bak 's/HAS_FRONT_SONAR = false/HAS_FRONT_SONAR = true/; s/HAS_WHEEL_SPEED = false/HAS_WHEEL_SPEED = true/' "$P/settings.h"
 
 build "$S/wheel_link.cpp" "$S/status_frame.cpp" "$T/test.cpp" -o "$B/frames"
 "$B/frames"
@@ -19,8 +23,13 @@ for t in brake_after_touch brake_after_real_run short_blip_not_forward reverse_a
          shift_to_p_under_brake no_shift_to_p_without_brake light_brake_unseen brake_tick forward_not_sure \
          limit_link_lost limit_arming limit_ignition_off limit_park limit_gear limit_pot limit_rear_stop limit_time_stop \
          limit_throttle_held test_esc_forward_clamped test_esc_ramps test_esc_waits_for_arming test_esc_needs_link \
-         test_other_parts_leave_the_esc_neutral test_ending_cuts_the_esc test_steer; do
+         test_other_parts_leave_the_esc_neutral test_ending_cuts_the_esc test_steer front_not_fitted; do
   "$B/review" "$t" | tail -1
+done
+c++ -std=c++11 -I"$T" -I"$P" -w "$P/drive.cpp" "$T/stubs.cpp" "$T/review_test.cpp" -o "$B/review_parts"
+for t in front_cap_follows_the_distance front_brake_once_when_closing_in front_no_brake_without_a_forward_run \
+         front_no_brake_when_not_closing_in front_fault_caps_at_first_gear front_ignored_in_reverse; do
+  "$B/review_parts" "$t" | tail -1
 done
 build "$S/face.cpp" "$T/face_test.cpp" -o "$B/face"
 for address in 39 63 0; do "$B/face" "$address" | tail -1; done
@@ -67,7 +76,7 @@ for t in ignition_on_melody ignition_off_melody ignition_melody_dropped_when_lin
          horn_wins_over_reverse_beep link_lost_wins_over_horn link_lost_beeps_even_with_a_horn_bit \
          horn_cuts_a_melody melody_on_the_tick_the_horn_ends horn_with_ignition_off_and_in_gear \
          goodbye_blinks_once_when_parked goodbye_blinks_with_ignition_on goodbye_not_in_gear \
-         goodbye_ends_when_leaving_p; do
+         goodbye_ends_when_leaving_p brake_light_with_the_emergency_brake; do
   r=$("$B/vehicle" "$t") || r="vehicle $t: FAILED or crashed"
   echo "$r" | tail -1
 done
@@ -94,8 +103,6 @@ build "$S/supply.cpp" "$T/supply_test.cpp" -o "$B/supply"
 build "$S/console.cpp" "$T/console_test.cpp" -o "$B/console"
 r=$("$B/console") || r="console: FAILED or crashed"
 echo "$r" | tail -1
-cp -R "$S" "$B/parts"
-sed -i.bak 's/HAS_FRONT_SONAR = false/HAS_FRONT_SONAR = true/; s/HAS_WHEEL_SPEED = false/HAS_WHEEL_SPEED = true/' "$B/parts/settings.h"
-c++ -std=c++11 -I"$T" -I"$B/parts" -w "$B/parts/console.cpp" "$T/console_test.cpp" -o "$B/console_parts"
+c++ -std=c++11 -I"$T" -I"$P" -w "$P/console.cpp" "$T/console_test.cpp" -o "$B/console_parts"
 r=$("$B/console_parts") || r="console (parts fitted): FAILED or crashed"
 echo "$r" | tail -1
