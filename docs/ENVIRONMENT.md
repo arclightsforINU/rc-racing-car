@@ -27,16 +27,21 @@ The manual linked from the H0050 page (`research/vehicle-components/vrx-esc/vrx-
 
 ## Wiring [code + photo]
 
+```mermaid
+flowchart LR
+    laptop["Laptop USB"] -->|"logic power, serial 115200<br>14-byte frame every 20 ms"| uno["UNO"]
+    uno -->|D9| escsig["ESC signal (white)"]
+    uno -->|D10| servosig["Servo signal (white)"]
+    uno -->|"D7, driven HIGH"| pot["Pot"]
+    pot -->|wiper| a0["UNO A0"]
+    pot --- gnd["Breadboard GND rail"]
+    uno ---|GND| gnd
+    escgnd["ESC black, servo black"] --- gnd
+    bec["ESC red, BEC 5.6V"] --> plus["Breadboard + rail<br>not connected to the UNO"] --> servored["Servo red"]
+    batt["Battery"] -->|Tamiya| esc["ESC"] -->|"slide switch, bullets"| motor["Motor"]
 ```
-Laptop USB --> UNO (logic power + serial 115200, 14-byte frame every 20 ms from WheelMonitor)
-UNO D9  --> ESC signal (white)
-UNO D10 --> servo signal (white)
-UNO GND --> breadboard GND rail <-- ESC black, servo black
-ESC red (BEC 5.6V) --> breadboard + rail --> servo red      (not connected to the UNO)
-UNO D7 (driven HIGH) -- pot -- GND rail; pot wiper --> A0
-Battery --Tamiya--> ESC --slide switch--> on --bullets--> motor
-Balance plug: not connected
-```
+
+The balance plug is not connected.
 
 | Rail | Source | Loads |
 |---|---|---|

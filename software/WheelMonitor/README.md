@@ -14,6 +14,22 @@ RC카의 노트북 조종 프로그램입니다. Thrustmaster T98 Ferrari 296 GT
 [RC Cockpit 코드 명세](../../docs/PROTOCOL-AND-FLOW.md#5-rc-cockpit-코드-명세), 통신 형식은 [노트북에서 차로](../../docs/PROTOCOL-AND-FLOW.md#2-노트북에서-차로)와
 [차에서 노트북으로](../../docs/PROTOCOL-AND-FLOW.md#3-차에서-노트북으로), 로그인, 회로 점검, 카메라의 흐름은 [기능 흐름](../../docs/PROTOCOL-AND-FLOW.md#6-기능-흐름)에 있습니다.
 
+### 구조
+
+```mermaid
+flowchart LR
+    t98["T98 핸들"] --> wheel["wheel/<br>핸들 읽기<br>Windows winmm, macOS IOKit"]
+    webcam["웹캠"] --> faceid["faceid/<br>얼굴 로그인<br>YuNet, SFace"]
+    wheel --> bridge["app/bridge.py<br>20ms마다 Cockpit 실행"]
+    faceid --> bridge
+    bridge <--> qml["app/qml/<br>화면 (Qt Quick)"]
+    bridge <--> carlink["carlink/<br>통신 스레드, 상태 해석,<br>알림, 소리, 기록, 회로 점검"]
+    carlink <-->|"USB 또는 블루투스 시리얼"| car["차 UNO"]
+    cam["ESP32-CAM"] -->|"Wi-Fi 영상"| carcam["carcam/<br>영상, 녹화, 설정"] --> bridge
+```
+
+`carlink/`, `carcam/`, `faceid/`, `wheel/`은 화면 라이브러리(Qt)를 쓰지 않아, 화면 없이 pytest로 시험합니다.
+
 ### 화면
 
 - 주행: 출력 계기판(최대 출력까지의 눈금), 차 그림(바퀴 방향, 조명, 후방 거리), 페달, 기어, 남은 시간, 이번 주행, 경고등
@@ -36,7 +52,7 @@ RC카의 노트북 조종 프로그램입니다. Thrustmaster T98 Ferrari 296 GT
 | 카메라 | MJPEG over HTTP 수신, 녹화와 다시보기 |
 | 소리 | `pygame-ce` 재생, `numpy` 합성(시작음, 전기차, 엔진 주행음), Kenney 효과음(CC0), macOS `say` 안내 음성 |
 | 글꼴, 아이콘 | Pretendard, JetBrains Mono, Lucide, Tabler, Material Design Icons |
-| 빌드, 테스트 | PyInstaller, `uv`, pytest(876개, 모든 화면을 QML 경고 없이 그리는지 포함) |
+| 빌드, 테스트 | PyInstaller, `uv`, pytest(878개, 모든 화면을 QML 경고 없이 그리는지 포함) |
 
 ### 실행과 빌드
 
