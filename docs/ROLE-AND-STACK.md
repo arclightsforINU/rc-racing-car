@@ -1,6 +1,6 @@
 # 역할과 기술 스택
 
-Changwoo Park, INU Embedded Systems Engineering, 1st year(GitHub [arclightsforINU](https://github.com/arclightsforINU))가 이 프로젝트에서 맡은 역할과 사용한 기술을 보고서 형식으로 정리한 문서입니다.
+Changwoo Park, INU Embedded Systems Engineering(GitHub [arclightsforINU](https://github.com/arclightsforINU))가 이 프로젝트에서 맡은 역할과 사용한 기술을 보고서 형식으로 정리한 문서입니다.
 수치는 릴리스 2026.12.11.1 기준입니다.
 
 ## 역할

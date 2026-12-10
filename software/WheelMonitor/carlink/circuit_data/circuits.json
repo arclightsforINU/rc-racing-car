@@ -1,7 +1,7 @@
 {
  "sources": {
   "src/check.js": "7f953cc90f9402eba8e74a7259842fbf39f11042b042aee08aa66f63cfdd6528",
-  "src/base.html": "7ce90bbe99beb978a00a99e9f6ba36846d01eeeb448ec4e2a0863fc6c3f94a23",
+  "src/base.html": "5b4bba1bcd811a0a48eb04e774cd64cdf79a0130423a583c63695ab3d58a7ad2",
   "scripts/real.py": "f2144002e764c76ddc4152f4389cc8b42e2b05c7d8ad0e55734cbd801c6d02bf",
   "scripts/rail.py": "f00f8b963e359d238ab03309f25ad04be30a37a8180f2e0dc67f82c86ff06b22"
  },

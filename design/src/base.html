@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR"
 @media(min-width:601px){.top p,.hd p,.band>p,.band>ul,.band>ol,.band>.note{text-align:justify}}
 .top{background:var(--band);color:#fff;padding:clamp(28px,4vw,52px) var(--edge)}
 .top h1{margin:0;font-size:clamp(30px,4.4vw,46px);line-height:1.1;font-weight:900;text-wrap:balance}
-.top p{margin:10px 0 0;color:#c9d2df}.top a,.hd a{color:#fff}
+.top p{margin:10px 0 0;color:#c9d2df}.top .by{margin:8px 0 14px;font-size:15px;font-weight:700;letter-spacing:.02em;color:#9fb3d6;text-align:left}.top a,.hd a{color:#fff}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:4px;padding:6px var(--edge);white-space:nowrap}
 nav .ng{display:flex;align-items:center;gap:2px;flex:none}nav .ng+.ng{border-left:1px solid var(--line);margin-left:6px;padding-left:8px}
@@ -67,6 +67,7 @@ html{scroll-padding-top:64px}
 <body>
 <header class="top">
 <h1>RC 레이싱카 전체 설계: 1단계 키트 조립, 2단계 무선 완성</h1>
+<p class="by">Changwoo Park, INU Embedded Systems Engineering</p>
 <p>12월 9일 평가까지 1단계 차를 만드는 팀 설명서입니다. 만들기는 <a href="#stage1">1단계 배선</a>부터 메뉴의 <b>만들기</b> 순서대로 따라갑니다. 마지막의 <a href="#stage2">2단계 배선</a>은 주문 부품이 온 뒤에 하고, 통신·프로그램 설명은 <b>참고</b>에 있습니다.</p>
 <p>코드, 이 페이지의 원본, 바로 실행하는 프로그램은 GitHub 저장소 <a href="https://github.com/arclightsforINU/rc-racing-car">arclightsforINU/rc-racing-car</a>와 그 <a href="https://github.com/arclightsforINU/rc-racing-car/releases/latest">최신 릴리스</a>에 있습니다.</p>
 </header>
