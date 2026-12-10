@@ -22,7 +22,7 @@
 프로젝트입니다(평가 2026-12-09). 회로 설계, 3D 모델과 설계 사이트, 차 펌웨어, 카메라 펌웨어, 노트북 조종
 프로그램이 모두 이 저장소에 있습니다.
 
-만든 사람: **박창우**, 인천대학교 임베디드시스템공학과 1학년
+INU Embedded Systems Engineering, 1st year, Changwoo Park
 
 <table>
 <tr>
@@ -175,7 +175,7 @@ flowchart LR
 ## 담당
 
 - 회로 설계, 차체 측정, 3D 모델과 설계 사이트, 차 펌웨어, 카메라 펌웨어, RC Cockpit, 추가 부품 선정:
-  박창우(인천대학교 임베디드시스템공학과 1학년, GitHub [arclightsforINU](https://github.com/arclightsforINU)). 자세한 역할과 기술 스택은 [역할과 기술 스택](docs/ROLE-AND-STACK.md)에 있습니다.
+  INU Embedded Systems Engineering, 1st year, Changwoo Park(GitHub [arclightsforINU](https://github.com/arclightsforINU)). 자세한 역할과 기술 스택은 [역할과 기술 스택](docs/ROLE-AND-STACK.md)에 있습니다.
 - 차체 덮개(레이저 커팅 v5) 설계와 제작: 팀원. 원본 도면은 이 저장소에 없습니다.
 - 원본 휠 프로그램 WheelMonitor: Jinseong Lee(WCL, INU), MIT. RC Cockpit은 그 핸들 읽기 부분을 이어받았습니다.
 
