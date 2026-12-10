@@ -79,7 +79,7 @@ int main() {
   begin();
   CHECK(run(10, false) == report("power-on", "0x27", "ok", "ok"));
   // the same lines identify the sketch: exact text
-  if (!HAS_FRONT_SONAR && !HAS_WHEEL_SPEED) CHECK(version() == "#RC-CAR 2026.12.08.2 front=0 speed=0");
+  if (!HAS_FRONT_SONAR && !HAS_WHEEL_SPEED) CHECK(version() == "#RC-CAR 2026.12.09.1 front=0 speed=0");
   // the longest line a sketch can print must fit the room check
   CHECK(CONSOLE_LINE_MAX_BYTES == std::string("#sense: pot=1023 light=1023 rear=400 front=400 pulses=65535\r\n").size());
 

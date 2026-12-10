@@ -28,7 +28,7 @@ constexpr uint8_t PIN_SONAR_REAR_ECHO  = 11;  // PB3; the pin-change code in son
 constexpr uint8_t PIN_SONAR_FRONT_ECHO = 12;  // PB4
 
 // ---------- Identification ----------
-constexpr char SKETCH_VERSION[] PROGMEM = "2026.12.08.2";  // in the "#RC-CAR" console line
+constexpr char SKETCH_VERSION[] PROGMEM = "2026.12.09.1";  // in the "#RC-CAR" console line
 
 // ---------- Link to the laptop ----------
 constexpr uint32_t SERIAL_BAUD       = 115200;
