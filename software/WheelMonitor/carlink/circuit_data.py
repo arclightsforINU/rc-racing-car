@@ -15,7 +15,7 @@ from typing import Dict, List, Mapping, Optional, Sequence
 DATA_DIR = Path(__file__).resolve().parent / "circuit_data"
 DESIGN_DIR = Path(__file__).resolve().parents[3] / "design"
 MANIFEST = "circuits.json"
-DRAWINGS = ("pins", "board", "rails")   # the order the screen offers them
+DRAWINGS = ("pins", "shield", "rails")   # the order the screen offers them
 
 
 def source_digest(path: Path) -> str:
@@ -53,7 +53,7 @@ class Catalog:
             return None
         scheme = "dark" if night else "light"
         images = circuit["images"]
-        files = {"pins": images["pins"][scheme], "board": images["board"], "rails": images["rails"][scheme]}
+        files = {"pins": images["pins"][scheme], "shield": images["shield"], "rails": images["rails"][scheme]}
         return {**circuit[language], "id": circuit_id, "color": circuit["color"],
                 "drawings": [{"key": key, "url": (self.folder / files[key]).as_uri()} for key in DRAWINGS]}
 

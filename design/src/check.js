@@ -223,8 +223,8 @@ const checkView=(sec,cards)=>{
 const pick=checkView(document.getElementById('stage1-check'),dbg);
 pick('all');
 window.circuitCheck={dbg,pick}; // scripts/export_circuits.py reads these; the block scope hides the consts
-// Stage 2 check section: the stage 2 pin map and mini breadboard, dimmed to one function's circuit. Each card's
-// job line is the part's working principle in a few sentences.
+// Stage 2 check section: the stage 2 pin map and shield view, dimmed to one part's circuit. Each card's job line is
+// the part's working principle in a few sentences.
 const FT2={'HC-06':'bt','초음파 앞·뒤':'sonar','바퀴 속도':'tcrt','로직 5V 줄':'aa ~bt ~sonar ~tcrt','GND ×3':'aa ~bt ~sonar ~tcrt','ESC':'~cap','조향 서보':'~cap','와이퍼':'~cap'};
 const tagged2=side=>side.map(c=>({...c,f:FT2[c.t]??''}));
 wiring(document.getElementById('w2c'),{top:tagged2(st2.top),bot:tagged2(st2.bot)});
@@ -299,16 +299,48 @@ const dbg2=[
  chk:['방향이 바뀌면 콘덴서가 터질 수 있습니다. 띠가 있는 다리가 j14입니다.',
   '조향을 빠르게 꺾을 때 모터가 순간 멈추거나 서보가 떨리면 470µF로 바꿉니다.']}];
 const check2=document.getElementById('stage2-check');
-checkView(check2,dbg2)('all');
-// Each card shows the part's photos, copied from its card in the stage 2 parts section (scripts/parts2.py PHOTOS).
-const PART_CARD={bt:'hc06'};
+const pick2=checkView(check2,dbg2);
+pick2('all');
+// A part card's link in the stage 2 section selects its card here; the link's href scrolls here.
+document.getElementById('stage2').addEventListener('click',e=>{const a=e.target.closest('a[data-pick]');if(a)pick2(a.dataset.pick)});
+// Each card gathers what the stage 2 section says about its parts, copied from there so the two cannot differ: the
+// part cards' drawing and photos (scripts/parts2.py CARDS), the order steps and "1단계에서 바뀌는 것" items tagged
+// with the card (data-mod), the rows of the places table, and the part cards' 차에서 자리 and 확인.
+// wires: the order's wiring step is the card's own 연결 list; proc: a longer procedure (scripts/parts2_wiring.py).
+const MOD={bt:{parts:['hc06'],places:['HC-06'],wires:true},cam:{parts:['cam','bank'],places:['ESP32-CAM','보조배터리'],proc:'cam-upload'},
+ aa:{parts:['aa'],places:['AA 홀더'],wires:true},sonar:{parts:['sonar'],places:['앞 초음파','앞 GND 레일 띠'],wires:true},
+ tcrt:{parts:['tcrt'],places:['TCRT5000'],wires:true},bx100:{parts:['bx100'],places:['BX100']},cap:{parts:['cap'],places:[]}};
 // The drawings of the parts that have no UNO wiring are templates in the stage 2 section (scripts/parts2_wiring.py).
 const WIRING_TEMPLATE={cam:'cam-wiring',bx100:'bx100-wiring'};
+const term=(card,name)=>[...card.querySelectorAll('dt')].find(dt=>dt.textContent===name).nextElementSibling.innerHTML;
+const more=(title,html)=>`<details class="more"><summary>${title}</summary>${html}</details>`;
+const steps=(id,m)=>{
+ const own=e=>e.dataset.mod.split(' ').includes(id),items=[];
+ for(const li of document.querySelectorAll('#stage2-steps>li')){
+  if(li.dataset.slot==='moves'){
+   const mv=[...document.querySelectorAll('#stage2-moves li')].filter(own);
+   if(mv.length)items.push('1단계에서 바꿉니다(나머지 1단계 선은 그대로):<ol>'+mv.map(x=>`<li>${x.innerHTML}</li>`).join('')+'</ol>');
+  }else if(li.dataset.slot==='wires'){if(m.wires)items.push('선을 꽂습니다: 위 "연결"과 같습니다.')}
+  else if(own(li))items.push(li.innerHTML);
+ }
+ return `<ol>${items.map(x=>`<li>${x}</li>`).join('')}</ol>`
+  +(m.proc?'<p><b>프로그램 올리는 순서와 화면에 보이는 것</b></p>'+document.getElementById(m.proc).innerHTML:'');
+};
+const placeRows=[...document.querySelectorAll('#stage2-places ~ table tbody tr')];
+const place=m=>{
+ const cards=m.parts.map(p=>document.getElementById('pt2-'+p));
+ const rows=m.places.map(n=>placeRows.find(tr=>tr.cells[0].textContent===n).outerHTML).join('');
+ return cards.map(c=>`<p>${term(c,'차에서 자리')}</p>`).join('')
+  +(rows?`<table><thead><tr><th>부품</th><th>자리</th><th>방향·고정</th></tr></thead><tbody>${rows}</tbody></table>`:'')
+  +cards.map(c=>`<p><b>확인:</b> ${term(c,'확인')}</p>`).join('');
+};
 for(const a of check2.querySelectorAll('.dcards>article')){
- const ph=document.querySelector(`#pt2-${PART_CARD[a.dataset.id]??a.dataset.id} .phs`);
- if(ph)a.querySelector('p').after(ph.cloneNode(true));
- const tpl=document.getElementById(WIRING_TEMPLATE[a.dataset.id]);
+ const id=a.dataset.id,m=MOD[id];
+ if(!m)continue;
+ a.querySelector('p').after(...m.parts.map(p=>document.querySelector(`#pt2-${p} .figs`).cloneNode(true)));
+ const tpl=document.getElementById(WIRING_TEMPLATE[id]);
  if(tpl)a.querySelector('.dgrid').before(tpl.content.cloneNode(true));
+ a.insertAdjacentHTML('beforeend',more('꽂는 순서',steps(id,m))+more('차에서 자리와 확인',place(m)));
 }
 const nav=document.querySelector('nav'),navRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px'));
 navRO.observe(nav);

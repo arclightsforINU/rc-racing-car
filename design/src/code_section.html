@@ -1,18 +1,19 @@
 <section class="band" id="code">
-<div class="hd"><h2>1단계 코드 내려받기와 올리기</h2><p>차 아두이노 스케치와 노트북 프로그램(RC Cockpit). 위 1단계 배선 그대로 꽂았으면 코드에서 바꿀 값은 없습니다.</p></div>
+<div class="hd"><h2>코드 받기와 올리기</h2><p>코드는 모두 <a href="https://github.com/arclightsforINU/rc-racing-car">GitHub 저장소</a>에 있고, 바로 쓰는 파일은 <a href="https://github.com/arclightsforINU/rc-racing-car/releases/latest">최신 릴리스</a>에 있습니다. 위 1단계 배선 그대로 꽂았으면 코드에서 바꿀 값은 없습니다.</p></div>
 <div class="cards">
-<div class="cd" style="--c:var(--or)"><b>차 스케치 rc_car.zip</b><p>UNO에 올리는 프로그램입니다. 핸들 신호를 받아 ESC·조향·조명·와이퍼·부저·LCD 얼굴을 움직이고, 50ms마다 차 상태를 노트북으로 보냅니다.</p>
-<p class="dlrow"><button type="button" class="dlb" data-zip="car" disabled>rc_car.zip 내려받기</button></p></div>
-<div class="cd" style="--c:var(--bl)"><b>노트북 프로그램 WheelMonitor.zip</b><p>RC Cockpit입니다. 핸들 값을 20ms마다 차로 보내고, 차 상태로 계기판·소리·주행 기록을 만들며, 로그인과 2단계 카메라 화면도 들어 있습니다. Windows와 macOS에서 같은 프로그램입니다. 차와 핸들 없이 돌려 보는 데모도 들어 있어, 데모가 쓰는 차 코드와 시뮬레이터 폴더가 함께 풀립니다.</p>
-<p class="dlrow"><button type="button" class="dlb" data-zip="pc" disabled>WheelMonitor.zip 내려받기</button></p></div>
+<div class="cd" style="--c:var(--or)"><b>차 스케치</b><p>UNO에 올리는 프로그램입니다. 핸들 신호를 받아 ESC·조향·조명·와이퍼·부저·LCD 얼굴을 움직이고, 50ms마다 차 상태를 노트북으로 보냅니다. 2단계 zip에는 카메라 코드도 들어 있습니다.</p>
+<p class="dlrow"><a class="dlb" style="--c:var(--or)" href="https://github.com/arclightsforINU/rc-racing-car/releases/latest/download/rc_car_stage1.zip">rc_car_stage1.zip</a><a class="dlb" style="--c:var(--or)" href="https://github.com/arclightsforINU/rc-racing-car/releases/latest/download/rc_car_stage2.zip">rc_car_stage2.zip</a><a class="dlb sub" style="--c:var(--or)" href="https://github.com/arclightsforINU/rc-racing-car/tree/main/software/rc_car">코드 보기</a></p></div>
+<div class="cd" style="--c:var(--bl)"><b>노트북 프로그램 RC Cockpit</b><p>핸들을 읽어 차로 보내고, 계기판, 로그인, 주행음, 고장 진단, 회로 점검, 카메라 화면을 보여 줍니다. 아래 파일은 Python 없이 실행됩니다.</p>
+<p class="dlrow"><a class="dlb" href="https://github.com/arclightsforINU/rc-racing-car/releases/latest/download/RCCockpit-windows.zip">Windows</a><a class="dlb" href="https://github.com/arclightsforINU/rc-racing-car/releases/latest/download/RCCockpit-mac.zip">Mac</a><a class="dlb sub" href="https://github.com/arclightsforINU/rc-racing-car/tree/main/software/WheelMonitor">코드 보기</a></p></div>
+<div class="cd" style="--c:var(--gn)"><b>데모 (차와 핸들 없이)</b><p>차 코드를 PC에서 그대로 돌리는 가상 차에 키보드로 운전합니다. 조작은 아래 <a href="#code-demo">데모</a>에 있습니다.</p>
+<p class="dlrow"><a class="dlb" style="--c:var(--gn)" href="https://github.com/arclightsforINU/rc-racing-car/releases/latest/download/RCCockpitDemo-windows.zip">Windows</a><a class="dlb" style="--c:var(--gn)" href="https://github.com/arclightsforINU/rc-racing-car/releases/latest/download/RCCockpitDemo-mac.zip">Mac</a></p></div>
 </div>
-<p class="dlsay" role="status" aria-live="polite"></p>
-<p>내려받기 단추가 꺼져 있으면(로그인하지 않은 경우) 같은 코드를 <a href="https://github.com/arclightsforINU/rc-racing-car">GitHub 저장소</a>에서, 빌드된 프로그램을 <a href="https://github.com/arclightsforINU/rc-racing-car/releases/latest">최신 릴리스</a>에서 받습니다.</p>
-<div class="note">이전의 WheelMonitor(Tk 판, Mac 판)는 저장소와 이 묶음에서 지웠습니다. 차 스케치는 <a href="#system">PC와 차의 통신</a>의 14바이트 조종 신호를 보내는 프로그램이면 무엇으로든 운전합니다.</div>
+<p>통신 형식, 파일별 역할, 기능 흐름은 저장소의 <a href="https://github.com/arclightsforINU/rc-racing-car/blob/main/docs/PROTOCOL-AND-FLOW.md">통신 규약과 기능 흐름</a> 문서에 있습니다. 차 코드와 프로그램은 같은 릴리스의 것을 씁니다(버전이 다르면 프로그램이 경고합니다).</p>
+<div class="note">이전의 WheelMonitor(Tk 판, Mac 판)는 저장소에서 지웠습니다. 차 스케치는 <a href="#system">PC와 차의 통신</a>의 14바이트 조종 신호를 보내는 프로그램이면 무엇으로든 운전합니다.</div>
 
 <h3>차 스케치 올리기 (Arduino IDE)</h3>
 <ol>
-<li>rc_car.zip을 풀면 <code>rc_car</code> 폴더가 나옵니다. 폴더 이름을 바꾸지 않습니다(아두이노는 폴더 이름과 <code>rc_car.ino</code> 이름이 같아야 엽니다).</li>
+<li><code>rc_car_stage1.zip</code>(2단계는 <code>rc_car_stage2.zip</code>)을 풀면 <code>rc_car</code> 폴더가 나옵니다. 폴더 이름을 바꾸지 않습니다(아두이노는 폴더 이름과 <code>rc_car.ino</code> 이름이 같아야 엽니다).</li>
 <li>Arduino IDE에서 <code>rc_car/rc_car.ino</code>를 엽니다. 탭에 나머지 파일이 같이 열립니다.</li>
 <li>라이브러리 관리(왼쪽 책 모양)에서 <b>LiquidCrystal I2C</b>(만든 사람 Frank de Brabander)를 설치합니다. Servo와 Wire는 IDE에 들어 있습니다.</li>
 <li>도구 메뉴의 보드는 <b>Arduino Uno</b>, 포트는 UNO가 꽂힌 USB 포트를 고릅니다.</li>
@@ -21,17 +22,18 @@
 </ol>
 
 <h3>노트북 프로그램 실행</h3>
+<p>위의 RCCockpit zip을 풀어 <code>RCCockpit.exe</code>(Windows)나 <code>RCCockpit.app</code>(Mac)을 엽니다. 서명이 없어서 Windows SmartScreen이 막으면 "추가 정보 → 실행", Mac은 처음 한 번 오른쪽 클릭 → 열기로 엽니다. 아래는 소스에서 실행하는 방법입니다.</p>
 <p>먼저 핸들(T98)을 PC 모드로 바꿉니다. MODE 버튼을 5초쯤 누르고, LED가 깜빡이는 동안 방향패드로 초록 PC 모드를 고른 뒤 버튼을 놓고, USB를 뽑았다 다시 꽂아 LED가 초록인지 봅니다. 프로그램은 <a href="https://docs.astral.sh/uv/">uv</a>로 실행하며, uv가 Python 3.12와 필요한 패키지를 받아 옵니다(처음 한 번 인터넷이 필요합니다).</p>
 <div class="dgrid">
 <div><b>Windows</b><ol>
 <li>uv를 설치합니다(uv 사이트의 설치 안내).</li>
-<li>WheelMonitor.zip을 풀고, <code>run_windows.bat</code>이 보이는 폴더를 엽니다(압축 풀기가 <code>WheelMonitor\WheelMonitor</code>처럼 폴더를 한 겹 더 만들면 안쪽 폴더).</li>
+<li><a href="https://github.com/arclightsforINU/rc-racing-car">저장소</a>를 받고(<code>git clone</code> 또는 "Code → Download ZIP"), <code>software\WheelMonitor</code> 폴더를 엽니다.</li>
 <li>실행: <code>run_windows.bat</code>을 두 번 클릭합니다. 처음에는 패키지와 얼굴 인식 모델을 받느라 몇 분 걸립니다.</li>
 <li>Python 없이 쓰려면 <code>uv run --python 3.12 --with-requirements requirements.txt python tools/build_car_sim.py</code>로 데모용 가상 차를 만든 뒤 <code>uv run --python 3.12 --with-requirements requirements.txt --with pyinstaller pyinstaller RCCockpit.spec</code>로 <code>dist/RCCockpit/RCCockpit.exe</code>와 데모 <code>dist/RCCockpitDemo/RCCockpitDemo.exe</code>를 만들 수 있습니다. 서명이 없어서 SmartScreen이 막으면 "추가 정보 → 실행"을 누릅니다.</li>
 </ol></div>
 <div><b>Mac</b><ol>
 <li>uv를 설치합니다(uv 사이트의 설치 안내).</li>
-<li>WheelMonitor.zip을 풀고, <code>run_mac.command</code>가 보이는 폴더를 엽니다.</li>
+<li><a href="https://github.com/arclightsforINU/rc-racing-car">저장소</a>를 받고(<code>git clone</code> 또는 "Code → Download ZIP"), <code>software/WheelMonitor</code> 폴더를 엽니다.</li>
 <li>실행: <code>run_mac.command</code>를 두 번 클릭합니다. 열리지 않으면 터미널에서 그 폴더로 가서 <code>bash run_mac.command</code>를 칩니다. 처음에는 패키지와 얼굴 인식 모델을 받느라 몇 분 걸립니다.</li>
 <li>핸들이 보이지 않으면 시스템 설정 → 개인정보 보호 및 보안 → 입력 모니터링에서 터미널(또는 앱)을 켜고, 다시 실행합니다. 얼굴 로그인에는 같은 방식으로 카메라 권한이 필요합니다.</li>
 <li>앱으로 만들려면 Windows와 같은 두 명령으로 <code>dist/RCCockpit.app</code>과 데모 <code>dist/RCCockpitDemo.app</code>이 만들어집니다. 서명이 없어서 처음 한 번은 오른쪽 클릭 → 열기로 엽니다.</li>
@@ -68,6 +70,4 @@
 <li><b>ESC 신호 끊김 점검 (시연 전 1회).</b> ESC 모델은 사진으로 추정한 것이라, 신호가 끊겼을 때의 동작을 여기서 확인합니다. 낮은 출력으로 바퀴를 돌리다가 ESC 신호 점퍼(D9)를 뽑아 모터가 서는지 봅니다. 서지 않으면 이 ESC는 신호가 끊겨도 마지막 명령을 유지하는 것이므로, 주행 중에는 USB 선(2단계: AA 플러그)과 리포를 절대 뽑지 않습니다.</li>
 </ol>
 
-<details class="codev" data-id="car"><summary>차 스케치 파일 열어 보기</summary><div class="cvbar"><select aria-label="파일"></select><button type="button" class="cp">복사</button></div><pre></pre></details>
-<details class="codev" data-id="pc"><summary>노트북 프로그램 파일 열어 보기</summary><div class="cvbar"><select aria-label="파일"></select><button type="button" class="cp">복사</button></div><pre></pre></details>
 </section>

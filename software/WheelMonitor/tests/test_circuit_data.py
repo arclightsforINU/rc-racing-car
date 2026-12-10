@@ -53,7 +53,7 @@ def test_every_circuit_a_step_points_at_has_all_its_texts_and_drawings(language)
         for night in (True, False):
             card = catalog.info(circuit_id, language, night)
             assert card["title"] and card["job"] and card["path"] and card["check"]
-            assert [d["key"] for d in card["drawings"]] == ["pins", "board", "rails"]
+            assert [d["key"] for d in card["drawings"]] == ["pins", "shield", "rails"]
             assert all(Path(d["url"].removeprefix("file://")).name for d in card["drawings"])
     assert catalog.info("nonsense", language, True) is None
 

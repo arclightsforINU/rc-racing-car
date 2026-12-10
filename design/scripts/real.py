@@ -7,7 +7,7 @@ import sys
 
 import shapes
 import bb2
-from bb import BADGE, COLS, H, LINKS, RES, TAG, WIRES
+from bb import BADGE, COLS, H, LINKS, RES, SOCKET_TAG, TAG, WIRES
 F = lambda key: f' data-f="{TAG[key]}"'
 
 LEG = []
@@ -149,7 +149,8 @@ LABEL_ANCHOR = {-1: 'start', 1: 'end'}      # rotated names run outward from the
 
 
 def shield(title, body=body, FROM_BOARD=FROM_BOARD, DIRECT=DIRECT, extra='', tags=None):
-    """tags: socket name -> function tags (as bb.TAG); every socket is then drawn in a data-f group so the check view can fade it."""
+    """tags: socket key (GND@<x>) or name -> function tags (as bb.TAG); every socket is then drawn in a data-f group so the
+    check view can fade it."""
     o = [_rect(0, 0, UNO_W * IN, UNO_H * IN, 'rx="16" fill="#1f5fa8" stroke="#163f73" stroke-width="3"'),
          _rect(-26, 130, 74, 290, 'rx="4" fill="#b7bec7" stroke="#7d8793" stroke-width="2"'),
          _rect(-12, 520, 70, 660, 'rx="4" fill="#2b2b2b"'),
@@ -184,12 +185,14 @@ def shield(title, body=body, FROM_BOARD=FROM_BOARD, DIRECT=DIRECT, extra='', tag
                              f'<text transform="translate({sx} {_px(edge + out * 32)}) rotate(-90)" text-anchor="middle" dominant-baseline="central" '
                              f'font-size="12" font-weight="700" fill="#fff">{label}</text>')
             if tags is not None:
-                o[mark:] = [f'<g data-f="{tags.get(name, "")}">' + ''.join(o[mark:]) + '</g>']
+                o[mark:] = [f'<g data-f="{tags.get(key, tags.get(name, ""))}">' + ''.join(o[mark:]) + '</g>']
     return (f'<svg viewBox="-40 -130 {_px(UNO_W * IN + 60)} {_px(UNO_H * IN + 260)}" role="img" aria-label="{title}">'
             + '\n'.join(o) + '</svg>')
 
 
 shield_view = shield('UNO 위 프로토 쉴드와 미니 브레드보드: USB를 왼쪽에 두고 위에서 본 모습')
+# The stage 1 check section's copy: every socket tagged with its function (the breadboard already is, by F).
+shield1c = shield('1단계 프로토 쉴드, 고른 기능의 선만 진하게', tags=SOCKET_TAG)
 
 # Colour key under the shield view. It names both codes because they overlap: on this drawing orange is
 # servo power on a numbered badge and a servo signal on a bar.
@@ -227,11 +230,10 @@ shield2 = shield('2단계 프로토 쉴드: USB를 왼쪽에 두고 위에서 �
 # The stage 2 check section's copy: the same plan, every item drawn solid and tagged with its stage 2 function.
 body2c, _, _ = board(bb2.H, bb2.RES, bb2.LINKS, bb2.WIRES, lambda key: f' data-f="{bb2.TAG2.get(key, "")}"',
                      '470µF(100µF 자리): j13 긴 다리(+), j14 짧은 다리(−)')
-mini2c = f'<svg viewBox="0 0 {BW2} {BH2:g}" role="img" aria-label="2단계 미니 브레드보드, 고른 기능의 선만 진하게">{body2c}</svg>'
 # The check section's copy of the shield view: every socket and the breadboard on it tagged with its stage 2 function.
 shield2c = shield('2단계 프로토 쉴드, 고른 기능의 선만 진하게', body2c, from_board(bb2.H, bb2.WIRES), DIRECT2,
                   f'<g data-f="aa">{JACK}</g>', tags=bb2.SOCKET_TAG2)
 legend2 = '<ol class="wires">' + ''.join(f'<li><span class="wn" style="--c:{BADGE[k]}">{n}</span><b>{h}</b> {t}</li>'
                                          for n, h, k, t in LEG if h in bb2.ADDED) + '</ol>'
 if __name__ == '__main__':
-    open(sys.argv[1], 'w', encoding='utf-8').write('\n@@SPLIT@@\n'.join((mini, legend, shield_view, colour_key(), mini2, legend2, shield2, mini2c, shield2c)))
+    open(sys.argv[1], 'w', encoding='utf-8').write('\n@@SPLIT@@\n'.join((mini, legend, shield_view, colour_key(), mini2, legend2, shield2, shield1c, shield2c)))

@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RC 레이싱카 설계</title>
-<meta name="claude:search" content="A build guide for a student RC racing car driven by a steering wheel through a laptop: wiring diagrams for an Arduino UNO, a breadboard and parts list, a 3D model and laser-cut body, a circuit check, and downloads of the car sketch and the RC Cockpit laptop program. Long technical document in light and dark themes with diagrams, tables and code viewers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -14,9 +13,10 @@
    COLOUR and TYPE: navy band, white sheet, callout orange/blue/red/green; Noto Sans KR.
    LAYOUT: band per stage, figure first, tables after; one column under 600px. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141c);--ink:light-dark(#151a22,#e8edf3);--mute:light-dark(#5b6472,#9aa5b4);--line:light-dark(#d7dce3,#2a3340);--card:light-dark(#f5f7fa,#171e29);--band:#1c2333;--or:#e8820c;--bl:#2f6fd6;--rd:#d9363e;--gn:#1f9d55;--pu:#7d4cc2;--yl:#c9a000;
-  /* One centred column: --page is a band with its padding, --edge the matching inset of the full-width header and menu,
-     --wide the drawings, which keep the size they were drawn for. */
-  --page:1000px;--edge:calc(max(5vw,16px) + max(0px,(100% - var(--page)) / 2));--wide:min(calc(100vw - 2 * max(5vw,16px)),1100px)}
+  /* --page is a band with its padding, wide enough that cards, tables and the check views use a desktop's width;
+     --prose caps a running text line at a readable length; --edge is the matching inset of the full-width header and
+     menu; --wide the drawings, which keep the size they were drawn for. */
+  --page:1760px;--prose:62em;--edge:calc(max(5vw,16px) + max(0px,(100% - var(--page)) / 2));--wide:min(calc(100vw - 2 * max(5vw,16px)),1100px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
@@ -33,6 +33,7 @@ nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;
 nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--bl)}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:var(--page);margin:0 auto}
 .band>.board{width:var(--wide);margin-inline:calc((100% - var(--wide)) / 2)}
+.top p,.hd p,.band>p,.band>ul,.band>ol,.band>.note,.band>h3{max-width:var(--prose)}
 .hd{background:var(--band);color:#fff;border-radius:10px;padding:16px 20px;margin-bottom:18px}
 .hd h2{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
 .hd p{margin:4px 0 0;color:#c9d2df;font-size:15px}
@@ -69,7 +70,7 @@ html{scroll-padding-top:64px}
 <p>12월 9일 평가까지 1단계 차를 만드는 팀 설명서입니다. 만들기는 <a href="#stage1">1단계 배선</a>부터 메뉴의 <b>만들기</b> 순서대로 따라갑니다. 마지막의 <a href="#stage2">2단계 배선</a>은 주문 부품이 온 뒤에 하고, 통신·프로그램 설명은 <b>참고</b>에 있습니다.</p>
 <p>코드, 이 페이지의 원본, 바로 실행하는 프로그램은 GitHub 저장소 <a href="https://github.com/arclightsforINU/rc-racing-car">arclightsforINU/rc-racing-car</a>와 그 <a href="https://github.com/arclightsforINU/rc-racing-car/releases/latest">최신 릴리스</a>에 있습니다.</p>
 </header>
-<nav aria-label="페이지 차례"><div class="scroll"><div class="ng" role="group" aria-label="만들기"><b>만들기</b><a href="#stage1">1단계 배선</a><a href="#stage1-parts">1단계 부품</a><a href="#board3d">보드 3D</a><a href="#model3d">차 3D</a><a href="#stage1-check">1단계 점검</a><a href="#code">1단계 코드</a><a href="#check1">1단계 마무리 확인</a><a href="#stage2-received">2단계 받은 부품</a><a href="#stage2-order">2단계 순서</a><a href="#stage2-wiring">2단계 배선</a><a href="#stage2-check">2단계 점검</a></div><div class="ng" role="group" aria-label="참고"><b>참고</b><a href="#features">기능 목록</a><a href="#env">환경 정보</a><a href="#summary">결론</a><a href="#system">PC와 통신</a><a href="#pc">노트북 프로그램</a><a href="#car">차 아두이노 기능</a><a href="#check2">2단계 확인</a></div></div></nav>
+<nav aria-label="페이지 차례"><div class="scroll"><div class="ng" role="group" aria-label="만들기"><b>만들기</b><a href="#stage1">1단계 배선</a><a href="#stage1-parts">1단계 부품</a><a href="#board3d">보드 3D</a><a href="#model3d">차 3D</a><a href="#stage1-check">1단계 점검</a><a href="#code">코드 받기</a><a href="#check1">1단계 마무리 확인</a><a href="#stage2-received">2단계 받은 부품</a><a href="#stage2-order">2단계 순서</a><a href="#stage2-wiring">2단계 배선</a><a href="#stage2-check">2단계 점검</a></div><div class="ng" role="group" aria-label="참고"><b>참고</b><a href="#features">기능 목록</a><a href="#env">환경 정보</a><a href="#summary">결론</a><a href="#system">PC와 통신</a><a href="#pc">노트북 프로그램</a><a href="#car">차 아두이노 기능</a><a href="#check2">2단계 확인</a></div></div></nav>
 
 <section class="band" id="stage1">
 <div class="hd"><h2>1단계 · 키트로 먼저 조립</h2><p>노트북 USB 유선 그대로. 새로 사는 부품 없이 키트 부품만 씁니다. 주문 부품은 평가일(12월 9일 수)에 맞춰 오거나 늦을 수 있으므로, 평가는 1단계만으로 완성된 차로 받습니다. 2단계는 제때 도착하면 더합니다.</p></div>
@@ -144,7 +145,7 @@ html{scroll-padding-top:64px}
 </section>
 
 <section class="band" id="features">
-<div class="hd"><h2>기능 목록</h2><p>1단계 차와 노트북 프로그램의 기능, 그리고 2단계에서 더해지는 기능입니다. 묶음마다 쓸모가 큰 것부터 적었고, 아직 만들지 않은 기능(앞 장애물 자동 감속)은 넣지 않았습니다.</p></div>
+<div class="hd"><h2>기능 목록</h2><p>1단계 차와 노트북 프로그램의 기능, 그리고 2단계에서 더해지는 기능입니다. 묶음마다 쓸모가 큰 것부터 적었고, 2단계 기능은 PC 테스트까지 했고, 앞 장애물 감속과 긴급 제동은 아직 실차에서 확인하지 않았습니다.</p></div>
 <h3>1단계 차</h3>
 <ul>
 <li>레이싱 휠과 페달로 시동, 기어(R·P·1·2·3), 가속, 브레이크, 조향을 실제 차처럼 조종합니다.</li>
@@ -232,6 +233,8 @@ html{scroll-padding-top:64px}
 <li>ESP32-CAM이 자체 Wi-Fi(RC-CAM)로 차 앞 영상을 보내고, 보조배터리로 따로 켜져 카메라가 끊겨도 운전에는 영향이 없습니다.</li>
 <li>주차 중에 카메라가 등록된 사람을 알아보면, 차가 멜로디, LCD의 HELLO, 환영 조명으로 인사합니다.</li>
 <li>앞 초음파가 전진 기어에서 60ms마다 앞 거리를 재서 노트북으로 보냅니다.</li>
+<li>앞 250cm 안에 무언가 있으면 거리에 맞춰 출력 상한을 낮추고 100cm에서 0으로 막습니다. 100cm 안에서도 계속 다가가면 브레이크를 0.5초 한 번 걸고(브레이크등 켜짐) 중립으로 섭니다.</li>
+<li>앞 초음파가 응답하지 않으면 2·3단에서도 1단 출력까지만 냅니다.</li>
 <li>TCRT5000이 바퀴 회전을 세어 바퀴 속도를 계산해 보냅니다.</li>
 <li>BX100 경보기가 리포 셀 전압을 보여 주고, 셀당 3.5V 아래로 내려가면 경보음을 냅니다.</li>
 </ul>
@@ -246,6 +249,7 @@ html{scroll-padding-top:64px}
 <li>카메라 영상에서 등록된 사람을 알아보면 주차 중인 차에 인사 신호를 보냅니다(로그인은 아님).</li>
 <li>계기판에 바퀴 속도(cm/s), 이번 주행의 최고·평균 속도, 앞 거리가 나옵니다.</li>
 <li>앞 초음파 고장, 출력이 있는데 속도가 0, 출력이 0인데 속도가 잡힘을 경고합니다.</li>
+<li>긴급 제동이 걸리면 경고하고, 출력을 막는 이유에 앞 장애물과 앞 센서 이상을 보여 줍니다.</li>
 <li>Diagnostics가 앞 초음파, 바퀴 속도 센서, 카메라도 실제로 점검합니다(1단계에서는 "달지 않음").</li>
 </ul>
 </section>
@@ -282,8 +286,11 @@ html{scroll-padding-top:64px}
 </section>
 
 <section class="band" id="pc">
-<div class="hd"><h2>노트북 프로그램: RC Cockpit</h2><p><code>software/WheelMonitor</code>의 PySide6 + Qt Quick(QML) 프로그램 하나이고, Windows와 macOS에서 같게 동작합니다. 운영체제마다 다른 것은 핸들 읽기(<code>wheel/</code>)뿐입니다. 차와 주고받는 일은 화면 도구에 의존하지 않는 <code>carlink</code>가 하고, 화면은 그 값을 그립니다. 1단계 코드의 WheelMonitor.zip에 들어 있습니다.</p></div>
+<div class="hd"><h2>노트북 프로그램: RC Cockpit</h2><p><code>software/WheelMonitor</code>의 PySide6 + Qt Quick(QML) 프로그램 하나이고, Windows와 macOS에서 같게 동작합니다. 운영체제마다 다른 것은 핸들 읽기(<code>wheel/</code>)뿐입니다. 차와 주고받는 일은 화면 도구에 의존하지 않는 <code>carlink</code>가 하고, 화면은 그 값을 그립니다. 소스는 저장소의 <a href="https://github.com/arclightsforINU/rc-racing-car/tree/main/software/WheelMonitor"><code>software/WheelMonitor</code></a>, 실행 파일은 <a href="#code">코드 받기</a>에 있습니다.</p></div>
 <h3>만든 방식</h3>
+<div class="flow"><span>T98 핸들</span><i>→</i><span><code>wheel/</code> 핸들 읽기</span><i>→</i><span><code>app/bridge.py</code> 20ms마다 Cockpit</span><i>→</i><span style="--c:var(--bl)"><code>carlink</code> 통신 스레드</span><i>→</i><span>차 UNO</span></div>
+<div class="flow"><span>웹캠</span><i>→</i><span><code>faceid</code> 얼굴 로그인</span><i>→</i><span><code>app/bridge.py</code></span><i>→</i><span><code>app/qml</code> 화면</span></div>
+<div class="flow"><span>ESP32-CAM Wi-Fi</span><i>→</i><span><code>carcam</code> 영상, 녹화 (2단계)</span><i>→</i><span><code>app/bridge.py</code></span></div>
 <ul>
 <li>통신은 별도 스레드가 20ms마다 최신 조종 신호를 보냅니다. 화면은 포트를 건드리지 않으므로 화면이 느려도 전송이 늦어지지 않습니다.</li>
 <li>쓰기가 0.1초를 넘으면 그 회만 건너뛰고 연결은 유지합니다. 블루투스는 이런 지연이 가끔 생깁니다.</li>
@@ -329,13 +336,13 @@ html{scroll-padding-top:64px}
 <h3>파일 구성 (<code>software/WheelMonitor</code>)</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>파일</th><th>역할</th></tr></thead><tbody id="files"></tbody></table></div>
 <h3>컴퓨터에서 동작 순서</h3>
-<ol>
-<li>실행 파일(<code>run_windows.bat</code> 또는 <code>run_mac.command</code>, 또는 만들어 둔 <code>RCCockpit.exe</code>)을 두 번 클릭 → 프로필 선택 후 PIN이나 얼굴로 로그인 → Connect 화면에서 포트 선택(1단계는 UNO의 USB 포트) → 연결. 이후 별도 통신 스레드가 20ms마다 핸들 값을 보냅니다.</li>
-<li>차가 50ms마다 상태 신호를 보내면 계기판, 소리, 주행 기록이 같은 값을 받아 갱신합니다.</li>
-<li>핸들 버튼 7(Drive ↔ Wheel 화면 전환)과 버튼 6(경적)은 노트북이 바로 처리합니다. 그 외 버튼은 그대로 차에 전달되고, 차가 판단합니다.</li>
-<li>상태 신호가 0.5초 끊기면 "차 응답 없음"을 띄우고 경고음을 냅니다. 포트 오류가 나면 1초마다 다시 연결을 시도합니다.</li>
-<li>2단계: 노트북에서 HC-06과 블루투스 페어링(PIN 1234)을 하면 Windows가 COM 포트를 만들고, 그 포트를 고릅니다. 카메라는 Camera 화면에서 켜고 RC-CAM Wi-Fi에 붙입니다.</li>
-</ol>
+<div class="flow"><span>RCCockpit 실행</span><i>→</i><span>프로필 고르고 PIN이나 얼굴로 로그인</span><i>→</i><span>Connect 화면에서 포트 선택<br>(1단계 UNO USB, 2단계 HC-06 COM)</span><i>→</i><span style="--c:var(--bl)">통신 스레드가 20ms마다 조종 신호</span><i>→</i><span>차</span></div>
+<div class="flow"><span>차</span><i>→</i><span style="--c:var(--or)">50ms마다 상태 신호</span><i>→</i><span><code>carlink</code>가 해석</span><i>→</i><span>계기판, 경고, 주행음, 주행 기록</span></div>
+<ul>
+<li>버튼 7(Drive ↔ Wheel 화면)과 버튼 6(경적)은 노트북이 처리하고, 나머지 버튼은 차로 그대로 가서 차가 판단합니다.</li>
+<li>상태 신호가 0.5초 끊기면 "차 응답 없음"과 경고음, 포트 오류면 1초마다 다시 연결합니다.</li>
+<li>2단계: HC-06과 블루투스 페어링(PIN 1234)을 하면 생기는 포트를 고릅니다. 카메라는 Camera 화면에서 켜고 RC-CAM Wi-Fi에 붙입니다.</li>
+</ul>
 <h3>소리</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>소리</th><th>언제</th><th>방법</th></tr></thead><tbody id="sounds"></tbody></table></div>
 <p>pygame은 재생 중인 소리의 음 높이를 못 바꾸므로, 주행음은 별도 스레드가 40ms 조각으로 계속 만들어 한 채널로 이어 보냅니다(<code>carlink/drive_voice.py</code>). 차 소리 파일은 <code>carlink/sounds/generate_sounds.py</code>가 만들고, 화면을 누를 때 나는 소리는 Kenney Interface Sounds(CC0)입니다.</p>
@@ -448,7 +455,7 @@ document.getElementById('sys').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 
 +ar('520,110 444,110',C.gn,'24B·50ms',478,128)
 +ar('756,260 315,260 315,194',C.or,'Wi-Fi 영상',540,252);
 
-const frame=[['0-1','시작 표시','A5 5A'],['2','순번','0-255 반복'],['3','기어','0 R · 1 P · 2 1단 · 3 2단 · 4 3단'],['4-5','상태 비트','시동, 브레이크등, 전조등, 상향, 좌, 우, 비상, 후진등, 신호 끊김, 긴급제동, 스쿨존, 배터리 경고, 배터리 정지, 시간 경고, 시간 정지, 센서 이상'],['6','와이퍼','0 끔 · 1 간헐 · 2 연속'],['7','실제 출력','-100~100 %'],['8','조향','-100~100 %'],['9','얼굴','우선순위 번호 1~6, 로그인 문구가 LCD에 떠 있는 동안 7'],['10-11','속도','cm/s (1단계 0)'],['12-13','앞 거리','cm, 65535 = 없음'],['14-15','뒤 거리','cm, 65535 = 없음'],['16-17','배터리','mV, 0 = 측정 안 함'],['18','상세','0-3 출력을 묶고 있는 제한, 4-5 전조등 모드+1, 6 앞 초음파 달림, 7 바퀴 속도 센서 달림'],['19-20','주행 시간','초'],['21','검사값','바이트 2~20 XOR'],['22-23','끝 표시','5A A5']];
+const frame=[['0-1','시작 표시','A5 5A'],['2','순번','0-255 반복'],['3','기어','0 R · 1 P · 2 1단 · 3 2단 · 4 3단'],['4-5','상태 비트','시동, 브레이크등, 전조등, 상향, 좌, 우, 비상, 후진등, 신호 끊김, 긴급제동, 스쿨존, 배터리 경고, 배터리 정지, 시간 경고, 시간 정지, 센서 이상'],['6','와이퍼','0 끔 · 1 간헐 · 2 연속'],['7','실제 출력','-100~100 %'],['8','조향','-100~100 %'],['9','얼굴','우선순위 번호 1~6, 로그인 문구가 LCD에 떠 있는 동안 7'],['10-11','속도','cm/s (1단계 0)'],['12-13','앞 거리','cm, 65535 = 없음'],['14-15','뒤 거리','cm, 65535 = 없음'],['16-17','배터리','mV, 0 = 측정 안 함'],['18','상세','0-3 출력을 묶고 있는 제한(1 신호 끊김 ~ 9 기어, 10 앞 장애물, 11 앞 센서 이상), 4-5 전조등 모드+1, 6 앞 초음파 달림, 7 바퀴 속도 센서 달림'],['19-20','주행 시간','초'],['21','검사값','바이트 2~20 XOR'],['22-23','끝 표시','5A A5']];
 document.getElementById('frame').innerHTML=frame.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 
 const files=[['app/main.py','시작: 글꼴, 소리, 핸들, 얼굴 서비스, QML 화면을 띄움'],['app/bridge.py','Qt와 carlink를 잇는 곳. 20ms마다 Cockpit을 돌려 값을 QML에 넘김'],['app/qml/','화면(Drive, Car, Wheel, Connect, Diagnostics, Camera, Logs, Settings), 로그인, 상단 바·알림, 공통 부품, 디자인 규칙 DESIGN.md'],['app/strings/','화면 글자(한국어·영어), 화면 영역마다 파일 하나'],['carlink/protocol.py','14바이트 조종 신호와 로그인 알림 만들기, 24바이트 상태 신호 해석과 검사값 확인. 차 스케치와 같은 표를 씀'],['carlink/link.py','통신 스레드. 20ms마다 전송, 쓰기가 0.1초를 넘으면 그 회만 건너뜀, 포트 오류면 1초마다 재연결, 받은 데이터에서 상태 신호와 # 문장 분리'],['carlink/cockpit.py','프로그램 전체의 중심: 핸들, 통신, 소리, 기록, 알림, 로그인, 카메라를 20ms마다 묶음. 화면 도구에 의존하지 않음'],['carlink/health.py','부품별 자체 점검(정상·주의·고장·꺼짐)과 확인할 곳'],['carlink/report.py','보고서 zip(프로그램 기록, 설정, 최근 주행 기록, 점검 목록). 계정 파일은 넣지 않음'],['carlink/lcd_text.py','차 LCD(ASCII)에 보낼 이름과 문구. 한글은 로마자로 바꿈'],['carlink/sound.py','소리 규칙(언제 무엇을 낼지)과 pygame.mixer 출력을 나눔'],['carlink/logger.py','연결마다 CSV 한 개(~/WheelMonitor/logs)'],['carlink/replay.py','주행 기록 CSV를 읽어 같은 화면으로 다시 재생'],['carlink/users.py','사용자, 역할, PIN 검사, 얼굴 특징값 저장(JSON)'],['carlink/views.py','화면이 읽는 값 묶음. 없는 값은 0이 아니라 빈 값'],['carlink/ (나머지)','alerts(경고 표), car_rules(차 한도 값), car_state(상태 신호 자료형), camera_view, settings, trip(주행 요약)'],['carcam/','2단계 카메라: 영상 스트림 서비스, 카메라 제어, 녹화, 녹화 다시 보기, 사진, 카메라 Wi-Fi 연결'],['faceid/','웹캠 얼굴 로그인: 검출·인식, 등록과 로그인 흐름, 카메라 입력, 차 카메라 인사. models/는 내려받아 씀'],['wheel/','핸들 읽기: Windows는 winmm, macOS는 IOKit(대체로 SDL)'],['tools/','화면 캡처 도구(screenshots.py), 아이콘, 그림자, 얼굴 모델 내려받기'],['tests/','pytest: 핵심 규칙, 통신 형식, 소리, 얼굴, 카메라, 모든 화면(QML 경고 없음)'],['run_windows.bat, run_mac.command','uv로 실행. 얼굴 모델을 확인하고 없으면 내려받은 뒤 app/main.py를 시작'],['requirements.txt, RCCockpit.spec','필요한 패키지(PySide6, pyserial, pygame-ce, numpy, opencv). RCCockpit.exe를 만드는 PyInstaller 설정']];
@@ -458,7 +465,7 @@ const sounds=[['주행음','시동 중 항상','전기(기본)·부드러운 전
 document.getElementById('sounds').innerHTML=sounds.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 
 const T1='<span class="tag" style="--c:var(--bl)">1단계</span>',T2='<span class="tag" style="--c:var(--or)">2단계</span>';
-const caps=[['신호 끊김','조종 신호 0.3초 없음','0 (중립)',T1],['시동 꺼짐','시동 전','0',T1],['기어','P 0 · R 60 · 1단 50 · 2단 71 · 3단 100','최대 출력의 %',T1],['가변저항 (최대 출력)','돌린 만큼, 2% 단위','배터리·모터 전체 출력의 0~100%',T1],['후방 근접','R단, 뒤 15cm 이내','0',T1],['주행 시간','8분 경고, 10분','0 (다시 켤 때까지)',T1],['앞 장애물','전진 기어, 250cm부터 줄여 100cm에서 0. 100cm 안에서 계속 가까워지면 브레이크 1회 후 중립','0',T2+' <span class="tag" style="--c:var(--rd)">구현 안 됨</span>'],['앞 센서 이상','앞 초음파 값이 0.5초 이상 안 옴','1단 상한',T2+' <span class="tag" style="--c:var(--rd)">구현 안 됨</span>']];
+const caps=[['신호 끊김','조종 신호 0.3초 없음','0 (중립)',T1],['시동 꺼짐','시동 전','0',T1],['기어','P 0 · R 60 · 1단 50 · 2단 71 · 3단 100','최대 출력의 %',T1],['가변저항 (최대 출력)','돌린 만큼, 2% 단위','배터리·모터 전체 출력의 0~100%',T1],['후방 근접','R단, 뒤 15cm 이내','0',T1],['주행 시간','8분 경고, 10분','0 (다시 켤 때까지)',T1],['앞 장애물','전진 기어, 250cm에서 100%, 100cm에서 0%로 거리에 비례. 100cm 안에서 새 값이 3cm 넘게 가까워지면 브레이크 100% 0.5초 한 번 후 중립(100cm 밖으로 나가면 다시 준비)','거리에 비례, 100cm 안 0',T2],['앞 센서 이상','앞 초음파가 5번 연속(약 0.3초) 응답 없음','1단 상한',T2]];
 document.getElementById('caps').innerHTML=caps.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 
 const feat=[['시동','P단 + 브레이크 + 버튼 13으로 켜고, P단 + 버튼 13으로 끔',T1],['기어 R·P·1·2·3','패들 한 번에 한 단. P·R로 들어가고 나갈 때는 정지(중립 1.5초 이상) + 브레이크. P → 1단도 브레이크 필요',T1],['가속','페달 곡선 그대로, 출력은 0.33초에 걸쳐 올림. 줄일 때는 즉시',T1],['브레이크','전진 기어에서 전진한 뒤 첫 번째 밟기에만 브레이크 신호. 다시 밟으면 중립. ESC가 두 번째 신호를 후진으로 받는 것을 막음. 두 페달을 같이 밟으면 브레이크 우선',T1],['후진','R단에서 짧은 브레이크 → 중립 → 후진 순서(기존 코드). 최대 30%',T1],['조향','1500 ± 750µs(12월 9일 실차에서 맞춘 값, 방향 반전), 가운데 2% 직진',T1],['깜빡이','핸들 30% 넘게 꺾으면 그쪽 켜짐, 10% 안으로 돌아오면 꺼짐. 방향패드 ←/→로 3번 깜빡임. 1.5Hz',T1],['비상등','버튼 5로 켜고 끔. 조종 신호가 끊겼을 때와 주행 10분 정지 때는 자동으로 켜짐',T1],['전조등','버튼 3으로 끔 → 켬 → 자동(조도 센서). 방향패드 ↑ 누르는 동안 상향(밝기 100%, 평소 40%)',T1],['미등·브레이크등','시동 중 미등 20%, 브레이크 100%, 70% 넘게 세게 밟으면 4Hz 깜빡임',T1],['후진등','R단에서 켜짐',T1],['부저','차 위의 키트 부저(A1). R단에서 1초마다 짧게 삑(실제 차의 후진 경고처럼), 조종 신호가 끊기면 빠르게 삑삑. tone()을 쓰며 D3·D11의 PWM과 겹치지만 두 핀은 PWM을 쓰지 않음. 거리에 따른 후방 경고음과 주행음은 노트북이 냄',T1],['와이퍼','버튼 4로 끔 → 간헐(3초마다 1회) → 연속. 0~90° 한 번 왕복에 1.2초 이상',T1],['후방 거리','R단에서 60ms마다 측정해 PC로 보냄. 선이 빠졌을 때 동작은 1단계 코드 "알아 둘 동작"',T1],['운전자 얼굴','LCD에 6단계 표정',T1],['상태 신호','50ms마다 24바이트',T1],['무선','HC-06, 같은 형식',T2],['앞 거리','전진 기어에서만 앞 초음파 60ms마다(R단에서는 뒤만). 보조 기능이며 정지를 보장하지 않음: 50% 속도(약 4m/s 가정)에서 멈추려면 약 2.4m 필요',T2],['바퀴 속도','TCRT5000 펄스로 계산, 표시만 함',T2]];

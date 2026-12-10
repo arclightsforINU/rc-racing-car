@@ -73,6 +73,12 @@ tag('pot gnd', 'a14'); tag('cds gnd', 'c14'); tag('lcd gnd', 'd14')
 tag('gnd ~pot ~cds ~lcd' + SRV, 'b14')
 tag('gnd' + SRV, 'e14', 'f14', 'e14-f14', 'j14', 'cap')
 tag(SRV.strip(), 'j13')
+# The same for the UNO sockets in the shield view (real.py shield), by socket name; the three GND sockets by
+# their key there (GND@<x>): the first feeds the breadboard, the second the front rail strip, the third the rear one.
+SOCKET_TAG = {'D0': 'usb', 'D1': 'usb', 'D3': 'wiper', 'D4': 'turn', 'D5': 'head', 'D6': 'tail', 'D7': 'turn',
+              'D8': 'sonar', 'D9': 'esc', 'D10': 'steer', 'D11': 'sonar', 'D13': 'rev',
+              'A0': 'pot', 'A1': 'buzz', 'A2': 'cds', 'A4': 'lcd', 'A5': 'lcd', '5V': TAG['b10'],
+              'GND@1.6': TAG['b14'], 'GND@1.7': 'gnd ~head ~turn', 'GND@1.14': 'gnd ~tail ~turn ~sonar ~rev ~buzz'}
 tag('esc ~steer ~wiper', 'f13')
 tag('esc gnd', 'g14'); tag('steer', 'g13'); tag('steer gnd', 'h14'); tag('wiper', 'h13'); tag('wiper gnd', 'i14')
 assert set(H) <= set(TAG) and all(f'{a}-{b}' in TAG for a, b, *_ in RES + LINKS)

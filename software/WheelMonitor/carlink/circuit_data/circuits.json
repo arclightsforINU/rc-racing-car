@@ -1,8 +1,8 @@
 {
  "sources": {
-  "src/check.js": "afbf545157621f80df8f589a5577e02f5a01de77eaf0a3e4d0d1a9939b7fdd45",
-  "src/base.html": "0c00b093147338c5857329476ca1dce6387944b25153ada618a5455e569a6f95",
-  "scripts/real.py": "6094ab8bb76c1e054feec5308e45623cf1697dc80bd614350c123fb8dc1adcf1",
+  "src/check.js": "7f953cc90f9402eba8e74a7259842fbf39f11042b042aee08aa66f63cfdd6528",
+  "src/base.html": "7ce90bbe99beb978a00a99e9f6ba36846d01eeeb448ec4e2a0863fc6c3f94a23",
+  "scripts/real.py": "f2144002e764c76ddc4152f4389cc8b42e2b05c7d8ad0e55734cbd801c6d02bf",
   "scripts/rail.py": "f00f8b963e359d238ab03309f25ad04be30a37a8180f2e0dc67f82c86ff06b22"
  },
  "circuits": {
@@ -49,7 +49,7 @@
      "light": "all-pins-light.png",
      "dark": "all-pins-dark.png"
     },
-    "board": "all-board.png",
+    "shield": "all-shield.png",
     "rails": {
      "light": "all-rails-light.png",
      "dark": "all-rails-dark.png"
@@ -101,7 +101,7 @@
      "light": "head-pins-light.png",
      "dark": "head-pins-dark.png"
     },
-    "board": "head-board.png",
+    "shield": "head-shield.png",
     "rails": {
      "light": "head-rails-light.png",
      "dark": "head-rails-dark.png"
@@ -153,7 +153,7 @@
      "light": "tail-pins-light.png",
      "dark": "tail-pins-dark.png"
     },
-    "board": "tail-board.png",
+    "shield": "tail-shield.png",
     "rails": {
      "light": "tail-rails-light.png",
      "dark": "tail-rails-dark.png"
@@ -209,7 +209,7 @@
      "light": "turn-pins-light.png",
      "dark": "turn-pins-dark.png"
     },
-    "board": "turn-board.png",
+    "shield": "turn-shield.png",
     "rails": {
      "light": "turn-rails-light.png",
      "dark": "turn-rails-dark.png"
@@ -257,7 +257,7 @@
      "light": "rev-pins-light.png",
      "dark": "rev-pins-dark.png"
     },
-    "board": "rev-board.png",
+    "shield": "rev-shield.png",
     "rails": {
      "light": "rev-rails-light.png",
      "dark": "rev-rails-dark.png"
@@ -307,7 +307,7 @@
      "light": "buzz-pins-light.png",
      "dark": "buzz-pins-dark.png"
     },
-    "board": "buzz-board.png",
+    "shield": "buzz-shield.png",
     "rails": {
      "light": "buzz-rails-light.png",
      "dark": "buzz-rails-dark.png"
@@ -359,7 +359,7 @@
      "light": "esc-pins-light.png",
      "dark": "esc-pins-dark.png"
     },
-    "board": "esc-board.png",
+    "shield": "esc-shield.png",
     "rails": {
      "light": "esc-rails-light.png",
      "dark": "esc-rails-dark.png"
@@ -407,7 +407,7 @@
      "light": "steer-pins-light.png",
      "dark": "steer-pins-dark.png"
     },
-    "board": "steer-board.png",
+    "shield": "steer-shield.png",
     "rails": {
      "light": "steer-rails-light.png",
      "dark": "steer-rails-dark.png"
@@ -453,7 +453,7 @@
      "light": "wiper-pins-light.png",
      "dark": "wiper-pins-dark.png"
     },
-    "board": "wiper-board.png",
+    "shield": "wiper-shield.png",
     "rails": {
      "light": "wiper-rails-light.png",
      "dark": "wiper-rails-dark.png"
@@ -503,7 +503,7 @@
      "light": "sonar-pins-light.png",
      "dark": "sonar-pins-dark.png"
     },
-    "board": "sonar-board.png",
+    "shield": "sonar-shield.png",
     "rails": {
      "light": "sonar-rails-light.png",
      "dark": "sonar-rails-dark.png"
@@ -549,7 +549,7 @@
      "light": "pot-pins-light.png",
      "dark": "pot-pins-dark.png"
     },
-    "board": "pot-board.png",
+    "shield": "pot-shield.png",
     "rails": {
      "light": "pot-rails-light.png",
      "dark": "pot-rails-dark.png"
@@ -601,7 +601,7 @@
      "light": "cds-pins-light.png",
      "dark": "cds-pins-dark.png"
     },
-    "board": "cds-board.png",
+    "shield": "cds-shield.png",
     "rails": {
      "light": "cds-rails-light.png",
      "dark": "cds-rails-dark.png"
@@ -649,7 +649,7 @@
      "light": "lcd-pins-light.png",
      "dark": "lcd-pins-dark.png"
     },
-    "board": "lcd-board.png",
+    "shield": "lcd-shield.png",
     "rails": {
      "light": "lcd-rails-light.png",
      "dark": "lcd-rails-dark.png"
@@ -697,7 +697,7 @@
      "light": "v5-pins-light.png",
      "dark": "v5-pins-dark.png"
     },
-    "board": "v5-board.png",
+    "shield": "v5-shield.png",
     "rails": {
      "light": "v5-rails-light.png",
      "dark": "v5-rails-dark.png"
@@ -747,7 +747,7 @@
      "light": "gnd-pins-light.png",
      "dark": "gnd-pins-dark.png"
     },
-    "board": "gnd-board.png",
+    "shield": "gnd-shield.png",
     "rails": {
      "light": "gnd-rails-light.png",
      "dark": "gnd-rails-dark.png"
@@ -793,7 +793,7 @@
      "light": "usb-pins-light.png",
      "dark": "usb-pins-dark.png"
     },
-    "board": "usb-board.png",
+    "shield": "usb-shield.png",
     "rails": {
      "light": "usb-rails-light.png",
      "dark": "usb-rails-dark.png"

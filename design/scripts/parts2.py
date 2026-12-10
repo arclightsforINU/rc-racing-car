@@ -1,7 +1,6 @@
 # Stage 2 parts section: for each part ordered for stage 2 its look, pins and where each pin goes (the plan in
 # bb2.py), its place in the car, and what to check; then the table of places and the order of work. Same card
 # layout as the stage 1 parts (parts.py); the drawings are common shapes, not the exact product.
-import json
 import sys
 from pathlib import Path
 
@@ -99,10 +98,15 @@ def photos(cid, alt):
     return f'<div class="phs">{figs}</div>'
 
 
+# The 2단계 점검 card that shows each part card's part; its link selects that card there (check.js), as in stage 1.
+CHECK_CARD = {'hc06': 'bt', 'cam': 'cam', 'bank': 'cam', 'aa': 'aa', 'sonar': 'sonar', 'tcrt': 'tcrt', 'bx100': 'bx100', 'cap': 'cap'}
+
+
 def card(cid, title, fig, items):
     dl = '<dl>' + ''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in items) + '</dl>'
+    go = f'<p class="go"><a href="#stage2-check" data-pick="{CHECK_CARD[cid]}">2단계 점검에서 연결 보기</a></p>'
     return (f'<article class="pt" id="pt2-{cid}" style="--c:{C[cid]}"><h3>{title} <span class="tag" style="--c:var(--or)">2단계</span></h3>'
-            f'<div class="figs"><div class="board real"><figure>{fig}</figure></div>{photos(cid, title)}</div>{dl}</article>')
+            f'<div class="figs"><div class="board real"><figure>{fig}</figure></div>{photos(cid, title)}</div>{dl}{go}</article>')
 
 
 CARDS = [
@@ -198,7 +202,7 @@ ORDER = [
      '새로 꽂은 선, 저항 2개, 바로 꽂은 선을 뽑습니다. 1단계 회로는 이것들을 쓰지 않으므로 그대로 동작합니다.', '', 'wires'),
     ('2단계 코드를 올립니다: <code>rc_car_stage2.zip</code>의 rc_car(또는 settings.h에서 HAS_FRONT_SONAR, HAS_WHEEL_SPEED를 true로)를 USB로 올립니다.',
      ['시리얼 모니터(115200)에 <code>#RC-CAR ... front=1 speed=1</code>, <code>#front sonar: ok</code>가 나옵니다.'],
-     '1단계 코드를 다시 올립니다: <a href="#code">1단계 코드의 <code>rc_car.zip</code></a>(1단계 설정 스케치)을 올리거나, settings.h에서 HAS_FRONT_SONAR, HAS_WHEEL_SPEED를 false로 바꿉니다. 올리는 동안은 D0의 HC-06 TXD 선을 뽑아 둡니다.', 'bt sonar tcrt', ''),
+     '1단계 코드를 다시 올립니다: <a href="#code"><code>rc_car_stage1.zip</code></a>(1단계 설정 스케치)을 올리거나, settings.h에서 HAS_FRONT_SONAR, HAS_WHEEL_SPEED를 false로 바꿉니다. 올리는 동안은 D0의 HC-06 TXD 선을 뽑아 둡니다.', 'bt sonar tcrt', ''),
     ('블루투스로 바꿉니다(<a href="#pt2-aa">AA 홀더 카드</a>): USB를 뽑고, D0에 HC-06 TXD 선을 꽂고, AA 플러그를 UNO에 꽂습니다. 노트북 블루투스에서 HC-06을 추가하고(PIN 1234), RC Cockpit에서 포트를 고릅니다(Mac <code>/dev/cu.HC-06</code>, Windows는 블루투스 COM 포트 중 "발신"). HC-06 TXD가 D0에 꽂혀 있는 동안은 HC-06이 D0를 USB 칩의 1kΩ 선보다 세게 잡으므로, 노트북 → 차 조종은 USB로 차에 닿지 않고 블루투스로만 됩니다(차 → 노트북 데이터는 USB로도 보입니다).',
      ['HC-06 불이 깜빡임에서 계속 켜짐으로 바뀌고, 부저의 연결 끊김 소리와 비상등이 멈춥니다.'],
      'D0의 HC-06 TXD 선과 DC 단자의 AA 플러그를 뽑고 USB를 꽂습니다. RC Cockpit에서 USB 포트를 다시 고릅니다(Mac <code>/dev/cu.usbmodem…</code>, Windows COM).', 'bt aa', ''),
@@ -236,20 +240,9 @@ RECEIVED_CSS = """<style>
 #stage2 .recv figcaption{margin-top:6px}#stage2 .recv figcaption p{margin:3px 0;max-width:none}
 #stage2 .recv a{color:#1f56b0}
 #stage2 .ck2{color:var(--mute);font-size:15px}
-#stage2 .pts{grid-template-columns:1fr}
+#stage2 .pts{grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr))}
 #stage2 .pt .figs>.board{flex:0 1 380px}#stage2 .pt .figs>.phs{flex:1 1 300px;align-content:flex-start}
 </style>"""
-
-
-# Published pages of one module each (module_pages.py), in build order; module_urls.json holds their addresses.
-MODULE_PAGES = [('bt', 'HC-06 블루투스'), ('cam', 'ESP32-CAM 카메라'), ('aa', 'AA 9V 전원'), ('sonar', '앞 초음파'),
-                ('tcrt', 'TCRT5000'), ('bx100', 'BX100'), ('cap', '470µF')]
-
-
-def module_links():
-    urls = json.loads((Path(__file__).parent / 'module_urls.json').read_text(encoding='utf-8'))
-    links = ' · '.join(f'<a href="{urls[m]}">{name}</a>' for m, name in MODULE_PAGES if m in urls)
-    return f'<p><b>부품 하나만 따로 보는 페이지</b> (생김새, 원리, 배선, 꽂는 방법, 배치, 확인): {links}</p>'
 
 
 def received():
@@ -309,8 +302,7 @@ def section(mini2, legend2, shield2):
         received(),
         '<h3 id="stage2-order">2단계 꽂고 확인하는 순서</h3>',
         '<p>아래 설명은 이 순서대로 모았습니다. 단계 안의 링크가 그 설명으로 갑니다.</p>',
-        '<ol>' + ''.join(order_item(*item) for item in ORDER) + '</ol>',
-        module_links(),
+        '<ol id="stage2-steps">' + ''.join(order_item(*item) for item in ORDER) + '</ol>',
         '<h3 id="stage2-parts">2단계 부품별 모양, 꽂는 곳, 자리</h3>',
         '<p>부품 그림은 흔한 모양으로 그렸습니다. 받은 부품의 핀 이름은 보드에 인쇄된 이름을 따릅니다. ' + PROP + '표시는 아직 실물이 없어 이 페이지가 덮개 설명서의 조건(<code>docs/RC-car-body-brief.md</code>)과 치수로 정한 자리이므로, 받으면 실물에 대어 확인합니다. 자리는 아래 "2단계 배선 3D"에도 그렸습니다.</p>',
         '<div class="pts">', *CARDS, '</div>',

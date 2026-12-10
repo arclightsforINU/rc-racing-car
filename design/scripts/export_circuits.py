@@ -161,7 +161,7 @@ def main():
                 "en": convert_texts(page, en),
                 "images": {
                     "pins": {s: f"{d['id']}-pins-{s}.png" for s in ("light", "dark")},
-                    "board": f"{d['id']}-board.png",
+                    "shield": f"{d['id']}-shield.png",
                     "rails": {s: f"{d['id']}-rails-{s}.png" for s in ("light", "dark")},
                 },
             }
@@ -169,7 +169,7 @@ def main():
         figures = page.locator("#stage1-check .board svg")
         if figures.count() != 3:
             fail(f"expected 3 drawings in #stage1-check, found {figures.count()}")
-        pins, board, rails = figures.nth(0), figures.nth(1), figures.nth(2)
+        pins, shield, rails = figures.nth(0), figures.nth(1), figures.nth(2)
         if pins.get_attribute("id") != "w1c":
             fail("the first drawing of #stage1-check is not the pin map #w1c")
 
@@ -188,7 +188,7 @@ def main():
                 shoot(pins, c["images"]["pins"][scheme])
                 shoot(rails, c["images"]["rails"][scheme])
                 if scheme == "light":
-                    shoot(board, c["images"]["board"])
+                    shoot(shield, c["images"]["shield"])
         browser.close()
 
     document = {"sources": {rel: sha256(rel) for rel in SOURCES}, "circuits": circuits}

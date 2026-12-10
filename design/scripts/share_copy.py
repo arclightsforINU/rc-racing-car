@@ -1,5 +1,5 @@
 # Writes share/RC-racing-car-design.html: design/index.html with its photos embedded as data URIs, so the
-# page opens as one file without the artifact (its code downloads need the artifact and do not work there).
+# page opens as one file without the site.
 import base64
 import pathlib
 import re
