@@ -172,8 +172,8 @@ flowchart LR
 
 ## 담당
 
-- 회로 설계, 차체 측정, 3D 모델과 설계 페이지, 차 펌웨어, 카메라 펌웨어, RC Cockpit, 추가 부품 선정:
-  저장소 소유자(arclightsforINU)
+- 회로 설계, 차체 측정, 3D 모델과 설계 사이트, 차 펌웨어, 카메라 펌웨어, RC Cockpit, 추가 부품 선정:
+  저장소 소유자(arclightsforINU). 자세한 역할과 기술 스택은 [역할과 기술 스택](docs/ROLE-AND-STACK.md)에 있습니다.
 - 차체 덮개(레이저 커팅 v5) 설계와 제작: 팀원. 원본 도면은 이 저장소에 없습니다.
 - 원본 휠 프로그램 WheelMonitor: Jinseong Lee(WCL, INU), MIT. RC Cockpit은 그 핸들 읽기 부분을 이어받았습니다.
 
