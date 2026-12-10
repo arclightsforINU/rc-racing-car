@@ -1,19 +1,37 @@
+<p align="center">
+  <img src="docs/images/banner.webp" alt="RC 레이싱카: 레이싱 휠과 페달로 운전하는 아두이노 RC카" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/arclightsforINU/rc-racing-car/releases/latest"><img src="https://img.shields.io/github/v/release/arclightsforINU/rc-racing-car?label=release&color=e8820c" alt="최신 릴리스"></a>
+  <a href="software/rc_car"><img src="https://img.shields.io/badge/Arduino_UNO-C%2B%2B-00979D?logo=arduino&logoColor=white" alt="Arduino UNO, C++"></a>
+  <a href="software/WheelMonitor"><img src="https://img.shields.io/badge/Python_3.12-PySide6_%2F_QML-3776AB?logo=python&logoColor=white" alt="Python 3.12, PySide6/QML"></a>
+  <a href="software/rc_cam"><img src="https://img.shields.io/badge/ESP32--CAM-Wi--Fi_video-E7352C?logo=espressif&logoColor=white" alt="ESP32-CAM"></a>
+  <a href="design"><img src="https://img.shields.io/badge/three.js-3D-000000?logo=threedotjs&logoColor=white" alt="three.js"></a>
+</p>
+
+<p align="center">
+  <a href="https://arclightsforinu.github.io/rc-racing-car/"><b>설계 사이트</b></a> &nbsp;&middot;&nbsp;
+  <a href="https://github.com/arclightsforINU/rc-racing-car/releases/latest"><b>최신 릴리스</b></a> &nbsp;&middot;&nbsp;
+  <a href="docs/PROTOCOL-AND-FLOW.md"><b>통신 규약과 기능 흐름</b></a>
+</p>
+
 # RC 레이싱카
 
 레이싱 휠(Thrustmaster T98 Ferrari 296 GTB)과 페달로 노트북 프로그램을 거쳐 아두이노 RC카를 운전하는 수업 팀
-프로젝트입니다(평가 2026-12-09). 회로 설계, 3D 모델과 설계 페이지, 차 펌웨어, 카메라 펌웨어, 노트북 조종
+프로젝트입니다(평가 2026-12-09). 회로 설계, 3D 모델과 설계 사이트, 차 펌웨어, 카메라 펌웨어, 노트북 조종
 프로그램이 모두 이 저장소에 있습니다.
 
-<p>
-<img src="design/photos/car-side.jpg" alt="1단계 배선을 꽂는 중인 차" width="49%">
-<img src="software/WheelMonitor/docs/drive.png" alt="RC Cockpit 주행 화면" width="49%">
-</p>
-
-| 보러 가기 | 내용 |
-| --- | --- |
-| [설계 사이트](https://arclightsforinu.github.io/rc-racing-car/) | 배선도, 부품별 연결, 보드와 차 3D, 점검 순서. 이 저장소의 `design/`을 GitHub Pages로 게시합니다 |
-| [최신 릴리스](https://github.com/arclightsforINU/rc-racing-car/releases/latest) | 바로 실행하는 노트북 프로그램과 차 코드 zip |
-| [통신 규약, 코드 명세, 기능 흐름](docs/PROTOCOL-AND-FLOW.md) | 신호 형식, 파일별 역할, 기능마다의 동작 도식 |
+<table>
+<tr>
+<td width="50%"><img src="docs/images/car.jpg" alt="1단계 배선을 꽂는 중인 차"><br><b>차</b> &nbsp;1단계 배선을 꽂는 중인 실제 차</td>
+<td width="50%"><a href="software/WheelMonitor"><img src="software/WheelMonitor/docs/drive.png" alt="RC Cockpit 주행 화면"></a><br><b>RC Cockpit</b> &nbsp;계기판, 로그인, 진단, 카메라를 담은 노트북 프로그램</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://arclightsforinu.github.io/rc-racing-car/#stage1-check"><img src="docs/images/site-check.jpg" alt="설계 사이트의 1단계 점검"></a><br><b>설계 사이트</b> &nbsp;기능을 고르면 그 회로만 진하게 보이는 점검 화면</td>
+<td width="50%"><a href="https://arclightsforinu.github.io/rc-racing-car/#board3d"><img src="docs/images/board-3d.jpg" alt="보드와 부품 3D 모델"></a><br><b>3D 모델</b> &nbsp;실측 치수로 만든 보드와 차, 단계와 회로 강조 전환</td>
+</tr>
+</table>
 
 ## 동작 구조
 
@@ -25,6 +43,16 @@ flowchart LR
     uno --> drive["ESC와 모터<br>조향 서보"]
     uno --> body["조명, 와이퍼<br>부저, LCD"]
     cam["ESP32-CAM<br>2단계"] -.->|Wi-Fi 영상| app
+    classDef car fill:#e8820c,stroke:#b86506,color:#fff
+    classDef input fill:#8a94a3,stroke:#5b6472,color:#fff
+    classDef laptop fill:#2f6fd6,stroke:#1f4fa0,color:#fff
+    classDef part fill:#fdf0e1,stroke:#e8820c,color:#151a22
+    classDef stage2 fill:#1f9d55,stroke:#15703c,color:#fff
+    class wheel input
+    class app laptop
+    class uno car
+    class sensors,drive,body part
+    class cam stage2
 ```
 
 - 노트북과 차는 1단계에서 USB 선, 2단계에서 HC-06 블루투스로 연결합니다. 신호 형식은 같습니다.
@@ -55,7 +83,9 @@ flowchart LR
 
 2. 차 코드는 Arduino IDE로 UNO에 올립니다. 순서는 [software/README.md](software/README.md)에 있습니다.
 3. 프로그램 실행과 첫 설정은 [software/WheelMonitor/README.md](software/WheelMonitor/README.md)에 있습니다.
-4. 차 코드와 프로그램은 같은 릴리스의 것을 씁니다. 프로그램은 차 코드 버전이 다르면 경고합니다.
+
+> [!IMPORTANT]
+> 차 코드와 프로그램은 같은 릴리스의 것을 씁니다. 프로그램은 차 코드 버전이 다르면 경고합니다.
 
 ## 상세 명세
 
@@ -135,8 +165,10 @@ flowchart LR
   - 시동할 때 보드가 재시작되던 결함을 고친 뒤, 시동 20번 동안 재시작이 없었습니다.
   - 조향 범위와 방향, 자동 전조등 기준값은 실차에 맞춰 조정했습니다.
   - 2단계는 HC-06 양방향 통신 시험과 카메라 펌웨어 업로드까지 했습니다.
-- 2단계 앞 장애물 감속과 긴급 제동(2026-12-11 추가)은 PC 테스트만 했고 실차에서는 아직 확인하지 않았습니다.
-- 이 저장소의 기록에는 실제 주행 시험 결과가 없습니다.
+
+> [!WARNING]
+> 2단계 앞 장애물 감속과 긴급 제동(2026-12-11 추가)은 PC 테스트만 했고 실차에서는 아직 확인하지 않았습니다.
+> 이 저장소의 기록에는 실제 주행 시험 결과가 없습니다.
 
 ## 담당
 

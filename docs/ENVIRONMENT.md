@@ -39,6 +39,12 @@ flowchart LR
     escgnd["ESC black, servo black"] --- gnd
     bec["ESC red, BEC 5.6V"] --> plus["Breadboard + rail<br>not connected to the UNO"] --> servored["Servo red"]
     batt["Battery"] -->|Tamiya| esc["ESC"] -->|"slide switch, bullets"| motor["Motor"]
+    classDef car fill:#e8820c,stroke:#b86506,color:#fff
+    classDef laptop fill:#2f6fd6,stroke:#1f4fa0,color:#fff
+    classDef part fill:#fdf0e1,stroke:#e8820c,color:#151a22
+    class laptop laptop
+    class uno car
+    class escsig,servosig,pot,a0,gnd,escgnd,bec,plus,servored,batt,esc,motor part
 ```
 
 The balance plug is not connected.

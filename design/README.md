@@ -31,6 +31,12 @@ flowchart LR
     build --> circuits["RC Cockpit 회로 점검 그림<br>software/WheelMonitor/carlink/circuit_data/"]
     index --> publish["publish_site.sh"]
     publish -->|"gh-pages 브랜치에 push"| pages["GitHub Pages 사이트"]
+    classDef input fill:#8a94a3,stroke:#5b6472,color:#fff
+    classDef site fill:#7d4cc2,stroke:#5a3592,color:#fff
+    classDef sitepart fill:#efe7fa,stroke:#7d4cc2,color:#151a22
+    class src,scripts,cover input
+    class build,publish site
+    class index,circuits,pages sitepart
 ```
 
 페이지는 손으로 고치지 않고 다시 빌드합니다. `src/`와 `scripts/`를 고친 뒤 빌드하고, main에 커밋한 다음 게시합니다.

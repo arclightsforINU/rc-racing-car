@@ -35,6 +35,18 @@ flowchart LR
         drive --> status["status_frame<br>상태 신호를 노트북으로"]
         acc --> status
     end
+    classDef input fill:#8a94a3,stroke:#5b6472,color:#fff
+    classDef part fill:#fdf0e1,stroke:#e8820c,color:#151a22
+    classDef pc fill:#e6eefb,stroke:#2f6fd6,color:#151a22
+    classDef s2 fill:#e3f4ea,stroke:#1f9d55,color:#151a22
+    classDef stage2 fill:#1f9d55,stroke:#15703c,color:#fff
+    class t98 input
+    class cam stage2
+    class wheel,bridge,qml,carlink pc
+    class carcam s2
+    class link,drive,acc,face,sonar,status part
+    style cockpit fill:#2f6fd614,stroke:#2f6fd6
+    style uno fill:#e8820c14,stroke:#e8820c
 ```
 
 - 1단계는 USB 시리얼, 2단계는 HC-06 블루투스 시리얼로 연결합니다. 둘 다 115200bps이고 같은 형식을 씁니다.
@@ -179,6 +191,11 @@ flowchart LR
         g["accessories<br>조명, 깜빡이, 와이퍼,<br>부저 패턴"] --> h["buzzer, face<br>소리 끄기,<br>LCD 바뀐 글자 하나씩"] --> i["supply<br>보드 전압"] --> j["status_frame<br>50ms마다 상태 신호"]
     end
     input --> act --> out
+    classDef part fill:#fdf0e1,stroke:#e8820c,color:#151a22
+    class a,b,c,d,e,f,g,h,i,j part
+    style input fill:#e8820c14,stroke:#e8820c
+    style act fill:#e8820c14,stroke:#e8820c
+    style out fill:#e8820c14,stroke:#e8820c
 ```
 
 - 3이 끝나면 다음 10ms에 1부터 다시 합니다. `wheel_link`만 10ms를 기다리지 않고 매번 시리얼 버퍼를 비웁니다.
@@ -224,10 +241,15 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
+    autonumber
     participant W as T98 핸들
-    participant C as RC Cockpit
-    participant U as 차 UNO
-    participant M as ESC, 조향 서보
+    box rgba(47,111,214,0.12) 노트북
+        participant C as RC Cockpit
+    end
+    box rgba(232,130,12,0.12) 차
+        participant U as 차 UNO
+        participant M as ESC, 조향 서보
+    end
     par 20ms마다
         W->>C: 조향, 페달, 버튼 13개, 방향 패드 (wheel/)
         C->>C: 로그인한 운전자면 핸들 값, 아니면 중립 (app/bridge.py)
@@ -243,9 +265,14 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor D as 운전자
-    participant U as 차
-    participant C as RC Cockpit
+    box rgba(232,130,12,0.12) 차
+        participant U as 차
+    end
+    box rgba(47,111,214,0.12) 노트북
+        participant C as RC Cockpit
+    end
     D->>U: P단에서 브레이크를 밟고 버튼 13
     U->>U: 올라가는 멜로디, 양쪽 깜빡이 한 번,<br>전조등 1초 밝게, LCD에 READY 2초
     U->>C: 상태 신호의 시동 비트 켜짐
@@ -274,6 +301,10 @@ stateDiagram-v2
     G2 --> G1
     G2 --> G3
     G3 --> G2
+    classDef hold fill:#eceef2,stroke:#8a94a3,color:#151a22
+    classDef part fill:#fdf0e1,stroke:#e8820c,color:#151a22
+    class P hold
+    class R,G1,G2,G3 part
 ```
 
 "정지"는 중립이 1.5초 이상 이어진 것입니다. 출력은 다음 순서로 정해집니다.
@@ -287,6 +318,10 @@ flowchart LR
     cap["출력 상한<br>가장 작은 값"] --> mul
     pedal["가속 페달<br>밟은 양 1/4마다 2배"] --> mul["페달 x 상한"]
     mul --> ramp["0.33초에 걸쳐 올림<br>줄일 때는 바로"] --> esc["ESC 펄스 D9"]
+    classDef car fill:#e8820c,stroke:#b86506,color:#fff
+    classDef part fill:#fdf0e1,stroke:#e8820c,color:#151a22
+    class pot,gear,other,pedal,share,cap,mul,ramp part
+    class esc car
 ```
 
 - 상한마다 이유 코드가 있고, 가장 작은 상한의 코드가 상태 신호로 갑니다([3.1](#31-상태-신호)).
@@ -317,6 +352,12 @@ stateDiagram-v2
     BRAKING --> HELD: 0.5초 뒤
     BRAKING --> READY: 풀림
     HELD --> READY: 풀림
+    classDef brake fill:#d9363e,stroke:#a3242b,color:#fff
+    classDef hold fill:#eceef2,stroke:#8a94a3,color:#151a22
+    classDef part fill:#fdf0e1,stroke:#e8820c,color:#151a22
+    class READY part
+    class BRAKING brake
+    class HELD hold
 ```
 
 - 다가감: 100cm 안에서 새 측정값이 직전 값보다 3cm 이상 가깝습니다(약 50cm/s 이상).
@@ -329,9 +370,14 @@ stateDiagram-v2
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor D as 운전자
-    participant C as RC Cockpit
-    participant U as 차
+    box rgba(47,111,214,0.12) 노트북
+        participant C as RC Cockpit
+    end
+    box rgba(232,130,12,0.12) 차
+        participant U as 차
+    end
     D->>C: 프로필 선택, PIN 또는 얼굴
     C->>C: 얼굴은 YuNet으로 찾고 SFace로 등록된 얼굴과 비교
     alt 로그인 성공
@@ -351,9 +397,14 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor D as 사용자
-    participant C as RC Cockpit 진단 화면
-    participant U as 차 (P단, 시동 꺼짐)
+    box rgba(47,111,214,0.12) 노트북
+        participant C as RC Cockpit 진단 화면
+    end
+    box rgba(232,130,12,0.12) 차
+        participant U as 차 (P단, 시동 꺼짐)
+    end
     loop 부품마다
         C->>U: 점검 신호 (부품, 세기)
         U->>U: 그 부품만 켜기
@@ -376,9 +427,16 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant C as RC Cockpit (carcam/)
-    participant E as ESP32-CAM
-    participant U as 차
+    autonumber
+    box rgba(47,111,214,0.12) 노트북
+        participant C as RC Cockpit (carcam/)
+    end
+    box rgba(31,157,85,0.12) 2단계 카메라
+        participant E as ESP32-CAM
+    end
+    box rgba(232,130,12,0.12) 차
+        participant U as 차
+    end
     E->>E: 켜지면 Wi-Fi RC-CAM 열기 (192.168.4.1)
     C->>E: 카메라 화면에서 RC-CAM Wi-Fi에 연결
     C->>E: 포트 81의 /stream 요청

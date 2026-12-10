@@ -26,6 +26,16 @@ flowchart LR
     bridge <--> carlink["carlink/<br>통신 스레드, 상태 해석,<br>알림, 소리, 기록, 회로 점검"]
     carlink <-->|"USB 또는 블루투스 시리얼"| car["차 UNO"]
     cam["ESP32-CAM"] -->|"Wi-Fi 영상"| carcam["carcam/<br>영상, 녹화, 설정"] --> bridge
+    classDef car fill:#e8820c,stroke:#b86506,color:#fff
+    classDef input fill:#8a94a3,stroke:#5b6472,color:#fff
+    classDef pc fill:#e6eefb,stroke:#2f6fd6,color:#151a22
+    classDef s2 fill:#e3f4ea,stroke:#1f9d55,color:#151a22
+    classDef stage2 fill:#1f9d55,stroke:#15703c,color:#fff
+    class t98,webcam input
+    class wheel,faceid,bridge,qml,carlink pc
+    class carcam s2
+    class car car
+    class cam stage2
 ```
 
 `carlink/`, `carcam/`, `faceid/`, `wheel/`은 화면 라이브러리(Qt)를 쓰지 않아, 화면 없이 pytest로 시험합니다.
