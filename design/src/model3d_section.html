@@ -1,0 +1,50 @@
+<style>
+/* The view runs past the text column to the window's width; body clips the overflow. */
+.m3d .m3view{position:relative;width:min(calc(100vw - 32px),1800px);margin-left:calc(50% - min(50vw - 16px,900px));height:min(84vh,900px);min-height:360px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.m3d .m3view canvas{display:block;width:100%;height:100%;outline:none}
+.m3d .m3st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:var(--mute);font-size:15px}
+.m3d .m3st p{margin:0}
+.m3d .m3st progress{width:min(260px,80%)}
+.m3d .m3st.err{color:var(--rd)}
+.m3d .m3bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0}
+.m3d .m3bar>span{font-size:14px;color:var(--mute);min-width:3.2em}
+.m3d .m3bar button,.m3d .m3go{font:inherit;font-size:14px;font-weight:500;min-height:44px;min-width:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.m3d .m3go{border:0;background:var(--bl);color:#fff;font-size:15px;font-weight:700;padding:8px 18px}
+.m3d .m3bar button[aria-pressed=true]{border-color:var(--bl);box-shadow:inset 0 0 0 1.5px var(--bl);font-weight:700}
+.m3d .m3bar button:disabled,.m3d select:disabled{opacity:.45;cursor:default}
+.m3d button:focus-visible,.m3d select:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.m3d .m3info{min-height:5.4em;margin:8px 0 0;padding:8px 12px;border:2px solid var(--c,var(--line));border-radius:10px;background:var(--card);font-size:15px}
+.m3d .m3info p{margin:2px 0;max-width:none}
+.m3d .m3info .m3k{color:var(--mute);font-size:14px;margin-right:4px}
+.m3d .m3info .m3k~.m3k{margin-left:10px}
+.m3d .m3info .loc{display:inline-block;min-width:22px;height:22px;line-height:18px;text-align:center;border:2px solid var(--c);border-radius:6px;font-weight:700;font-size:12px;margin-right:6px}
+.m3d .m3info ul{margin:2px 0;padding-left:1.2em}
+.m3d .m3info .tag,.m3d .m3info .go{display:none}
+.m3d details{margin:12px 0 0}.m3d details li{font-size:14px}
+@media(max-width:600px){.m3d .m3view{height:72vh;height:72svh;min-height:300px}.m3d .m3info{font-size:14px}}
+/* Full screen: the section covers the window (and the screen where the browser allows it), keeping only the view and its controls. */
+.m3d.m3full{position:fixed;inset:0;z-index:1000;max-width:none;margin:0;padding:8px 12px 12px;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+.m3d.m3full>:not(.m3view,.m3info,.m3bar,.cvbar){display:none}
+.m3d.m3full .m3view{flex:1 1 auto;width:auto;height:auto;min-height:240px;margin:0}
+.m3d.m3full .m3info{min-height:0;max-height:22vh;overflow:auto}
+body.m3lock{overflow:hidden}
+.m3d .cvbar{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<section class="band m3d" id="board3d" data-scene="board">
+<div class="hd"><h2>보드 3D 상세 (1·2단계)</h2><p>UNO, 프로토 쉴드, 미니 브레드보드와 거기에 꽂히는 부품·램프·선을 덮개 없이, 차에 놓이는 자리 그대로 자세히 봅니다.</p></div>
+<p>끌면 돌아갑니다. 마우스 휠이나 두 손가락 벌리기로 확대하고, 오른쪽 버튼 끌기나 두 손가락 끌기로 옮깁니다. 부품이나 선을 누르면 바로 아래 줄에 이름, 하는 일, 꽂는 곳이 나옵니다. 기능을 고르면 그 기능에 쓰는 부품과 선만 진하게 남고, 램프는 불이 켜집니다. 이 글은 위 "1단계 부품과 차에 달기", "번호별로 꽂는 것", "1단계 점검", 2단계 부품 카드에서 그대로 가져옵니다. 단계 단추로 1단계와 2단계를 바꿔 보고, '2단계 회로 강조'를 누르면 2단계에 새로 꽂거나 옮기는 것만 진하게, 나머지는 흐리게 보입니다. 2단계는 새 부품(앞 초음파, 카메라, HC-06, TCRT5000, AA 홀더, 보조배터리, BX100)과 새 선 35~44번, 옮긴 선(7·12번, 뒤 초음파 Trig), 내린 앞 레일 띠를 보이고, 주행 때 뽑는 USB 선은 뺍니다. 2단계 부품 자리는 실물이 오기 전의 제안입니다.</p>
+<div class="m3slot"></div>
+<div class="note"><b>대략으로 그린 것.</b> 구멍과 소켓 자리, 선 번호와 색은 미니 브레드보드 그림·쉴드 그림과 같은 자료에서 가져옵니다(색은 실제 점퍼 색). 부품 자리는 덮개 설명서(<code>docs/RC-car-body-brief.md</code>)의 숫자이고, 덮개·바퀴·배터리는 뺐습니다. UNO와 쉴드 위의 작은 부품(칩, 크리스털, 버튼 등)은 모양만 대략이고, 선은 어느 구멍에서 어느 부품으로 가는지만 보여 주는 대략 경로입니다. 서보·ESC 3핀 플러그를 판 위에 둔 자리와 USB 플러그 길이(26mm)와 끝 보호대(8mm)는 어림이고, 가변저항은 판 위 UNO 앞 왼쪽에 폼테이프로 눕혀 붙인 어림 자리(핀 간격 5mm, 단자대 두께, 테이프 두께도 어림)이며, 100µF의 구부린 다리 모양, 조도 센서 다리 길이, 저항을 띄운 높이도 어림입니다. 조도 센서는 판 위 종이 기둥(높이 약 73mm, 어림) 끝에서 덮개 v5 K6R의 빛 구멍 2mm 아래를 보고, 구멍 자리는 덮개 설계의 숫자입니다. 부품 크기(가변저항 지름 17 × 깊이 9.2mm, 100µF 지름 8 × 11.5mm, 저항 지름 2.4 × 6.3mm, 조도 센서 머리 5.1 × 4.3 × 2.4mm, 점퍼 머리 2.54 × 14mm)는 제조사 도면과 실측입니다. 쉴드에서 점퍼가 꽂히는 곳은 안쪽 검은 소켓 줄이고, 바깥 줄은 UNO 핀이 올라와 납땜된 자리입니다. 초음파 홀더는 판 뒤 끝 너머로 내민 받침 위에 서서 원통이 덮개 뒷면 열린 곳 밖으로 나온 모습이고, USB 선은 플러그 바로 뒤에서 아래로 꺾여 뒤 띠 아래로 나가는 모습입니다. 2단계의 470µF는 산 부품에 따라 크기가 달라 100µF와 같은 크기로 그렸습니다. 레일 띠는 자르지 않고 통째로 앞뒤에 하나씩 붙인 모습이고, 후진등 − 다리만 암 점퍼로 뒤 띠에 이어집니다.</div>
+</section>
+<section class="band m3d" id="model3d" data-scene="car">
+<div class="hd"><h2>차 3D 보기 (1·2단계)</h2><p>위 보드와 부품이 덮개를 씌운 차 어디에 놓이고 어디로 이어지는지 돌려 가며 봅니다.</p></div>
+<p>끌면 돌아갑니다. 마우스 휠이나 두 손가락 벌리기로 확대하고, 오른쪽 버튼 끌기나 두 손가락 끌기로 옮깁니다. 부품이나 선을 누르면 바로 아래 줄에 이름, 하는 일, 꽂는 곳이 나옵니다. 기능을 고르면 그 기능에 쓰는 부품과 선만 진하게 남고, 램프는 불이 켜집니다. 이 글은 위 "1단계 부품과 차에 달기", "번호별로 꽂는 것", "1단계 점검", 2단계 부품 카드에서 그대로 가져옵니다. 단계 단추로 1단계와 2단계를 바꿔 보고, '2단계 회로 강조'를 누르면 2단계에 새로 꽂거나 옮기는 것만 진하게, 나머지는 흐리게 보입니다. 2단계는 새 부품(앞 초음파, 카메라, HC-06, TCRT5000, AA 홀더, 보조배터리, BX100)과 새 선 35~44번, 옮긴 선(7·12번, 뒤 초음파 Trig), 내린 앞 레일 띠를 보이고, 주행 때 뽑는 USB 선은 뺍니다. 2단계 부품 자리는 실물이 오기 전의 제안입니다.</p>
+<div class="m3slot"></div>
+<div class="note"><b>대략으로 그린 것.</b> 부품 자리는 덮개 설명서(<code>docs/RC-car-body-brief.md</code>)의 숫자를 따릅니다. 덮개는 덮개 v5의 부품 도면을 그대로 세운 모양입니다: 3mm 아크릴 틀(앞뒤 면, 가로 뼈대, 옆판, 지붕 세로 뼈대), 홈을 내어 휘게 한 3mm MDF 덮개판 K1~K9, 2mm 아크릴 LCD 창 덮개. 덮개판의 자유 날개(K1·K2·K4·K9의 끝과 K5·K6의 아래 끝)는 틀로 모양이 정해지지 않아 그리지 않았습니다. 뒷면의 초록 고리는 새 미등 구멍(파일에서 옮기거나 이미 자른 덮개에 뚫음), 빨간 고리는 이미 자른 덮개에서 램프를 못 넣는 원래 구멍입니다. 덮개를 "보임"으로 하고 덮개 조각을 누르면 이름과 재료가 나옵니다. 3D는 덮개를 씌운 배치입니다. 바퀴, 배터리, ESC, 조향 서보도 단순한 모양이고, 가변저항은 판 위 UNO 앞 왼쪽에 붙인 어림 자리입니다. 선은 어느 핀에서 어느 부품으로 가는지만 보여 주는 대략 경로이고, 색은 미니 브레드보드·쉴드 그림의 점퍼 색입니다.
+<details><summary>정해진 값이 없어 어림한 것</summary><ul>
+<li>덮개의 면, 구멍, 창, 열린 곳과 앞뒤 위치는 덮개 파일에서 가져옵니다. 높이는 아치가 바퀴 축보다 7mm 위가 되게 정한 값입니다(아래 끝 34mm, 뒤 초음파 홀더가 지붕 뼈대에 닿지 않는 높이). 어림은 아래 것뿐입니다.</li>
+<li>뒷면 미등 새 구멍의 높이(깜빡이 구멍과 같게), 부저 자리, 레일 띠의 높이, 와이퍼 팔 모양, 조도 센서 기둥, 서보·ESC 플러그를 둔 자리.</li>
+<li>LCD 유리면 높이 146mm와 모듈 두께 20mm(받침 윗면 126mm), 받침 바닥 크기, UNO 아래 황동 기둥 높이, 쉴드 높이.</li>
+<li>차의 앞 끝을 G 0으로 잡음(덮개 앞면은 그보다 약 22mm 앞). 바퀴 폭, 배터리·ESC·조향 서보의 크기와 자리, 판 두께(3mm).</li>
+</ul></details></div>
+</section>

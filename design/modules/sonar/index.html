@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC카 2단계 · 앞 초음파 HC-SR04</title>
+<meta name="claude:search" content="A single-module build page for a student RC racing car: photos, working principle, wiring on the breadboard, steps, placement on the car and checks for one stage 2 part (앞 초음파 HC-SR04). Korean text with wiring drawings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: build sheet for a student team -- plain, exact, every pin and rule stated once.
+   IDEA: the team's own annotated build photos: dark title band, coloured callout cards, numbered checks.
+   PICTURE: two wiring boards drawn like the photo callouts, plus one system flow.
+   COLOUR and TYPE: navy band, white sheet, callout orange/blue/red/green; Noto Sans KR.
+   LAYOUT: band per stage, figure first, tables after; one column under 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141c);--ink:light-dark(#151a22,#e8edf3);--mute:light-dark(#5b6472,#9aa5b4);--line:light-dark(#d7dce3,#2a3340);--card:light-dark(#f5f7fa,#171e29);--band:#1c2333;--or:#e8820c;--bl:#2f6fd6;--rd:#d9363e;--gn:#1f9d55;--pu:#7d4cc2;--yl:#c9a000;
+  /* One centred column: --page is a band with its padding, --edge the matching inset of the full-width header and menu,
+     --wide the drawings, which keep the size they were drawn for. */
+  --page:1000px;--edge:calc(max(5vw,16px) + max(0px,(100% - var(--page)) / 2));--wide:min(calc(100vw - 2 * max(5vw,16px)),1100px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+/* Justified only where a line runs the whole column: in narrow cards and on phones it would open wide gaps. */
+@media(min-width:601px){.top p,.hd p,.band>p,.band>ul,.band>ol,.band>.note{text-align:justify}}
+.top{background:var(--band);color:#fff;padding:clamp(28px,4vw,52px) var(--edge)}
+.top h1{margin:0;font-size:clamp(30px,4.4vw,46px);line-height:1.1;font-weight:900;text-wrap:balance}
+.top p{margin:10px 0 0;color:#c9d2df}.top a,.hd a{color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px var(--edge);white-space:nowrap}
+nav .ng{display:flex;align-items:center;gap:2px;flex:none}nav .ng+.ng{border-left:1px solid var(--line);margin-left:6px;padding-left:8px}
+nav .ng>b{font-size:12px;font-weight:700;color:var(--mute);padding:0 4px}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--bl)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:var(--page);margin:0 auto}
+.band>.board{width:var(--wide);margin-inline:calc((100% - var(--wide)) / 2)}
+.hd{background:var(--band);color:#fff;border-radius:10px;padding:16px 20px;margin-bottom:18px}
+.hd h2{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.hd p{margin:4px 0 0;color:#c9d2df;font-size:15px}
+h3{font-size:19px;margin:28px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.cd{border:2px solid var(--c,var(--bl));border-radius:10px;padding:12px 14px;background:var(--card)}
+.cd b{display:block;color:var(--c,var(--bl));font-size:17px;margin-bottom:2px}
+.cd p{margin:0;font-size:15px}
+figure{margin:12px 0 4px}figure svg{width:100%;height:auto;display:block;color:var(--ink);font-family:"Noto Sans KR",sans-serif}
+figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.board{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;margin:10px 0 4px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:justify;vertical-align:top}
+th{background:var(--card);font-weight:700}
+td.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;background:var(--c,var(--bl));white-space:nowrap}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.flow span{border:1.5px solid var(--c,var(--line));border-radius:8px;padding:6px 10px;background:var(--card);font-size:14px}
+.flow i{font-style:normal;color:var(--mute)}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;line-height:1.5}
+code{overflow-wrap:anywhere;font-size:.92em}
+.note{border-left:4px solid var(--or);padding:8px 14px;background:var(--card);border-radius:0 8px 8px 0;margin:12px 0}
+html{scroll-padding-top:64px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td[data-l=""]{padding-inline-start:0}.stack td[data-l=""]::before{content:none}.stack td[data-l=""]:first-child{font-weight:700}}
+.swipe{display:none}
+@media(max-width:600px){.board.hscroll{overflow-x:auto}.hscroll svg{min-width:760px}.swipe{display:inline}}
+.kitph{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}.kitph figure{margin:0;flex:1 1 220px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.kitph img{width:100%;height:150px;object-fit:contain}.kitph figcaption{font-size:13px;color:#5b6472}.real svg{background:#fff;border-radius:12px;max-width:100%;height:auto}.wires{columns:2 300px;font-size:14px;padding-left:0;list-style:none;margin:10px 0}.wires li{break-inside:avoid;margin:3px 0}.wn{display:inline-block;min-width:24px;height:24px;line-height:20px;text-align:center;border:2.5px solid var(--c);border-radius:50%;font-weight:700;font-size:12px;margin-right:6px;box-sizing:border-box}nav a{flex:none}
+.fx{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.fx button{font:inherit;font-size:14px;font-weight:500;min-height:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+.fx button small{color:var(--mute);font-size:12px;margin-left:2px}
+.fx button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 24%,var(--bg));box-shadow:inset 0 0 0 1.5px var(--c);font-weight:700}
+.fx button:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.dkey{font-size:14px;color:var(--mute);margin:0 0 10px}
+.dcards>article{display:none;border:2px solid var(--c);border-radius:10px;padding:2px 16px 10px;background:var(--card)}.dcards>article.on{display:block}
+.dcards h3{margin:12px 0 2px}.dcards p{margin:4px 0 8px}
+.pl{display:inline-block;font-size:14px;font-weight:700;padding:0 10px;border:2px solid var(--c);border-radius:99px;vertical-align:2px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px}
+.dgrid ol,.dgrid ul{margin:4px 0 6px;padding-left:1.3em}.dgrid li{margin:4px 0;font-size:15px;max-width:none}
+.pair{display:flex;flex-wrap:wrap;gap:12px}.pair>.board{flex:1 1 320px}.answer{margin:8px 0}.read{margin:8px 0}
+.phs{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+.phs figure{margin:0;flex:1 1 150px;max-width:260px;background:#fff;color:#151a22;border:1px solid var(--line);border-radius:8px;padding:6px}
+.phs img{display:block;width:100%;height:140px;object-fit:contain}
+.phs figcaption{font-size:12px;color:#5b6472;margin-top:4px}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:2px;background:var(--c);vertical-align:-1px;margin-right:3px;box-shadow:0 0 0 1px var(--mute)}
+.ck [data-f]{transition:opacity .2s}
+.ck:not([data-sel=all]) [data-f]{opacity:.1}
+.ck:not([data-sel=all]) rect[data-f]:not(.on):not(.sh){opacity:.35}
+.ck [data-f].sh{opacity:.45}.ck [data-f].on{opacity:1}
+@media(min-width:900px){.fx{position:sticky;top:var(--navh,56px);z-index:4;background:var(--bg);padding:8px 0}.dcards{display:grid}.dcards>article{display:block;grid-area:1/1;visibility:hidden}.dcards>article.on{visibility:visible}}
+@media(prefers-reduced-motion:reduce){.ck [data-f]{transition:none}}#stage1-parts .pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin:14px 0}
+#stage1-parts .pt{border:2px solid var(--c);border-radius:10px;padding:4px 14px 10px;background:var(--card)}
+#stage1-parts .pt.wide{grid-column:1/-1}
+#stage1-parts .pt h3{margin:10px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#stage1-parts .pt figure{margin:0 0 8px}#stage1-parts .pt .board{max-width:400px}
+#stage1-parts .pt .figs{display:flex;flex-wrap:wrap;gap:10px}#stage1-parts .pt .figs>.board{flex:1 1 280px}
+#stage1-parts dl{margin:6px 0}#stage1-parts dt{font-weight:700;color:var(--ct,var(--c));font-size:15px;margin-top:8px}
+#stage1-parts dd{margin:2px 0 0;font-size:15px}
+#stage1-parts .loc{display:inline-block;min-width:24px;height:24px;line-height:20px;text-align:center;border:2.5px solid var(--c);border-radius:6px;font-weight:700;font-size:13px;box-sizing:border-box;vertical-align:1px}
+#stage1-parts .locs{list-style:none;padding-left:0;margin:10px 0;columns:2 340px}#stage1-parts .locs li{break-inside:avoid;margin:4px 0;font-size:15px}
+#stage1-parts .locs .loc{margin-right:6px}
+#stage1-parts .go{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#stage1-parts .go a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1.5px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+#stage1-parts .go a::after{content:"↓";margin-left:6px;color:var(--mute)}
+#stage1-parts .go a:hover,#stage1-parts .go a:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+#stage1-parts .pt table{font-size:14px}
+#pt-cap,#pt-rail{--ct:light-dark(var(--c),#c3cad4)}
+#pt-led,#pt-buzz,#pt-sg90,#pt-plug{--ct:light-dark(color-mix(in srgb,var(--c) 60%,#000),var(--c))}
+@media(max-width:600px){#stage1-parts .pt{padding:4px 10px 10px}}
+.dlrow{margin:10px 0 0}
+.dlb{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--c,var(--bl));color:#fff;cursor:pointer}
+.dlb:disabled{opacity:.45;cursor:default}
+.dlsay{min-height:1.6em;color:var(--mute);font-size:15px;margin:4px 0}
+.codev{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.codev summary{cursor:pointer;font-weight:700;padding:6px 0}
+.cvbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.cvbar select{font:inherit;font-size:16px;min-height:44px;flex:1 1 260px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px}
+.cvbar button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--bl);background:var(--card);color:var(--ink);cursor:pointer}
+.dlb:focus-visible,.cvbar select:focus-visible,.cvbar button:focus-visible,.codev summary:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.codev pre{max-height:60vh;overflow:auto;margin:0}
+table.keys{width:100%;margin:4px 0 10px}table.keys td{padding:5px 8px 5px 0;vertical-align:top}table.keys td:first-child{white-space:nowrap;width:7.5em}
+kbd{font:inherit;font-size:14px;display:inline-block;min-width:1.9em;text-align:center;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--card)}
+/* The view runs past the text column to the window's width; body clips the overflow. */
+.m3d .m3view{position:relative;width:min(calc(100vw - 32px),1800px);margin-left:calc(50% - min(50vw - 16px,900px));height:min(84vh,900px);min-height:360px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.m3d .m3view canvas{display:block;width:100%;height:100%;outline:none}
+.m3d .m3st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:var(--mute);font-size:15px}
+.m3d .m3st p{margin:0}
+.m3d .m3st progress{width:min(260px,80%)}
+.m3d .m3st.err{color:var(--rd)}
+.m3d .m3bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0}
+.m3d .m3bar>span{font-size:14px;color:var(--mute);min-width:3.2em}
+.m3d .m3bar button,.m3d .m3go{font:inherit;font-size:14px;font-weight:500;min-height:44px;min-width:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.m3d .m3go{border:0;background:var(--bl);color:#fff;font-size:15px;font-weight:700;padding:8px 18px}
+.m3d .m3bar button[aria-pressed=true]{border-color:var(--bl);box-shadow:inset 0 0 0 1.5px var(--bl);font-weight:700}
+.m3d .m3bar button:disabled,.m3d select:disabled{opacity:.45;cursor:default}
+.m3d button:focus-visible,.m3d select:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.m3d .m3info{min-height:5.4em;margin:8px 0 0;padding:8px 12px;border:2px solid var(--c,var(--line));border-radius:10px;background:var(--card);font-size:15px}
+.m3d .m3info p{margin:2px 0;max-width:none}
+.m3d .m3info .m3k{color:var(--mute);font-size:14px;margin-right:4px}
+.m3d .m3info .m3k~.m3k{margin-left:10px}
+.m3d .m3info .loc{display:inline-block;min-width:22px;height:22px;line-height:18px;text-align:center;border:2px solid var(--c);border-radius:6px;font-weight:700;font-size:12px;margin-right:6px}
+.m3d .m3info ul{margin:2px 0;padding-left:1.2em}
+.m3d .m3info .tag,.m3d .m3info .go{display:none}
+.m3d details{margin:12px 0 0}.m3d details li{font-size:14px}
+@media(max-width:600px){.m3d .m3view{height:72vh;height:72svh;min-height:300px}.m3d .m3info{font-size:14px}}
+/* Full screen: the section covers the window (and the screen where the browser allows it), keeping only the view and its controls. */
+.m3d.m3full{position:fixed;inset:0;z-index:1000;max-width:none;margin:0;padding:8px 12px 12px;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+.m3d.m3full>:not(.m3view,.m3info,.m3bar,.cvbar){display:none}
+.m3d.m3full .m3view{flex:1 1 auto;width:auto;height:auto;min-height:240px;margin:0}
+.m3d.m3full .m3info{min-height:0;max-height:22vh;overflow:auto}
+body.m3lock{overflow:hidden}
+.m3d .cvbar{display:flex;flex-wrap:wrap;gap:6px}
+
+
+#stage2 .pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin:14px 0}
+#stage2 .pt{border:2px solid var(--c);border-radius:10px;padding:4px 14px 10px;background:var(--card)}
+#stage2 .pt.wide{grid-column:1/-1}
+#stage2 .pt h3{margin:10px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#stage2 .pt figure{margin:0 0 8px}#stage2 .pt .board{max-width:400px}
+#stage2 .pt .figs{display:flex;flex-wrap:wrap;gap:10px}#stage2 .pt .figs>.board{flex:1 1 280px}
+#stage2 dl{margin:6px 0}#stage2 dt{font-weight:700;color:var(--ct,var(--c));font-size:15px;margin-top:8px}
+#stage2 dd{margin:2px 0 0;font-size:15px}
+#stage2 .loc{display:inline-block;min-width:24px;height:24px;line-height:20px;text-align:center;border:2.5px solid var(--c);border-radius:6px;font-weight:700;font-size:13px;box-sizing:border-box;vertical-align:1px}
+#stage2 .locs{list-style:none;padding-left:0;margin:10px 0;columns:2 340px}#stage2 .locs li{break-inside:avoid;margin:4px 0;font-size:15px}
+#stage2 .locs .loc{margin-right:6px}
+#stage2 .go{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#stage2 .go a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1.5px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+#stage2 .go a::after{content:"↓";margin-left:6px;color:var(--mute)}
+#stage2 .go a:hover,#stage2 .go a:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+#stage2 .pt table{font-size:14px}
+@media(max-width:600px){#stage2 .pt{padding:4px 10px 10px}}
+
+
+#stage2 .recv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:10px 0}
+#stage2 .recv figure{margin:0;background:#fff;color:#151a22;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}
+#stage2 .recv img{width:100%;height:130px;object-fit:contain;display:block}
+#stage2 .recv figcaption{margin-top:6px}#stage2 .recv figcaption p{margin:3px 0;max-width:none}
+#stage2 .recv a{color:#1f56b0}
+#stage2 .ck2{color:var(--mute);font-size:15px}
+#stage2 .pts{grid-template-columns:1fr}
+#stage2 .pt .figs>.board{flex:0 1 380px}#stage2 .pt .figs>.phs{flex:1 1 300px;align-content:flex-start}
+
+</style>
+</head>
+<body>
+<header class="top">
+<h1>앞 초음파 HC-SR04</h1>
+<p>RC카 2단계 모듈 한 가지만 모은 페이지입니다. 앞 장애물 거리를 잽니다. 전체 설계: <a href="https://claude.ai/artifact/Hm8XYMpYf65RgekkQyTgw2">RC 레이싱카 설계</a></p>
+</header>
+<main id="stage2">
+<section class="band"><div class="hd"><h2>부품 생김새</h2></div><div class="pts"><article class="pt" style="--c:var(--bl)"><h3>앞 초음파 HC-SR04</h3><div class="figs"><div class="board real"><figure><svg viewBox="-10 -8 374 228" role="img" aria-label="앞 HC-SR04 초음파 센서: 핀 VCC, Trig, Echo, Gnd"><g transform="translate(17 0)"><rect x="10" y="10" width="300" height="110" rx="6" fill="#2c6fb5"></rect><circle cx="80" cy="72" r="28" fill="#c9ccd1" stroke="#8a8f96" stroke-width="2"></circle><circle cx="80" cy="72" r="19" fill="#8f949b"></circle><circle cx="240" cy="72" r="28" fill="#c9ccd1" stroke="#8a8f96" stroke-width="2"></circle><circle cx="240" cy="72" r="19" fill="#8f949b"></circle><text x="160.0" y="34" font-size="14" text-anchor="middle" font-weight="700" fill="#ffffff">HC-SR04 (앞)</text><rect x="130.0" y="120" width="6" height="22" fill="#c9a24a"></rect><line x1="133.0" y1="144" x2="31.0" y2="168" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="4 3"></line><text x="31.0" y="186" font-size="14" text-anchor="middle" font-weight="700" fill="#151a22">VCC</text><text x="31.0" y="205" font-size="13" text-anchor="middle" font-weight="400" fill="#151a22">38번 c16</text><rect x="148.0" y="120" width="6" height="22" fill="#c9a24a"></rect><line x1="151.0" y1="144" x2="117.0" y2="168" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="4 3"></line><text x="117.0" y="186" font-size="14" text-anchor="middle" font-weight="700" fill="#151a22">Trig</text><text x="117.0" y="205" font-size="13" text-anchor="middle" font-weight="400" fill="#151a22">37번 c13</text><rect x="166.0" y="120" width="6" height="22" fill="#c9a24a"></rect><line x1="169.0" y1="144" x2="203.0" y2="168" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="4 3"></line><text x="203.0" y="186" font-size="14" text-anchor="middle" font-weight="700" fill="#151a22">Echo</text><text x="203.0" y="205" font-size="13" text-anchor="middle" font-weight="400" fill="#151a22">UNO D12</text><rect x="184.0" y="120" width="6" height="22" fill="#c9a24a"></rect><line x1="187.0" y1="144" x2="289.0" y2="168" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="4 3"></line><text x="289.0" y="186" font-size="14" text-anchor="middle" font-weight="700" fill="#151a22">Gnd</text><text x="289.0" y="205" font-size="13" text-anchor="middle" font-weight="400" fill="#151a22">앞 띠 − 줄</text></g></svg></figure></div><div class="phs"><figure><img src="photos/order-02.jpg" alt="앞 초음파 HC-SR04 초음파 센서 HC-SR04" loading="lazy"><figcaption>초음파 센서 HC-SR04 (판매처 상품 사진)</figcaption></figure><figure><img src="photos/part2-sonar-1.jpg" alt="앞 초음파 HC-SR04 앞면, 핀 이름이 인쇄됨" loading="lazy"><figcaption>앞면, 핀 이름이 인쇄됨 (판매처 상품 사진)</figcaption></figure><figure><img src="photos/part2-sonar-2.jpg" alt="앞 초음파 HC-SR04 뒷면, 핀 이름이 인쇄됨" loading="lazy"><figcaption>뒷면, 핀 이름이 인쇄됨 (판매처 상품 사진)</figcaption></figure></div></div><dl><dt>생김새</dt><dd>1단계 뒤 초음파와 같은 부품. 둥근 원통 2개(T, R), 핀 4개(VCC, Trig, Echo, Gnd).</dd></dl></article></div></section><section class="band"><div class="hd"><h2>동작 원리</h2></div><p><b>원리:</b> Trig에 짧은 신호(10µs)를 주면 센서가 초음파를 쏘고, 소리가 물체에 맞고 돌아올 때까지 Echo를 HIGH로 둡니다. UNO가 그 시간을 재서 거리로 바꿉니다(약 58µs = 1cm). 두 센서가 Trig(D8)를 같이 써서 함께 쏘지만 서로 반대쪽을 보므로 섞이지 않고, UNO는 번갈아 한쪽 Echo만 읽습니다.</p></section><section class="band ck" data-sel="sonar"><div class="hd"><h2>배선</h2></div><div class="dcards"><article data-id="sonar" style="--c:#2f6fd6" class="on"><h3>초음파 앞·뒤 <span class="pl">Trig D8 · Echo D12/D11</span></h3><div class="dgrid"><div><b>연결</b><ol><li>Trig: UNO D8 → <span class="wn" style="--c:var(--bl)">35</span> → a13. 13줄 a~e에서 b13 <span class="wn" style="--c:var(--bl)">36</span> → 뒤 Trig, c13 <span class="wn" style="--c:var(--bl)">37</span> → 앞 Trig.</li><li>Echo: 뒤 → UNO D11, 앞 → UNO D12(둘 다 소켓에 바로).</li><li>VCC: b16 <span class="wn" style="--c:var(--rd)">7</span> → 뒤, c16 <span class="wn" style="--c:var(--rd)">38</span> → 앞(5V 둘째 줄).</li><li>GND: 뒤 → 뒤 레일 띠, 앞 → 앞 레일 띠의 − 줄.</li></ol></div><div><b>안 될 때 볼 곳</b><ul><li>30cm 앞에 손을 대도 거리가 "-"(반사 없음)이면 그 센서의 Echo 선(D11/D12)과 VCC·GND.</li><li>앞뒤가 둘 다 안 되면 35번(D8 → a13)과 13줄 a~e. 13줄 f~j(서보 + 줄)에 꽂으면 안 됩니다.</li><li>계기판에 "센서 이상"이 뜨면 Trig와 Echo가 바뀐 것. 앞으로 가는 선은 수-암 2개를 이은 것이라 이음새가 빠지기 쉽습니다.</li></ul></div></div></article></div><h3>핀 배선도 (2단계)</h3><div class="board hscroll"><figure><svg id="w2c" role="img" aria-label="2단계 핀 배선도, 고른 기능의 선만 진하게" viewBox="0 0 1000 780"><defs><marker id="dotw2c" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5"><circle cx="3" cy="3" r="3" fill="currentColor"></circle></marker></defs><rect x="250" y="320" width="500" height="150" rx="10" fill="#1f5fa8" opacity=".9"></rect><rect x="232" y="350" width="40" height="44" rx="3" fill="#9aa3ad"></rect><text x="252" y="410" font-size="11" text-anchor="middle" fill="currentColor">USB</text><rect x="236" y="415" width="30" height="36" rx="3" fill="#333"></rect><text x="500" y="392" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">UNO R3 + 프로토 쉴드 + 미니 브레드보드</text><text x="500" y="414" font-size="12" text-anchor="middle" fill="#dce6f5">서보 + 줄(BEC) · 로직 5V 줄 · GND 줄</text><rect x="415" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(424,344) rotate(90)" font-size="10" fill="#fff">D13</text><rect x="437" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(446,344) rotate(90)" font-size="10" fill="#fff">D12</text><rect x="459" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(468,344) rotate(90)" font-size="10" fill="#fff">D11</text><rect x="481" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(490,344) rotate(90)" font-size="10" fill="#fff">D10</text><rect x="503" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(512,344) rotate(90)" font-size="10" fill="#fff">D9</text><rect x="525" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(534,344) rotate(90)" font-size="10" fill="#fff">D8</text><rect x="547" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(556,344) rotate(90)" font-size="10" fill="#fff">D7</text><rect x="569" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(578,344) rotate(90)" font-size="10" fill="#fff">D6</text><rect x="591" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(600,344) rotate(90)" font-size="10" fill="#fff">D5</text><rect x="613" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(622,344) rotate(90)" font-size="10" fill="#fff">D4</text><rect x="635" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(644,344) rotate(90)" font-size="10" fill="#fff">D3</text><rect x="657" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(666,344) rotate(90)" font-size="10" fill="#fff">D2</text><rect x="679" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(688,344) rotate(90)" font-size="10" fill="#fff">D1</text><rect x="701" y="326" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(710,344) rotate(90)" font-size="10" fill="#fff">D0</text><rect x="325" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(334,450) rotate(-90)" font-size="10" fill="#fff">3V3</text><rect x="357" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(366,450) rotate(-90)" font-size="10" fill="#fff">5V</text><rect x="389" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(398,450) rotate(-90)" font-size="10" fill="#fff">GND</text><rect x="421" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(430,450) rotate(-90)" font-size="10" fill="#fff">GND</text><rect x="453" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(462,450) rotate(-90)" font-size="10" fill="#fff">VIN</text><rect x="510" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(519,450) rotate(-90)" font-size="10" fill="#fff">A0</text><rect x="542" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(551,450) rotate(-90)" font-size="10" fill="#fff">A1</text><rect x="574" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(583,450) rotate(-90)" font-size="10" fill="#fff">A2</text><rect x="606" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(615,450) rotate(-90)" font-size="10" fill="#fff">A3</text><rect x="638" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(647,450) rotate(-90)" font-size="10" fill="#fff">A4</text><rect x="670" y="454" width="10" height="10" fill="#111" stroke="#ccc"></rect><text transform="translate(679,450) rotate(-90)" font-size="10" fill="#fff">A5</text><g data-f=""><rect x="10" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="56" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">후진등</text><text x="56" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">흰 LED, 330Ω</text></g><g data-f="sonar" class="on"><rect x="108.66666666666667" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="#e8820c" stroke-width="2.5" stroke-dasharray="6 4"></rect><text x="154.66666666666669" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">초음파 앞·뒤</text><text x="154.66666666666669" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">HC-SR04 ×2</text><text x="154.66666666666669" y="86" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">앞 D12</text><text x="154.66666666666669" y="101" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">뒤 D11</text><text x="154.66666666666669" y="116" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">Trig D8</text><text x="196.66666666666669" y="14" font-size="11" font-weight="700" text-anchor="end" fill="#e8820c">추가</text></g><g data-f="~cap"><rect x="207.33333333333334" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="253.33333333333334" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">조향 서보</text><text x="253.33333333333334" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">DS-S012 흰 선</text></g><g data-f="~cap"><rect x="306" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="352" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">ESC</text><text x="352" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">흰 선</text></g><g data-f=""><rect x="404.6666666666667" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="450.6666666666667" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">깜빡이</text><text x="450.6666666666667" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">노랑 앞뒤 2개씩</text><text x="450.6666666666667" y="86" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">오른쪽 D7</text><text x="450.6666666666667" y="101" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">왼쪽 D4</text><text x="450.6666666666667" y="116" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">330Ω 4개</text></g><g data-f=""><rect x="503.33333333333337" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="549.3333333333334" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">미등·브레이크</text><text x="549.3333333333334" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">빨강 2개, 330Ω</text></g><g data-f=""><rect x="602" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="648" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">전조등</text><text x="648" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">흰 2개, 330Ω</text></g><g data-f="~cap"><rect x="700.6666666666667" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="746.6666666666667" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">와이퍼</text><text x="746.6666666666667" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">SG90 신호</text></g><g data-f="tcrt"><rect x="799.3333333333334" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="#e8820c" stroke-width="2.5" stroke-dasharray="6 4"></rect><text x="845.3333333333334" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">바퀴 속도</text><text x="845.3333333333334" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">TCRT5000</text><text x="887.3333333333334" y="14" font-size="11" font-weight="700" text-anchor="end" fill="#e8820c">추가</text></g><g data-f="bt" class=""><rect x="898" y="20" width="92" height="112" rx="8" fill="var(--card)" stroke="#e8820c" stroke-width="2.5" stroke-dasharray="6 4"></rect><text x="944" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">HC-06</text><text x="944" y="66" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">RX에 1k/2k 분압</text><text x="944" y="86" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">D1→RX</text><text x="944" y="101" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">D0←TX</text><text x="986" y="14" font-size="11" font-weight="700" text-anchor="end" fill="#e8820c">추가</text></g><g data-f=""><rect x="158" y="640" width="92" height="112" rx="8" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"></rect><text x="204" y="666" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">(비어 있음)</text><text x="204" y="686" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">3.3V</text></g><g data-f="aa ~bt ~sonar ~tcrt" class="sh"><rect x="256.6666666666667" y="640" width="92" height="112" rx="8" fill="var(--card)" stroke="#e8820c" stroke-width="2.5" stroke-dasharray="6 4"></rect><text x="302.6666666666667" y="666" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">로직 5V 줄</text><text x="302.6666666666667" y="686" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">AA 9V 전원</text><text x="344.6666666666667" y="767" font-size="11" font-weight="700" text-anchor="end" fill="#e8820c">추가</text></g><g data-f="aa ~bt ~sonar ~tcrt" class="sh"><rect x="355.33333333333337" y="640" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="401.33333333333337" y="666" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">GND ×3</text><text x="401.33333333333337" y="686" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">GND 소켓 3개</text><text x="401.33333333333337" y="706" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">브레드보드</text><text x="401.33333333333337" y="721" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">앞 띠</text><text x="401.33333333333337" y="736" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">뒤 띠</text></g><g data-f=""><rect x="454" y="640" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="500" y="666" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">가변저항</text><text x="500" y="686" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">최대 출력</text></g><g data-f=""><rect x="552.6666666666667" y="640" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="598.6666666666667" y="666" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">부저</text><text x="598.6666666666667" y="686" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">키트 부저, 220Ω</text></g><g data-f=""><rect x="651.3333333333334" y="640" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="697.3333333333334" y="666" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">조도 센서</text><text x="697.3333333333334" y="686" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">CdS + 10kΩ</text></g><g data-f=""><rect x="750" y="640" width="92" height="112" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"></rect><text x="796" y="666" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">키트 LCD</text><text x="796" y="686" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">1602 I2C</text><text x="796" y="706" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">SDA A4</text><text x="796" y="721" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">SCL A5</text></g><polyline data-f="" points="420,331 420,300 56,300 56,132" fill="none" stroke="#c9a000" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="" x="60" y="146" font-size="11" font-weight="700" fill="#c9a000">D13</text><polyline data-f="sonar" points="442,331 442,289 130.66666666666669,289 130.66666666666669,132" fill="none" stroke="#2f6fd6" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)" class="on"></polyline><polyline data-f="sonar" points="464,331 464,278 154.66666666666669,278 154.66666666666669,132" fill="none" stroke="#2f6fd6" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)" class="on"></polyline><polyline data-f="~cap" points="486,331 486,267 253.33333333333334,267 253.33333333333334,132" fill="none" stroke="#e8820c" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="~cap" x="257.33333333333337" y="146" font-size="11" font-weight="700" fill="#e8820c">D10</text><polyline data-f="~cap" points="508,331 508,256 352,256 352,132" fill="none" stroke="#e8820c" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="~cap" x="356" y="146" font-size="11" font-weight="700" fill="#e8820c">D9</text><polyline data-f="sonar" points="530,331 530,245 178.66666666666669,245 178.66666666666669,132" fill="none" stroke="#2f6fd6" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)" class="on"></polyline><polyline data-f="" points="552,331 552,234 432.6666666666667,234 432.6666666666667,132" fill="none" stroke="#c9a000" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><polyline data-f="" points="574,331 574,223 549.3333333333334,223 549.3333333333334,132" fill="none" stroke="#c9a000" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="" x="553.3333333333334" y="146" font-size="11" font-weight="700" fill="#c9a000">D6</text><polyline data-f="" points="618,331 618,212 468.6666666666667,212 468.6666666666667,132" fill="none" stroke="#c9a000" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><polyline data-f="bt" points="706,331 706,201 962,201 962,132" fill="none" stroke="#7d4cc2" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)" class=""></polyline><polyline data-f="bt" points="684,331 684,190 926,190 926,132" fill="none" stroke="#7d4cc2" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)" class=""></polyline><polyline data-f="tcrt" points="662,331 662,179 845.3333333333334,179 845.3333333333334,132" fill="none" stroke="#2f6fd6" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="tcrt" x="849.3333333333334" y="146" font-size="11" font-weight="700" fill="#2f6fd6">D2</text><polyline data-f="~cap" points="640,331 640,168 746.6666666666667,168 746.6666666666667,132" fill="none" stroke="#e8820c" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="~cap" x="750.6666666666667" y="146" font-size="11" font-weight="700" fill="#e8820c">D3</text><polyline data-f="" points="596,331 596,157 648,157 648,132" fill="none" stroke="#c9a000" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="" x="652" y="146" font-size="11" font-weight="700" fill="#c9a000">D5</text><polyline data-f="aa ~bt ~sonar ~tcrt" points="362,459 362,480 302.6666666666667,480 302.6666666666667,640" fill="none" stroke="#d9363e" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)" class="sh"></polyline><text data-f="aa ~bt ~sonar ~tcrt" x="306.6666666666667" y="634" font-size="11" font-weight="700" fill="#d9363e" class="sh">5V</text><polyline data-f="" points="515,459 515,490 500,490 500,640" fill="none" stroke="#2f6fd6" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="" x="504" y="634" font-size="11" font-weight="700" fill="#2f6fd6">A0</text><polyline data-f="" points="675,459 675,500 814,500 814,640" fill="none" stroke="#1f9d55" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><polyline data-f="" points="643,459 643,510 778,510 778,640" fill="none" stroke="#1f9d55" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><polyline data-f="" points="579,459 579,520 697.3333333333334,520 697.3333333333334,640" fill="none" stroke="#2f6fd6" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="" x="701.3333333333334" y="634" font-size="11" font-weight="700" fill="#2f6fd6">A2</text><polyline data-f="" points="547,459 547,530 598.6666666666667,530 598.6666666666667,640" fill="none" stroke="#c9a000" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)"></polyline><text data-f="" x="602.6666666666667" y="634" font-size="11" font-weight="700" fill="#c9a000">A1</text><polyline data-f="aa ~bt ~sonar ~tcrt" points="394,459 394,540 401.33333333333337,540 401.33333333333337,640" fill="none" stroke="#8a94a3" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#dotw2c)" class="sh"></polyline></svg>
+<figcaption><span class="swipe">그림은 옆으로 밀어 봅니다. </span>위 2단계 핀 배선도와 같은 그림입니다. 위쪽은 디지털 핀, 아래쪽은 전원과 아날로그 핀.</figcaption></figure></div><h3>미니 브레드보드 (2단계)</h3><div class="board real hscroll"><figure><svg viewBox="0 0 734 530.929" role="img" aria-label="2단계 미니 브레드보드, 고른 기능의 선만 진하게"><g transform="translate(0 10)">
+<rect x="47.4331" y="22.748" width="629.134" height="468.504" rx="14" fill="#f4f2ec" stroke="#cfcac0" stroke-width="2"></rect>
+<rect x="47.4331" y="251" width="629.134" height="12" fill="#e2ded4"></rect>
+<text x="60" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">a</text>
+<text x="60" y="109" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">b</text>
+<text x="60" y="143" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">c</text>
+<text x="60" y="177" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">d</text>
+<text x="60" y="211" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">e</text>
+<text x="60" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">f</text>
+<text x="60" y="347" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">g</text>
+<text x="60" y="381" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">h</text>
+<text x="60" y="415" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">i</text>
+<text x="60" y="449" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">j</text>
+<text x="90" y="38" text-anchor="middle" font-size="12" fill="#7a756b">1</text>
+<text x="90" y="472" text-anchor="middle" font-size="12" fill="#7a756b">1</text>
+<rect x="85" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="85" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="85" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="85" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="85" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="124" y="38" text-anchor="middle" font-size="12" fill="#7a756b">2</text>
+<text x="124" y="472" text-anchor="middle" font-size="12" fill="#7a756b">2</text>
+<rect x="119" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="119" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="158" y="38" text-anchor="middle" font-size="12" fill="#7a756b">3</text>
+<text x="158" y="472" text-anchor="middle" font-size="12" fill="#7a756b">3</text>
+<rect x="153" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="153" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="153" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="153" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="153" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="192" y="38" text-anchor="middle" font-size="12" fill="#7a756b">4</text>
+<text x="192" y="472" text-anchor="middle" font-size="12" fill="#7a756b">4</text>
+<rect x="187" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="187" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="187" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="187" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="187" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="226" y="38" text-anchor="middle" font-size="12" fill="#7a756b">5</text>
+<text x="226" y="472" text-anchor="middle" font-size="12" fill="#7a756b">5</text>
+<rect x="221" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="221" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="260" y="38" text-anchor="middle" font-size="12" fill="#7a756b">6</text>
+<text x="260" y="472" text-anchor="middle" font-size="12" fill="#7a756b">6</text>
+<rect x="255" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="255" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="255" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="255" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="294" y="38" text-anchor="middle" font-size="12" fill="#7a756b">7</text>
+<text x="294" y="472" text-anchor="middle" font-size="12" fill="#7a756b">7</text>
+<rect x="289" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="289" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="289" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="289" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="289" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="328" y="38" text-anchor="middle" font-size="12" fill="#7a756b">8</text>
+<text x="328" y="472" text-anchor="middle" font-size="12" fill="#7a756b">8</text>
+<rect x="323" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="323" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="362" y="38" text-anchor="middle" font-size="12" fill="#7a756b">9</text>
+<text x="362" y="472" text-anchor="middle" font-size="12" fill="#7a756b">9</text>
+<rect x="357" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="357" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="357" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="357" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="396" y="38" text-anchor="middle" font-size="12" fill="#7a756b">10</text>
+<text x="396" y="472" text-anchor="middle" font-size="12" fill="#7a756b">10</text>
+<rect x="391" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="391" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~sonar ~tcrt" class="sh"></rect>
+<rect x="391" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~sonar ~tcrt" class="sh"></rect>
+<rect x="391" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="391" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="391" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="391" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="391" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="391" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="391" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<text x="430" y="38" text-anchor="middle" font-size="12" fill="#7a756b">11</text>
+<text x="430" y="472" text-anchor="middle" font-size="12" fill="#7a756b">11</text>
+<rect x="425" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="425" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="425" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="425" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<text x="464" y="38" text-anchor="middle" font-size="12" fill="#7a756b">12</text>
+<text x="464" y="472" text-anchor="middle" font-size="12" fill="#7a756b">12</text>
+<rect x="459" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="459" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="459" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<text x="498" y="38" text-anchor="middle" font-size="12" fill="#7a756b">13</text>
+<text x="498" y="472" text-anchor="middle" font-size="12" fill="#7a756b">13</text>
+<rect x="493" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar" class="on"></rect>
+<rect x="493" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar" class="on"></rect>
+<rect x="493" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar" class="on"></rect>
+<rect x="493" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="493" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="493" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="493" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="493" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="493" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="493" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="cap"></rect>
+<text x="532" y="38" text-anchor="middle" font-size="12" fill="#7a756b">14</text>
+<text x="532" y="472" text-anchor="middle" font-size="12" fill="#7a756b">14</text>
+<rect x="527" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="527" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~tcrt" class=""></rect>
+<rect x="527" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="527" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~tcrt" class=""></rect>
+<rect x="527" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="cap"></rect>
+<text x="566" y="38" text-anchor="middle" font-size="12" fill="#7a756b">15</text>
+<text x="566" y="472" text-anchor="middle" font-size="12" fill="#7a756b">15</text>
+<rect x="561" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="561" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="561" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="561" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="600" y="38" text-anchor="middle" font-size="12" fill="#7a756b">16</text>
+<text x="600" y="472" text-anchor="middle" font-size="12" fill="#7a756b">16</text>
+<rect x="595" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~sonar ~tcrt" class="sh"></rect>
+<rect x="595" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar ~aa" class="on"></rect>
+<rect x="595" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar ~aa" class="on"></rect>
+<rect x="595" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt ~aa" class=""></rect>
+<rect x="595" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="tcrt ~aa" class=""></rect>
+<rect x="595" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="595" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~tcrt" class=""></rect>
+<rect x="595" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="595" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt ~aa" class=""></rect>
+<rect x="595" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="tcrt ~aa" class=""></rect>
+<text x="634" y="38" text-anchor="middle" font-size="12" fill="#7a756b">17</text>
+<text x="634" y="472" text-anchor="middle" font-size="12" fill="#7a756b">17</text>
+<rect x="629" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="629" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="629" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="629" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="629" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<g data-f=""><path d="M158 104 C158 28.700000000000003 260 28.700000000000003 260 70" fill="none" stroke="#e0b000" stroke-width="5" stroke-linecap="round"></path><rect x="154" y="100" width="8" height="8" fill="#888"></rect><rect x="256" y="66" width="8" height="8" fill="#888"></rect></g>
+<g data-f="~cap"><path d="M532 206 L532 308" fill="none" stroke="#3b3f46" stroke-width="5" stroke-linecap="round"></path><rect x="528" y="202" width="8" height="8" fill="#888"></rect><rect x="528" y="304" width="8" height="8" fill="#888"></rect></g>
+<g data-f="aa ~bt ~sonar ~tcrt" class="sh"><path d="M396 138 C396 13.400000000000006 600 13.400000000000006 600 70" fill="none" stroke="#d9363e" stroke-width="5" stroke-linecap="round"></path><rect x="392" y="134" width="8" height="8" fill="#888"></rect><rect x="596" y="66" width="8" height="8" fill="#888"></rect></g>
+<g data-f="aa ~bt ~tcrt" class=""><path d="M532 172 C532 135.8 600 135.8 600 342" fill="none" stroke="#3b3f46" stroke-width="5" stroke-linecap="round"></path><rect x="528" y="168" width="8" height="8" fill="#888"></rect><rect x="596" y="338" width="8" height="8" fill="#888"></rect></g>
+<g data-f=""><line x1="90" y1="206" x2="90" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(90.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="85" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="90" y1="172" x2="124" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(107.0 240.0) rotate(75.96375653207353)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="119" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="158" y1="206" x2="158" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(158.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="153" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="192" y1="206" x2="192" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(192.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="187" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="192" y1="172" x2="226" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(209.0 240.0) rotate(75.96375653207353)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="221" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="260" y1="206" x2="260" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(260.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="255" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="294" y1="206" x2="294" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(294.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="289" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="294" y1="172" x2="328" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(311.0 240.0) rotate(75.96375653207353)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="323" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="362" y1="206" x2="362" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(362.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="357" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="430" y1="138" x2="532" y2="138" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(481.0 138.0) rotate(0.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="-3" y="-6" width="3" height="12" fill="#151515"></rect><rect x="2" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="476.0" y="160" font-size="11" font-weight="700" fill="#7a4a1e">10kΩ</text></g>
+<g data-f=""><line x1="566" y1="206" x2="566" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(566.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="-3" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="561" y="330" font-size="11" font-weight="700" fill="#7a4a1e">220Ω</text></g>
+<g data-f="bt" class=""><line x1="634" y1="308" x2="634" y2="206" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(634.0 257.0) rotate(-90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="-3" y="-6" width="3" height="12" fill="#151515"></rect><rect x="2" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="629" y="330" font-size="11" font-weight="700" fill="#7a4a1e">1kΩ</text></g>
+<g data-f="bt" class=""><line x1="634" y1="172" x2="600" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(617.0 240.0) rotate(104.03624346792648)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="-3" y="-6" width="3" height="12" fill="#151515"></rect><rect x="2" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="595" y="330" font-size="11" font-weight="700" fill="#7a4a1e">2kΩ</text></g>
+<g data-f="cap"><title>470µF(100µF 자리): j13 긴 다리(+), j14 짧은 다리(−), 다리를 왼쪽(줄 번호가 작은 쪽)으로 구부려 몸통은 j줄 바깥쪽에 세움</title><circle cx="450.4" cy="457.386" r="53.5433" fill="none" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="5 4"></circle><line x1="446.4" y1="457.386" x2="498" y2="444" stroke="#9aa0a6" stroke-width="2.5" stroke-linecap="round"></line><line x1="454.4" y1="457.386" x2="532" y2="444" stroke="#9aa0a6" stroke-width="2.5" stroke-linecap="round"></line><path d="M439.4 433.386 V457.386 A11 4.62 0 0 0 461.4 457.386 V433.386 Z" fill="#26282c" stroke="#111214" stroke-width="1"></path><ellipse cx="450.4" cy="433.386" rx="11" ry="4.62" fill="#c4c9cf" stroke="#111214" stroke-width="1"></ellipse><path d="M453.7 437.793 A11 4.62 0 0 0 461.4 433.386 V457.386 A11 4.62 0 0 1 453.7 461.793 Z" fill="#b9bec6" stroke="#111214" stroke-width="0.6"></path><text x="457.66" y="445.786" text-anchor="middle" font-size="10" font-weight="700" fill="#26282c">−</text><text x="457.66" y="455.386" text-anchor="middle" font-size="10" font-weight="700" fill="#26282c">−</text><text x="446.55" y="450.586" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">+</text></g>
+<g data-f=""><title>1. a1: UNO D5에서 오는 선</title><rect x="84" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="105" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="105" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">1</text></g>
+<g data-f=""><title>2. a3: UNO D4에서 오는 선</title><rect x="152" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="173" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="173" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">2</text></g>
+<g data-f=""><title>3. a4: UNO D7에서 오는 선</title><rect x="186" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="207" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="207" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">3</text></g>
+<g data-f=""><title>4. a7: UNO D6에서 오는 선</title><rect x="288" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="309" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="309" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">4</text></g>
+<g data-f=""><title>5. a9: UNO D13에서 오는 선</title><rect x="356" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="377" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="377" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">5</text></g>
+<g data-f="aa ~bt ~sonar ~tcrt" class="sh"><title>6. b10: UNO 5V에서 오는 선</title><rect x="390" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="411" cy="90" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="411" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">6</text></g>
+<g data-f="~aa" class=""><title>8. d10: LCD VCC</title><rect x="390" y="164" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="411" cy="158" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="411" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">8</text></g>
+<g data-f=""><title>9. b11: → UNO A2</title><rect x="424" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="445" cy="90" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="445" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">9</text></g>
+<g data-f=""><title>10. b12: → UNO A0</title><rect x="458" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="479" cy="90" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="479" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">10</text></g>
+<g data-f="aa ~bt ~tcrt" class=""><title>11. b14: UNO GND에서 오는 선</title><rect x="526" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="90" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">11</text></g>
+<g data-f=""><title>13. b15: UNO A1에서 오는 선</title><rect x="560" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="581" cy="90" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="581" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">13</text></g>
+<g data-f=""><title>14. j1: 전조등 왼쪽 LED 긴 다리(+)</title><rect x="84" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="105" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="105" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">14</text></g>
+<g data-f=""><title>15. j2: 전조등 오른쪽 LED 긴 다리(+)</title><rect x="118" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="139" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="139" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">15</text></g>
+<g data-f=""><title>16. j3: 앞 왼쪽 깜빡이 LED 긴 다리(+)</title><rect x="152" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="173" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="173" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">16</text></g>
+<g data-f=""><title>17. j4: 앞 오른쪽 깜빡이 LED 긴 다리(+)</title><rect x="186" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="207" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="207" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">17</text></g>
+<g data-f=""><title>18. j5: 뒤 오른쪽 깜빡이 LED 긴 다리(+)</title><rect x="220" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="241" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="241" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">18</text></g>
+<g data-f=""><title>19. j6: 뒤 왼쪽 깜빡이 LED 긴 다리(+)</title><rect x="254" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="275" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="275" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">19</text></g>
+<g data-f=""><title>20. j7: 미등 왼쪽 LED 긴 다리(+)</title><rect x="288" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="309" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="309" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">20</text></g>
+<g data-f=""><title>21. j8: 미등 오른쪽 LED 긴 다리(+)</title><rect x="322" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="343" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="343" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">21</text></g>
+<g data-f=""><title>22. j9: 후진등 LED 긴 다리(+)</title><rect x="356" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="377" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="377" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">22</text></g>
+<g data-f="~cap"><title>23. f13: ESC 빨강</title><rect x="492" y="300" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e8820c" stroke-width="3"></rect><circle cx="513" cy="294" r="10.5" fill="#fff" stroke="#e8820c" stroke-width="2.5"></circle><text x="513" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">23</text></g>
+<g data-f="~cap"><title>24. g13: 조향 서보 빨강</title><rect x="492" y="334" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e8820c" stroke-width="3"></rect><circle cx="513" cy="328" r="10.5" fill="#fff" stroke="#e8820c" stroke-width="2.5"></circle><text x="513" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">24</text></g>
+<g data-f="~cap"><title>25. h13: 와이퍼 SG90 빨강</title><rect x="492" y="368" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e8820c" stroke-width="3"></rect><circle cx="513" cy="362" r="10.5" fill="#fff" stroke="#e8820c" stroke-width="2.5"></circle><text x="513" y="366" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">25</text></g>
+<g data-f="~cap"><title>26. g14: ESC 검정</title><rect x="526" y="334" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="328" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">26</text></g>
+<g data-f="~cap"><title>27. h14: 조향 서보 검정</title><rect x="526" y="368" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="362" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="366" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">27</text></g>
+<g data-f="~cap"><title>28. i14: 와이퍼 SG90 갈색</title><rect x="526" y="402" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="396" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="400" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">28</text></g>
+<g data-f=""><title>29. j15: 부저 + (뒤 레일 띠의 부저로)</title><rect x="560" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="581" cy="430" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="581" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">29</text></g>
+<g data-f="~aa" class=""><title>30. a10: 가변저항 핀 3(오른쪽)에 가는 선</title><rect x="390" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="411" cy="56" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="411" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">30</text></g>
+<g data-f=""><title>31. a12: 가변저항 핀 2(가운데)에 가는 선</title><rect x="458" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="479" cy="56" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="479" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">31</text></g>
+<g data-f="~aa" class=""><title>32. a14: 가변저항 핀 1(왼쪽)에 가는 선</title><rect x="526" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="56" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">32</text></g>
+<g data-f="~aa" class=""><title>33. e10: 조도 센서 다리로 가는 선</title><rect x="390" y="198" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="411" cy="192" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="411" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">33</text></g>
+<g data-f=""><title>34. e11: 조도 센서 다리로 가는 선</title><rect x="424" y="198" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="445" cy="192" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="445" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">34</text></g>
+<g data-f="sonar ~aa" class="on"><title>7. b16: 뒤 초음파 VCC (c10에서 옮김)</title><rect x="594" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="615" cy="90" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="615" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">7</text></g>
+<g data-f="~aa" class=""><title>12. h16: LCD GND (d14에서 옮김)</title><rect x="594" y="368" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="615" cy="362" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="615" y="366" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">12</text></g>
+<g data-f="sonar" class="on"><title>35. a13: UNO D8에서 오는 선</title><rect x="492" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="513" cy="56" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="513" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">35</text></g>
+<g data-f="sonar" class="on"><title>36. b13: 뒤 초음파 Trig (D8 소켓에서 옮김)</title><rect x="492" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="513" cy="90" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="513" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">36</text></g>
+<g data-f="sonar" class="on"><title>37. c13: 앞 초음파 Trig</title><rect x="492" y="130" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="513" cy="124" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="513" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">37</text></g>
+<g data-f="sonar ~aa" class="on"><title>38. c16: 앞 초음파 VCC</title><rect x="594" y="130" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="615" cy="124" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="615" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">38</text></g>
+<g data-f="bt ~aa" class=""><title>39. d16: HC-06 VCC</title><rect x="594" y="164" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="615" cy="158" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="615" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">39</text></g>
+<g data-f="tcrt ~aa" class=""><title>40. e16: TCRT5000 VCC</title><rect x="594" y="198" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="615" cy="192" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="615" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">40</text></g>
+<g data-f="bt" class=""><title>41. a17: HC-06 RXD로 가는 선</title><rect x="628" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#7d4cc2" stroke-width="3"></rect><circle cx="649" cy="56" r="10.5" fill="#fff" stroke="#7d4cc2" stroke-width="2.5"></circle><text x="649" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">41</text></g>
+<g data-f="bt ~aa" class=""><title>42. i16: HC-06 GND</title><rect x="594" y="402" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="615" cy="396" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="615" y="400" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">42</text></g>
+<g data-f="tcrt ~aa" class=""><title>43. j16: TCRT5000 GND</title><rect x="594" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="615" cy="430" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="615" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">43</text></g>
+<g data-f="bt" class=""><title>44. j17: UNO D1에서 오는 선</title><rect x="628" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#7d4cc2" stroke-width="3"></rect><circle cx="649" cy="430" r="10.5" fill="#fff" stroke="#7d4cc2" stroke-width="2.5"></circle><text x="649" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">44</text></g>
+</g></svg>
+<figcaption><span class="swipe">그림은 옆으로 밀어 봅니다. </span>위 2단계 "브레드보드 꽂는 위치"와 같은 그림입니다. 고른 기능의 구멍과 선만 진하게 보입니다.</figcaption></figure></div><h3>쉴드 위에서 본 모습 (2단계)</h3><div class="board real hscroll"><figure><svg viewBox="-40 -130 978 974" role="img" aria-label="2단계 프로토 쉴드, 고른 기능의 선만 진하게"><rect x="0" y="0" width="918" height="714" rx="16" fill="#1f5fa8" stroke="#163f73" stroke-width="3"></rect>
+<rect x="-26" y="130" width="100" height="160" rx="4" fill="#b7bec7" stroke="#7d8793" stroke-width="2"></rect>
+<rect x="-12" y="520" width="82" height="140" rx="4" fill="#2b2b2b"></rect>
+<text x="24" y="215" text-anchor="middle" font-size="15" font-weight="700" fill="#151a22">USB</text>
+<g transform="translate(184 107)"><g transform="translate(0 10)">
+<rect x="47.4331" y="22.748" width="629.134" height="468.504" rx="14" fill="#f4f2ec" stroke="#cfcac0" stroke-width="2"></rect>
+<rect x="47.4331" y="251" width="629.134" height="12" fill="#e2ded4"></rect>
+<text x="60" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">a</text>
+<text x="60" y="109" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">b</text>
+<text x="60" y="143" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">c</text>
+<text x="60" y="177" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">d</text>
+<text x="60" y="211" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">e</text>
+<text x="60" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">f</text>
+<text x="60" y="347" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">g</text>
+<text x="60" y="381" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">h</text>
+<text x="60" y="415" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">i</text>
+<text x="60" y="449" text-anchor="middle" font-size="14" font-weight="700" fill="#7a756b">j</text>
+<text x="90" y="38" text-anchor="middle" font-size="12" fill="#7a756b">1</text>
+<text x="90" y="472" text-anchor="middle" font-size="12" fill="#7a756b">1</text>
+<rect x="85" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="85" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="85" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="85" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="85" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="85" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="124" y="38" text-anchor="middle" font-size="12" fill="#7a756b">2</text>
+<text x="124" y="472" text-anchor="middle" font-size="12" fill="#7a756b">2</text>
+<rect x="119" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="119" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="119" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="158" y="38" text-anchor="middle" font-size="12" fill="#7a756b">3</text>
+<text x="158" y="472" text-anchor="middle" font-size="12" fill="#7a756b">3</text>
+<rect x="153" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="153" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="153" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="153" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="153" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="153" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="192" y="38" text-anchor="middle" font-size="12" fill="#7a756b">4</text>
+<text x="192" y="472" text-anchor="middle" font-size="12" fill="#7a756b">4</text>
+<rect x="187" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="187" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="187" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="187" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="187" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="187" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="226" y="38" text-anchor="middle" font-size="12" fill="#7a756b">5</text>
+<text x="226" y="472" text-anchor="middle" font-size="12" fill="#7a756b">5</text>
+<rect x="221" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="221" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="221" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="260" y="38" text-anchor="middle" font-size="12" fill="#7a756b">6</text>
+<text x="260" y="472" text-anchor="middle" font-size="12" fill="#7a756b">6</text>
+<rect x="255" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="255" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="255" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="255" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="255" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="294" y="38" text-anchor="middle" font-size="12" fill="#7a756b">7</text>
+<text x="294" y="472" text-anchor="middle" font-size="12" fill="#7a756b">7</text>
+<rect x="289" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="289" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="289" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="289" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="289" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="289" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="328" y="38" text-anchor="middle" font-size="12" fill="#7a756b">8</text>
+<text x="328" y="472" text-anchor="middle" font-size="12" fill="#7a756b">8</text>
+<rect x="323" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="323" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="323" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="362" y="38" text-anchor="middle" font-size="12" fill="#7a756b">9</text>
+<text x="362" y="472" text-anchor="middle" font-size="12" fill="#7a756b">9</text>
+<rect x="357" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="357" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="357" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="357" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="357" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="396" y="38" text-anchor="middle" font-size="12" fill="#7a756b">10</text>
+<text x="396" y="472" text-anchor="middle" font-size="12" fill="#7a756b">10</text>
+<rect x="391" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="391" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~sonar ~tcrt" class="sh"></rect>
+<rect x="391" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~sonar ~tcrt" class="sh"></rect>
+<rect x="391" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="391" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="391" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="391" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="391" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="391" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="391" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<text x="430" y="38" text-anchor="middle" font-size="12" fill="#7a756b">11</text>
+<text x="430" y="472" text-anchor="middle" font-size="12" fill="#7a756b">11</text>
+<rect x="425" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="425" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="425" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="425" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="425" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<text x="464" y="38" text-anchor="middle" font-size="12" fill="#7a756b">12</text>
+<text x="464" y="472" text-anchor="middle" font-size="12" fill="#7a756b">12</text>
+<rect x="459" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="459" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="459" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="459" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<text x="498" y="38" text-anchor="middle" font-size="12" fill="#7a756b">13</text>
+<text x="498" y="472" text-anchor="middle" font-size="12" fill="#7a756b">13</text>
+<rect x="493" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar" class="on"></rect>
+<rect x="493" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar" class="on"></rect>
+<rect x="493" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar" class="on"></rect>
+<rect x="493" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="493" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="493" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="493" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="493" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="493" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="493" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="cap"></rect>
+<text x="532" y="38" text-anchor="middle" font-size="12" fill="#7a756b">14</text>
+<text x="532" y="472" text-anchor="middle" font-size="12" fill="#7a756b">14</text>
+<rect x="527" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="527" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~tcrt" class=""></rect>
+<rect x="527" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="527" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~tcrt" class=""></rect>
+<rect x="527" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~cap"></rect>
+<rect x="527" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="cap"></rect>
+<text x="566" y="38" text-anchor="middle" font-size="12" fill="#7a756b">15</text>
+<text x="566" y="472" text-anchor="middle" font-size="12" fill="#7a756b">15</text>
+<rect x="561" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="561" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="561" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<rect x="561" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="561" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f=""></rect>
+<text x="600" y="38" text-anchor="middle" font-size="12" fill="#7a756b">16</text>
+<text x="600" y="472" text-anchor="middle" font-size="12" fill="#7a756b">16</text>
+<rect x="595" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~sonar ~tcrt" class="sh"></rect>
+<rect x="595" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar ~aa" class="on"></rect>
+<rect x="595" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="sonar ~aa" class="on"></rect>
+<rect x="595" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt ~aa" class=""></rect>
+<rect x="595" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="tcrt ~aa" class=""></rect>
+<rect x="595" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="595" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="aa ~bt ~tcrt" class=""></rect>
+<rect x="595" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="~aa" class=""></rect>
+<rect x="595" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt ~aa" class=""></rect>
+<rect x="595" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="tcrt ~aa" class=""></rect>
+<text x="634" y="38" text-anchor="middle" font-size="12" fill="#7a756b">17</text>
+<text x="634" y="472" text-anchor="middle" font-size="12" fill="#7a756b">17</text>
+<rect x="629" y="65" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="629" y="99" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="133" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="167" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="629" y="201" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="629" y="303" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<rect x="629" y="337" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="371" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="405" width="10" height="10" rx="2" fill="#2b2925" opacity="0.35"></rect>
+<rect x="629" y="439" width="10" height="10" rx="2" fill="#2b2925" opacity="1" data-f="bt" class=""></rect>
+<g data-f=""><path d="M158 104 C158 28.700000000000003 260 28.700000000000003 260 70" fill="none" stroke="#e0b000" stroke-width="5" stroke-linecap="round"></path><rect x="154" y="100" width="8" height="8" fill="#888"></rect><rect x="256" y="66" width="8" height="8" fill="#888"></rect></g>
+<g data-f="~cap"><path d="M532 206 L532 308" fill="none" stroke="#3b3f46" stroke-width="5" stroke-linecap="round"></path><rect x="528" y="202" width="8" height="8" fill="#888"></rect><rect x="528" y="304" width="8" height="8" fill="#888"></rect></g>
+<g data-f="aa ~bt ~sonar ~tcrt" class="sh"><path d="M396 138 C396 13.400000000000006 600 13.400000000000006 600 70" fill="none" stroke="#d9363e" stroke-width="5" stroke-linecap="round"></path><rect x="392" y="134" width="8" height="8" fill="#888"></rect><rect x="596" y="66" width="8" height="8" fill="#888"></rect></g>
+<g data-f="aa ~bt ~tcrt" class=""><path d="M532 172 C532 135.8 600 135.8 600 342" fill="none" stroke="#3b3f46" stroke-width="5" stroke-linecap="round"></path><rect x="528" y="168" width="8" height="8" fill="#888"></rect><rect x="596" y="338" width="8" height="8" fill="#888"></rect></g>
+<g data-f=""><line x1="90" y1="206" x2="90" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(90.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="85" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="90" y1="172" x2="124" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(107.0 240.0) rotate(75.96375653207353)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="119" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="158" y1="206" x2="158" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(158.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="153" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="192" y1="206" x2="192" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(192.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="187" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="192" y1="172" x2="226" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(209.0 240.0) rotate(75.96375653207353)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="221" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="260" y1="206" x2="260" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(260.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="255" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="294" y1="206" x2="294" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(294.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="289" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="294" y1="172" x2="328" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(311.0 240.0) rotate(75.96375653207353)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="323" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="362" y1="206" x2="362" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(362.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="-3" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="357" y="330" font-size="11" font-weight="700" fill="#7a4a1e">330Ω</text></g>
+<g data-f=""><line x1="430" y1="138" x2="532" y2="138" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(481.0 138.0) rotate(0.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="-3" y="-6" width="3" height="12" fill="#151515"></rect><rect x="2" y="-6" width="3" height="12" fill="#e8820c"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="476.0" y="160" font-size="11" font-weight="700" fill="#7a4a1e">10kΩ</text></g>
+<g data-f=""><line x1="566" y1="206" x2="566" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(566.0 257.0) rotate(90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="-3" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="2" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="561" y="330" font-size="11" font-weight="700" fill="#7a4a1e">220Ω</text></g>
+<g data-f="bt" class=""><line x1="634" y1="308" x2="634" y2="206" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(634.0 257.0) rotate(-90.0)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#7a4a1e"></rect><rect x="-3" y="-6" width="3" height="12" fill="#151515"></rect><rect x="2" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="629" y="330" font-size="11" font-weight="700" fill="#7a4a1e">1kΩ</text></g>
+<g data-f="bt" class=""><line x1="634" y1="172" x2="600" y2="308" stroke="#9aa0a6" stroke-width="2.5"></line><g transform="translate(617.0 240.0) rotate(104.03624346792648)"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e6cfa3" stroke="#a88a5a"></rect><rect x="-8" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="-3" y="-6" width="3" height="12" fill="#151515"></rect><rect x="2" y="-6" width="3" height="12" fill="#d9363e"></rect><rect x="8" y="-6" width="2.5" height="12" fill="#c9a24a"></rect></g><text x="595" y="330" font-size="11" font-weight="700" fill="#7a4a1e">2kΩ</text></g>
+<g data-f="cap"><title>470µF(100µF 자리): j13 긴 다리(+), j14 짧은 다리(−), 다리를 왼쪽(줄 번호가 작은 쪽)으로 구부려 몸통은 j줄 바깥쪽에 세움</title><circle cx="450.4" cy="457.386" r="53.5433" fill="none" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="5 4"></circle><line x1="446.4" y1="457.386" x2="498" y2="444" stroke="#9aa0a6" stroke-width="2.5" stroke-linecap="round"></line><line x1="454.4" y1="457.386" x2="532" y2="444" stroke="#9aa0a6" stroke-width="2.5" stroke-linecap="round"></line><path d="M439.4 433.386 V457.386 A11 4.62 0 0 0 461.4 457.386 V433.386 Z" fill="#26282c" stroke="#111214" stroke-width="1"></path><ellipse cx="450.4" cy="433.386" rx="11" ry="4.62" fill="#c4c9cf" stroke="#111214" stroke-width="1"></ellipse><path d="M453.7 437.793 A11 4.62 0 0 0 461.4 433.386 V457.386 A11 4.62 0 0 1 453.7 461.793 Z" fill="#b9bec6" stroke="#111214" stroke-width="0.6"></path><text x="457.66" y="445.786" text-anchor="middle" font-size="10" font-weight="700" fill="#26282c">−</text><text x="457.66" y="455.386" text-anchor="middle" font-size="10" font-weight="700" fill="#26282c">−</text><text x="446.55" y="450.586" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">+</text></g>
+<g data-f=""><title>1. a1: UNO D5에서 오는 선</title><rect x="84" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="105" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="105" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">1</text></g>
+<g data-f=""><title>2. a3: UNO D4에서 오는 선</title><rect x="152" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="173" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="173" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">2</text></g>
+<g data-f=""><title>3. a4: UNO D7에서 오는 선</title><rect x="186" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="207" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="207" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">3</text></g>
+<g data-f=""><title>4. a7: UNO D6에서 오는 선</title><rect x="288" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="309" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="309" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">4</text></g>
+<g data-f=""><title>5. a9: UNO D13에서 오는 선</title><rect x="356" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="377" cy="56" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="377" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">5</text></g>
+<g data-f="aa ~bt ~sonar ~tcrt" class="sh"><title>6. b10: UNO 5V에서 오는 선</title><rect x="390" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="411" cy="90" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="411" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">6</text></g>
+<g data-f="~aa" class=""><title>8. d10: LCD VCC</title><rect x="390" y="164" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="411" cy="158" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="411" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">8</text></g>
+<g data-f=""><title>9. b11: → UNO A2</title><rect x="424" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="445" cy="90" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="445" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">9</text></g>
+<g data-f=""><title>10. b12: → UNO A0</title><rect x="458" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="479" cy="90" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="479" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">10</text></g>
+<g data-f="aa ~bt ~tcrt" class=""><title>11. b14: UNO GND에서 오는 선</title><rect x="526" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="90" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">11</text></g>
+<g data-f=""><title>13. b15: UNO A1에서 오는 선</title><rect x="560" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="581" cy="90" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="581" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">13</text></g>
+<g data-f=""><title>14. j1: 전조등 왼쪽 LED 긴 다리(+)</title><rect x="84" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="105" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="105" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">14</text></g>
+<g data-f=""><title>15. j2: 전조등 오른쪽 LED 긴 다리(+)</title><rect x="118" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="139" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="139" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">15</text></g>
+<g data-f=""><title>16. j3: 앞 왼쪽 깜빡이 LED 긴 다리(+)</title><rect x="152" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="173" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="173" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">16</text></g>
+<g data-f=""><title>17. j4: 앞 오른쪽 깜빡이 LED 긴 다리(+)</title><rect x="186" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="207" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="207" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">17</text></g>
+<g data-f=""><title>18. j5: 뒤 오른쪽 깜빡이 LED 긴 다리(+)</title><rect x="220" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="241" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="241" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">18</text></g>
+<g data-f=""><title>19. j6: 뒤 왼쪽 깜빡이 LED 긴 다리(+)</title><rect x="254" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="275" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="275" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">19</text></g>
+<g data-f=""><title>20. j7: 미등 왼쪽 LED 긴 다리(+)</title><rect x="288" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="309" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="309" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">20</text></g>
+<g data-f=""><title>21. j8: 미등 오른쪽 LED 긴 다리(+)</title><rect x="322" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="343" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="343" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">21</text></g>
+<g data-f=""><title>22. j9: 후진등 LED 긴 다리(+)</title><rect x="356" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#1f9d55" stroke-width="3"></rect><circle cx="377" cy="430" r="10.5" fill="#fff" stroke="#1f9d55" stroke-width="2.5"></circle><text x="377" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">22</text></g>
+<g data-f="~cap"><title>23. f13: ESC 빨강</title><rect x="492" y="300" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e8820c" stroke-width="3"></rect><circle cx="513" cy="294" r="10.5" fill="#fff" stroke="#e8820c" stroke-width="2.5"></circle><text x="513" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">23</text></g>
+<g data-f="~cap"><title>24. g13: 조향 서보 빨강</title><rect x="492" y="334" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e8820c" stroke-width="3"></rect><circle cx="513" cy="328" r="10.5" fill="#fff" stroke="#e8820c" stroke-width="2.5"></circle><text x="513" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">24</text></g>
+<g data-f="~cap"><title>25. h13: 와이퍼 SG90 빨강</title><rect x="492" y="368" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e8820c" stroke-width="3"></rect><circle cx="513" cy="362" r="10.5" fill="#fff" stroke="#e8820c" stroke-width="2.5"></circle><text x="513" y="366" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">25</text></g>
+<g data-f="~cap"><title>26. g14: ESC 검정</title><rect x="526" y="334" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="328" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">26</text></g>
+<g data-f="~cap"><title>27. h14: 조향 서보 검정</title><rect x="526" y="368" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="362" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="366" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">27</text></g>
+<g data-f="~cap"><title>28. i14: 와이퍼 SG90 갈색</title><rect x="526" y="402" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="396" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="400" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">28</text></g>
+<g data-f=""><title>29. j15: 부저 + (뒤 레일 띠의 부저로)</title><rect x="560" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#e0b000" stroke-width="3"></rect><circle cx="581" cy="430" r="10.5" fill="#fff" stroke="#e0b000" stroke-width="2.5"></circle><text x="581" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">29</text></g>
+<g data-f="~aa" class=""><title>30. a10: 가변저항 핀 3(오른쪽)에 가는 선</title><rect x="390" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="411" cy="56" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="411" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">30</text></g>
+<g data-f=""><title>31. a12: 가변저항 핀 2(가운데)에 가는 선</title><rect x="458" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="479" cy="56" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="479" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">31</text></g>
+<g data-f="~aa" class=""><title>32. a14: 가변저항 핀 1(왼쪽)에 가는 선</title><rect x="526" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="547" cy="56" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="547" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">32</text></g>
+<g data-f="~aa" class=""><title>33. e10: 조도 센서 다리로 가는 선</title><rect x="390" y="198" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="411" cy="192" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="411" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">33</text></g>
+<g data-f=""><title>34. e11: 조도 센서 다리로 가는 선</title><rect x="424" y="198" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="445" cy="192" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="445" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">34</text></g>
+<g data-f="sonar ~aa" class="on"><title>7. b16: 뒤 초음파 VCC (c10에서 옮김)</title><rect x="594" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="615" cy="90" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="615" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">7</text></g>
+<g data-f="~aa" class=""><title>12. h16: LCD GND (d14에서 옮김)</title><rect x="594" y="368" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="615" cy="362" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="615" y="366" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">12</text></g>
+<g data-f="sonar" class="on"><title>35. a13: UNO D8에서 오는 선</title><rect x="492" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="513" cy="56" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="513" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">35</text></g>
+<g data-f="sonar" class="on"><title>36. b13: 뒤 초음파 Trig (D8 소켓에서 옮김)</title><rect x="492" y="96" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="513" cy="90" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="513" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">36</text></g>
+<g data-f="sonar" class="on"><title>37. c13: 앞 초음파 Trig</title><rect x="492" y="130" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#2f6fd6" stroke-width="3"></rect><circle cx="513" cy="124" r="10.5" fill="#fff" stroke="#2f6fd6" stroke-width="2.5"></circle><text x="513" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">37</text></g>
+<g data-f="sonar ~aa" class="on"><title>38. c16: 앞 초음파 VCC</title><rect x="594" y="130" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="615" cy="124" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="615" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">38</text></g>
+<g data-f="bt ~aa" class=""><title>39. d16: HC-06 VCC</title><rect x="594" y="164" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="615" cy="158" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="615" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">39</text></g>
+<g data-f="tcrt ~aa" class=""><title>40. e16: TCRT5000 VCC</title><rect x="594" y="198" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#d9363e" stroke-width="3"></rect><circle cx="615" cy="192" r="10.5" fill="#fff" stroke="#d9363e" stroke-width="2.5"></circle><text x="615" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">40</text></g>
+<g data-f="bt" class=""><title>41. a17: HC-06 RXD로 가는 선</title><rect x="628" y="62" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#7d4cc2" stroke-width="3"></rect><circle cx="649" cy="56" r="10.5" fill="#fff" stroke="#7d4cc2" stroke-width="2.5"></circle><text x="649" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">41</text></g>
+<g data-f="bt ~aa" class=""><title>42. i16: HC-06 GND</title><rect x="594" y="402" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="615" cy="396" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="615" y="400" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">42</text></g>
+<g data-f="tcrt ~aa" class=""><title>43. j16: TCRT5000 GND</title><rect x="594" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#3b3f46" stroke-width="3"></rect><circle cx="615" cy="430" r="10.5" fill="#fff" stroke="#3b3f46" stroke-width="2.5"></circle><text x="615" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">43</text></g>
+<g data-f="bt" class=""><title>44. j17: UNO D1에서 오는 선</title><rect x="628" y="436" width="12" height="16" rx="2" fill="#1b1b1b" stroke="#7d4cc2" stroke-width="3"></rect><circle cx="649" cy="430" r="10.5" fill="#fff" stroke="#7d4cc2" stroke-width="2.5"></circle><text x="649" y="434" text-anchor="middle" font-size="11.5" font-weight="700" fill="#151a22">44</text></g>
+</g></g>
+<g data-f="aa" class=""><text x="-34" y="690" font-size="14" font-weight="700" fill="#e8820c">AA 9V 플러그</text><rect x="-14" y="518" width="86" height="144" rx="5" fill="none" stroke="#e8820c" stroke-width="3" stroke-dasharray="7 5"></rect></g>
+<rect x="268.6" y="51" width="632.4" height="34" rx="3" fill="#151515"></rect>
+<g data-f=""><circle cx="285.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="285.6" cy="34" r="3" fill="#163f73"></circle><rect x="277.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a"></rect><text transform="translate(285.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#8a94a3">SCL</text></g>
+<g data-f=""><circle cx="319.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="319.6" cy="34" r="3" fill="#163f73"></circle><rect x="311.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a"></rect><text transform="translate(319.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#8a94a3">SDA</text></g>
+<g data-f=""><circle cx="353.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="353.6" cy="34" r="3" fill="#163f73"></circle><rect x="345.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a"></rect><text transform="translate(353.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#8a94a3">AREF</text></g>
+<g data-f="aa ~bt ~sonar ~tcrt" class="sh"><line x1="387.6" y1="68" x2="387.6" y2="-8" stroke="#8a94a3" stroke-width="3"></line><circle cx="387.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="387.6" cy="34" r="3" fill="#163f73"></circle><rect x="379.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#8a94a3" stroke-width="3"></rect><text transform="translate(387.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">GND</text><rect x="375.6" y="-56" width="24" height="48" rx="6" fill="#8a94a3"></rect><text transform="translate(387.6 -32) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">뒤 띠</text></g>
+<g data-f=""><circle cx="421.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="421.6" cy="34" r="3" fill="#163f73"></circle><rect x="413.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e0b000" stroke-width="3"></rect><text transform="translate(421.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D13</text><circle cx="421.6" cy="68" r="12" fill="#fff" stroke="#e0b000" stroke-width="3"></circle><text x="421.6" y="72.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">5</text></g>
+<g data-f="sonar" class="on"><line x1="455.6" y1="68" x2="455.6" y2="-8" stroke="#2f6fd6" stroke-width="3"></line><circle cx="455.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="455.6" cy="34" r="3" fill="#163f73"></circle><rect x="447.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#2f6fd6" stroke-width="3"></rect><text transform="translate(455.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D12</text><rect x="443.6" y="-56" width="24" height="48" rx="6" fill="#2f6fd6"></rect><text transform="translate(455.6 -32) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">앞 Echo</text></g>
+<g data-f=""><line x1="489.6" y1="68" x2="489.6" y2="-8" stroke="#2f6fd6" stroke-width="3"></line><circle cx="489.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="489.6" cy="34" r="3" fill="#163f73"></circle><rect x="481.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#2f6fd6" stroke-width="3"></rect><text transform="translate(489.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D11</text><rect x="477.6" y="-56" width="24" height="48" rx="6" fill="#2f6fd6"></rect><text transform="translate(489.6 -32) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">Echo</text></g>
+<g data-f=""><line x1="523.6" y1="68" x2="523.6" y2="-8" stroke="#e8820c" stroke-width="3"></line><circle cx="523.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="523.6" cy="34" r="3" fill="#163f73"></circle><rect x="515.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e8820c" stroke-width="3"></rect><text transform="translate(523.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D10</text><rect x="511.6" y="-56" width="24" height="48" rx="6" fill="#e8820c"></rect><text transform="translate(523.6 -32) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">조향</text></g>
+<g data-f=""><line x1="557.6" y1="68" x2="557.6" y2="-8" stroke="#e8820c" stroke-width="3"></line><circle cx="557.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="557.6" cy="34" r="3" fill="#163f73"></circle><rect x="549.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e8820c" stroke-width="3"></rect><text transform="translate(557.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D9</text><rect x="545.6" y="-56" width="24" height="48" rx="6" fill="#e8820c"></rect><text transform="translate(557.6 -32) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">ESC</text></g>
+<g data-f="sonar" class="on"><circle cx="591.6" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="591.6" cy="34" r="3" fill="#163f73"></circle><rect x="583.6" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#2f6fd6" stroke-width="3"></rect><text transform="translate(591.6 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D8</text><circle cx="591.6" cy="68" r="12" fill="#fff" stroke="#2f6fd6" stroke-width="3"></circle><text x="591.6" y="72.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">35</text></g>
+<g data-f=""><circle cx="646" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="646" cy="34" r="3" fill="#163f73"></circle><rect x="638" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e0b000" stroke-width="3"></rect><text transform="translate(646 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D7</text><circle cx="646" cy="68" r="12" fill="#fff" stroke="#e0b000" stroke-width="3"></circle><text x="646" y="72.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">3</text></g>
+<g data-f=""><circle cx="680" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="680" cy="34" r="3" fill="#163f73"></circle><rect x="672" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e0b000" stroke-width="3"></rect><text transform="translate(680 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D6</text><circle cx="680" cy="68" r="12" fill="#fff" stroke="#e0b000" stroke-width="3"></circle><text x="680" y="72.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">4</text></g>
+<g data-f=""><circle cx="714" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="714" cy="34" r="3" fill="#163f73"></circle><rect x="706" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e0b000" stroke-width="3"></rect><text transform="translate(714 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D5</text><circle cx="714" cy="68" r="12" fill="#fff" stroke="#e0b000" stroke-width="3"></circle><text x="714" y="72.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">1</text></g>
+<g data-f=""><circle cx="748" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="748" cy="34" r="3" fill="#163f73"></circle><rect x="740" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e0b000" stroke-width="3"></rect><text transform="translate(748 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D4</text><circle cx="748" cy="68" r="12" fill="#fff" stroke="#e0b000" stroke-width="3"></circle><text x="748" y="72.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">2</text></g>
+<g data-f=""><line x1="782" y1="68" x2="782" y2="-8" stroke="#e8820c" stroke-width="3"></line><circle cx="782" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="782" cy="34" r="3" fill="#163f73"></circle><rect x="774" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e8820c" stroke-width="3"></rect><text transform="translate(782 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D3</text><rect x="770" y="-56" width="24" height="48" rx="6" fill="#e8820c"></rect><text transform="translate(782 -32) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">와이퍼</text></g>
+<g data-f="tcrt"><line x1="816" y1="68" x2="816" y2="-8" stroke="#2f6fd6" stroke-width="3"></line><circle cx="816" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="816" cy="34" r="3" fill="#163f73"></circle><rect x="808" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#2f6fd6" stroke-width="3"></rect><text transform="translate(816 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D2</text><rect x="804" y="-56" width="24" height="48" rx="6" fill="#2f6fd6"></rect><text transform="translate(816 -32) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">TCRT</text></g>
+<g data-f="bt" class=""><circle cx="850" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="850" cy="34" r="3" fill="#163f73"></circle><rect x="842" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#7d4cc2" stroke-width="3"></rect><text transform="translate(850 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D1</text><circle cx="850" cy="68" r="12" fill="#fff" stroke="#7d4cc2" stroke-width="3"></circle><text x="850" y="72.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">44</text></g>
+<g data-f="bt" class=""><line x1="884" y1="68" x2="884" y2="-8" stroke="#7d4cc2" stroke-width="3"></line><circle cx="884" cy="34" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="884" cy="34" r="3" fill="#163f73"></circle><rect x="876" y="60" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#7d4cc2" stroke-width="3"></rect><text transform="translate(884 -64) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">D0</text><rect x="872" y="-56" width="24" height="48" rx="6" fill="#7d4cc2"></rect><text transform="translate(884 -32) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">HC-06</text></g>
+<rect x="357" y="629" width="510" height="34" rx="3" fill="#151515"></rect>
+<g data-f=""><circle cx="374" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="374" cy="680" r="3" fill="#163f73"></circle><rect x="366" y="638" width="16" height="16" rx="2" fill="#3a3a3a"></rect></g>
+<g data-f=""><circle cx="408" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="408" cy="680" r="3" fill="#163f73"></circle><rect x="400" y="638" width="16" height="16" rx="2" fill="#3a3a3a"></rect><text transform="translate(408 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#8a94a3">IOREF</text></g>
+<g data-f=""><circle cx="442" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="442" cy="680" r="3" fill="#163f73"></circle><rect x="434" y="638" width="16" height="16" rx="2" fill="#3a3a3a"></rect><text transform="translate(442 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#8a94a3">RESET</text></g>
+<g data-f=""><circle cx="476" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="476" cy="680" r="3" fill="#163f73"></circle><rect x="468" y="638" width="16" height="16" rx="2" fill="#3a3a3a"></rect><text transform="translate(476 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#8a94a3">3V3</text></g>
+<g data-f="aa ~bt ~sonar ~tcrt" class="sh"><circle cx="510" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="510" cy="680" r="3" fill="#163f73"></circle><rect x="502" y="638" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#d9363e" stroke-width="3"></rect><text transform="translate(510 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">5V</text><circle cx="510" cy="646" r="12" fill="#fff" stroke="#d9363e" stroke-width="3"></circle><text x="510" y="650.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">6</text></g>
+<g data-f="aa ~bt ~sonar ~tcrt" class="sh"><circle cx="544" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="544" cy="680" r="3" fill="#163f73"></circle><rect x="536" y="638" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#3b3f46" stroke-width="3"></rect><text transform="translate(544 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">GND</text><circle cx="544" cy="646" r="12" fill="#fff" stroke="#3b3f46" stroke-width="3"></circle><text x="544" y="650.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">11</text></g>
+<g data-f="aa ~bt ~sonar ~tcrt" class="sh"><line x1="578" y1="646" x2="578" y2="722" stroke="#8a94a3" stroke-width="3"></line><circle cx="578" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="578" cy="680" r="3" fill="#163f73"></circle><rect x="570" y="638" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#8a94a3" stroke-width="3"></rect><text transform="translate(578 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">GND</text><rect x="566" y="722" width="24" height="48" rx="6" fill="#8a94a3"></rect><text transform="translate(578 746) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">앞 띠</text></g>
+<g data-f=""><circle cx="612" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="612" cy="680" r="3" fill="#163f73"></circle><rect x="604" y="638" width="16" height="16" rx="2" fill="#3a3a3a"></rect><text transform="translate(612 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#8a94a3">VIN</text></g>
+<g data-f=""><circle cx="680" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="680" cy="680" r="3" fill="#163f73"></circle><rect x="672" y="638" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#2f6fd6" stroke-width="3"></rect><text transform="translate(680 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">A0</text><circle cx="680" cy="646" r="12" fill="#fff" stroke="#2f6fd6" stroke-width="3"></circle><text x="680" y="650.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">10</text></g>
+<g data-f=""><circle cx="714" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="714" cy="680" r="3" fill="#163f73"></circle><rect x="706" y="638" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#e0b000" stroke-width="3"></rect><text transform="translate(714 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">A1</text><circle cx="714" cy="646" r="12" fill="#fff" stroke="#e0b000" stroke-width="3"></circle><text x="714" y="650.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">13</text></g>
+<g data-f=""><circle cx="748" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="748" cy="680" r="3" fill="#163f73"></circle><rect x="740" y="638" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#2f6fd6" stroke-width="3"></rect><text transform="translate(748 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">A2</text><circle cx="748" cy="646" r="12" fill="#fff" stroke="#2f6fd6" stroke-width="3"></circle><text x="748" y="650.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#151a22">9</text></g>
+<g data-f=""><circle cx="782" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="782" cy="680" r="3" fill="#163f73"></circle><rect x="774" y="638" width="16" height="16" rx="2" fill="#3a3a3a"></rect><text transform="translate(782 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#8a94a3">A3</text></g>
+<g data-f=""><line x1="816" y1="646" x2="816" y2="722" stroke="#1f9d55" stroke-width="3"></line><circle cx="816" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="816" cy="680" r="3" fill="#163f73"></circle><rect x="808" y="638" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#1f9d55" stroke-width="3"></rect><text transform="translate(816 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">A4</text><rect x="804" y="722" width="24" height="48" rx="6" fill="#1f9d55"></rect><text transform="translate(816 746) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">SDA</text></g>
+<g data-f=""><line x1="850" y1="646" x2="850" y2="722" stroke="#1f9d55" stroke-width="3"></line><circle cx="850" cy="680" r="9" fill="#c8ccd2" stroke="#7d8793" stroke-width="2"></circle><circle cx="850" cy="680" r="3" fill="#163f73"></circle><rect x="842" y="638" width="16" height="16" rx="2" fill="#3a3a3a" stroke="#1f9d55" stroke-width="3"></rect><text transform="translate(850 778) rotate(-90)" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="#151a22">A5</text><rect x="838" y="722" width="24" height="48" rx="6" fill="#1f9d55"></rect><text transform="translate(850 746) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">SCL</text></g></svg>
+<figcaption><span class="swipe">그림은 옆으로 밀어 봅니다. </span>위 2단계 쉴드 그림과 같은 방향(USB 왼쪽). 고른 기능의 소켓과 선만 진하게 보입니다.</figcaption></figure></div></section><section class="band"><div class="hd"><h2>꽂는 방법</h2></div><ol class="steps"><li>1단계에서 바꿉니다 (이것만 바꾸고 나머지 1단계 선은 그대로):<ol><li><span class="wn" style="--c:var(--rd)">7</span><b>b16</b> 뒤 초음파 VCC 선을 c10에서 b16으로 옮기고, c10에는 수-수 점퍼 c10 → a16을 꽂습니다(5V 둘째 줄 a16~e16).<br><span class="ck2">되돌리기: 뒤 초음파 VCC 선을 b16에서 c10으로 되돌리고, c10 → a16 점퍼를 뺍니다.</span></li><li>뒤 초음파 Trig 선을 UNO D8 소켓에서 빼 b13에 꽂습니다(<span class="wn" style="--c:var(--bl)">36</span><b>b13</b>). D8 소켓에는 새 선 <span class="wn" style="--c:var(--bl)">35</span><b>a13</b>(D8 → a13)을 꽂습니다. 두 초음파가 D8을 같이 씁니다.<br><span class="ck2">되돌리기: 뒤 초음파 Trig 선을 b13에서 빼 UNO D8 소켓에 꽂고, 새 선 <span class="wn" style="--c:var(--bl)">35</span><b>a13</b>(D8 → a13)을 뺍니다.</span></li><li>앞 레일 띠를 바닥에서 51~60mm로 내립니다(덮개를 쓸 때). 앞 LED 4개의 짧은 다리는 암 점퍼로 띠에 잇습니다.<br><span class="ck2">되돌리기: 앞 레일 띠를 1단계 높이(바닥에서 73~82mm)로 되돌리고, 암 점퍼를 빼 짧은 다리를 1단계처럼 띠에 꽂습니다.</span></li></ol></li><li>선을 꽂습니다 (위 배선 카드의 연결과 같습니다):<ol><li>Trig: UNO D8 → <span class="wn" style="--c:var(--bl)">35</span> → a13. 13줄 a~e에서 b13 <span class="wn" style="--c:var(--bl)">36</span> → 뒤 Trig, c13 <span class="wn" style="--c:var(--bl)">37</span> → 앞 Trig.</li><li>Echo: 뒤 → UNO D11, 앞 → UNO D12(둘 다 소켓에 바로).</li><li>VCC: b16 <span class="wn" style="--c:var(--rd)">7</span> → 뒤, c16 <span class="wn" style="--c:var(--rd)">38</span> → 앞(5V 둘째 줄).</li><li>GND: 뒤 → 뒤 레일 띠, 앞 → 앞 레일 띠의 − 줄.</li></ol><br><span class="ck2">되돌리기: 새로 꽂은 선, 저항 2개, 바로 꽂은 선을 뽑습니다. 1단계 회로는 이것들을 쓰지 않으므로 그대로 동작합니다.</span></li><li>2단계 코드를 올립니다: <code>rc_car_stage2.zip</code>의 rc_car(또는 settings.h에서 HAS_FRONT_SONAR, HAS_WHEEL_SPEED를 true로)를 USB로 올립니다.<br><span class="ck2">확인: 시리얼 모니터(115200)에 <code>#RC-CAR ... front=1 speed=1</code>, <code>#front sonar: ok</code>가 나옵니다.</span><br><span class="ck2">되돌리기: 1단계 코드를 다시 올립니다: <a href="https://claude.ai/artifact/Hm8XYMpYf65RgekkQyTgw2#code">1단계 코드의 <code>rc_car.zip</code></a>(1단계 설정 스케치)을 올리거나, settings.h에서 HAS_FRONT_SONAR, HAS_WHEEL_SPEED를 false로 바꿉니다. 올리는 동안은 D0의 HC-06 TXD 선을 뽑아 둡니다.</span></li><li>센서를 확인합니다: 앞 초음파 30cm 앞에 손을 대고, 뒷바퀴의 흰 표시를 손으로 돌립니다.<br><span class="ck2">확인: RC Cockpit에서 앞 거리 값이 바뀌고, 흰 표시가 지날 때 TCRT 신호 불이 깜빡이며 바퀴 속도가 0에서 바뀝니다. 안 되면 아래 "확인 / 안 될 때"를 봅니다.</span><br><span class="ck2">되돌리기: 앞 초음파와 TCRT5000은 화면 표시와 센서 오류 상태에만 쓰이고 주행을 막지 않으므로, 안 되는 센서는 뽑아 두어도 차는 달립니다. 깨끗이 되돌리려면 1단계 코드를 올립니다.</span></li></ol></section><section class="band"><div class="hd"><h2>배치</h2></div><p>덮개 앞면의 16.5mm 구멍 2개(가운데에서 좌우 13mm, 높이 69mm)에 원통을 안쪽에서 끼웁니다. <span class="tag" style="--c:var(--pu)">제안</span> 핀이 아래를 보게 뒤집어 붙입니다: 위를 보면 핀과 선이 바로 위의 카메라 렌즈에 닿습니다.</p><table><thead><tr><th>부품</th><th>자리</th><th>방향·고정</th></tr></thead><tbody><tr><td>앞 초음파</td><td>덮개 앞면 구멍 2개, 원통 중심 높이 69mm, 좌우 13mm</td><td>핀 아래로</td></tr><tr><td>앞 GND 레일 띠</td><td>바닥에서 51~60mm(1단계 73~82mm에서 내림)</td><td>앞 LED 4개 짧은 다리는 암 점퍼로</td></tr></tbody></table></section><section class="band"><div class="hd"><h2>확인 / 안 될 때</h2></div><p>앞 레일 띠가 구멍 위쪽 4mm를 가리므로, 앞 띠를 구멍 아래(바닥에서 51~60mm)로 내리고 앞 LED 4개의 짧은 다리는 암 점퍼로 띠에 잇습니다(덮개 설명서). 앞 1m 안에 손을 대면 프로그램의 앞 거리 값이 바뀌어야 합니다.</p><p>안 될 때 볼 곳은 위 배선의 카드에 있습니다.</p></section>
+</main>
+<section class="band"><p><a href="https://claude.ai/artifact/Hm8XYMpYf65RgekkQyTgw2">RC 레이싱카 설계</a>로 돌아가기</p></section>
+</body>
+</html>

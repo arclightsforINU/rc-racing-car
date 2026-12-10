@@ -1,8 +1,8 @@
 {
  "sources": {
-  "src/check.js": "5857999b549c274239597a4cc9d3c506ce9cb4b8eac3c99eb30df87869fc4069",
-  "src/base.html": "0f0b1d3bc4c754aee03e5a17534e81915a0b0933f2188d1e05733e2f2f83ccb2",
-  "scripts/real.py": "a05586308b9640608add75cf51be2579beb18dc0980981858cd73ddc7104bb54",
+  "src/check.js": "afbf545157621f80df8f589a5577e02f5a01de77eaf0a3e4d0d1a9939b7fdd45",
+  "src/base.html": "0c00b093147338c5857329476ca1dce6387944b25153ada618a5455e569a6f95",
+  "scripts/real.py": "6094ab8bb76c1e054feec5308e45623cf1697dc80bd614350c123fb8dc1adcf1",
   "scripts/rail.py": "f00f8b963e359d238ab03309f25ad04be30a37a8180f2e0dc67f82c86ff06b22"
  },
  "circuits": {
@@ -371,7 +371,7 @@
    "ko": {
     "title": "조향 서보",
     "pin": "D10",
-    "job": "앞바퀴 방향. D10으로 1500 ± 150µs 신호를 받고, 가운데 2%는 직진으로 봅니다.",
+    "job": "앞바퀴 방향. D10으로 1500 ± 750µs 신호를 받고, 가운데 2%는 직진으로 봅니다.",
     "pathTitle": "연결",
     "checkTitle": "안 될 때 볼 곳",
     "path": [
@@ -388,7 +388,7 @@
    "en": {
     "title": "Steering servo",
     "pin": "D10",
-    "job": "Front wheel direction. D10 receives a 1500 +/- 150 us signal, and the middle 2% counts as straight ahead.",
+    "job": "Front wheel direction. D10 receives a 1500 +/- 750 us signal, and the middle 2% counts as straight ahead.",
     "pathTitle": "Connection",
     "checkTitle": "If it does not work",
     "path": [

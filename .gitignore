@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+# Written by design/scripts/build.sh
+/design/code/
+/share/

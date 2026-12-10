@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC카 2단계 · BX100 리포 경보기</title>
+<meta name="claude:search" content="A single-module build page for a student RC racing car: photos, working principle, wiring on the breadboard, steps, placement on the car and checks for one stage 2 part (BX100 리포 경보기). Korean text with wiring drawings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: build sheet for a student team -- plain, exact, every pin and rule stated once.
+   IDEA: the team's own annotated build photos: dark title band, coloured callout cards, numbered checks.
+   PICTURE: two wiring boards drawn like the photo callouts, plus one system flow.
+   COLOUR and TYPE: navy band, white sheet, callout orange/blue/red/green; Noto Sans KR.
+   LAYOUT: band per stage, figure first, tables after; one column under 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141c);--ink:light-dark(#151a22,#e8edf3);--mute:light-dark(#5b6472,#9aa5b4);--line:light-dark(#d7dce3,#2a3340);--card:light-dark(#f5f7fa,#171e29);--band:#1c2333;--or:#e8820c;--bl:#2f6fd6;--rd:#d9363e;--gn:#1f9d55;--pu:#7d4cc2;--yl:#c9a000;
+  /* One centred column: --page is a band with its padding, --edge the matching inset of the full-width header and menu,
+     --wide the drawings, which keep the size they were drawn for. */
+  --page:1000px;--edge:calc(max(5vw,16px) + max(0px,(100% - var(--page)) / 2));--wide:min(calc(100vw - 2 * max(5vw,16px)),1100px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+/* Justified only where a line runs the whole column: in narrow cards and on phones it would open wide gaps. */
+@media(min-width:601px){.top p,.hd p,.band>p,.band>ul,.band>ol,.band>.note{text-align:justify}}
+.top{background:var(--band);color:#fff;padding:clamp(28px,4vw,52px) var(--edge)}
+.top h1{margin:0;font-size:clamp(30px,4.4vw,46px);line-height:1.1;font-weight:900;text-wrap:balance}
+.top p{margin:10px 0 0;color:#c9d2df}.top a,.hd a{color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px var(--edge);white-space:nowrap}
+nav .ng{display:flex;align-items:center;gap:2px;flex:none}nav .ng+.ng{border-left:1px solid var(--line);margin-left:6px;padding-left:8px}
+nav .ng>b{font-size:12px;font-weight:700;color:var(--mute);padding:0 4px}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--bl)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:var(--page);margin:0 auto}
+.band>.board{width:var(--wide);margin-inline:calc((100% - var(--wide)) / 2)}
+.hd{background:var(--band);color:#fff;border-radius:10px;padding:16px 20px;margin-bottom:18px}
+.hd h2{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.hd p{margin:4px 0 0;color:#c9d2df;font-size:15px}
+h3{font-size:19px;margin:28px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.cd{border:2px solid var(--c,var(--bl));border-radius:10px;padding:12px 14px;background:var(--card)}
+.cd b{display:block;color:var(--c,var(--bl));font-size:17px;margin-bottom:2px}
+.cd p{margin:0;font-size:15px}
+figure{margin:12px 0 4px}figure svg{width:100%;height:auto;display:block;color:var(--ink);font-family:"Noto Sans KR",sans-serif}
+figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.board{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;margin:10px 0 4px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:justify;vertical-align:top}
+th{background:var(--card);font-weight:700}
+td.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;background:var(--c,var(--bl));white-space:nowrap}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.flow span{border:1.5px solid var(--c,var(--line));border-radius:8px;padding:6px 10px;background:var(--card);font-size:14px}
+.flow i{font-style:normal;color:var(--mute)}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;line-height:1.5}
+code{overflow-wrap:anywhere;font-size:.92em}
+.note{border-left:4px solid var(--or);padding:8px 14px;background:var(--card);border-radius:0 8px 8px 0;margin:12px 0}
+html{scroll-padding-top:64px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td[data-l=""]{padding-inline-start:0}.stack td[data-l=""]::before{content:none}.stack td[data-l=""]:first-child{font-weight:700}}
+.swipe{display:none}
+@media(max-width:600px){.board.hscroll{overflow-x:auto}.hscroll svg{min-width:760px}.swipe{display:inline}}
+.kitph{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}.kitph figure{margin:0;flex:1 1 220px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.kitph img{width:100%;height:150px;object-fit:contain}.kitph figcaption{font-size:13px;color:#5b6472}.real svg{background:#fff;border-radius:12px;max-width:100%;height:auto}.wires{columns:2 300px;font-size:14px;padding-left:0;list-style:none;margin:10px 0}.wires li{break-inside:avoid;margin:3px 0}.wn{display:inline-block;min-width:24px;height:24px;line-height:20px;text-align:center;border:2.5px solid var(--c);border-radius:50%;font-weight:700;font-size:12px;margin-right:6px;box-sizing:border-box}nav a{flex:none}
+.fx{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.fx button{font:inherit;font-size:14px;font-weight:500;min-height:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+.fx button small{color:var(--mute);font-size:12px;margin-left:2px}
+.fx button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 24%,var(--bg));box-shadow:inset 0 0 0 1.5px var(--c);font-weight:700}
+.fx button:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.dkey{font-size:14px;color:var(--mute);margin:0 0 10px}
+.dcards>article{display:none;border:2px solid var(--c);border-radius:10px;padding:2px 16px 10px;background:var(--card)}.dcards>article.on{display:block}
+.dcards h3{margin:12px 0 2px}.dcards p{margin:4px 0 8px}
+.pl{display:inline-block;font-size:14px;font-weight:700;padding:0 10px;border:2px solid var(--c);border-radius:99px;vertical-align:2px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px}
+.dgrid ol,.dgrid ul{margin:4px 0 6px;padding-left:1.3em}.dgrid li{margin:4px 0;font-size:15px;max-width:none}
+.pair{display:flex;flex-wrap:wrap;gap:12px}.pair>.board{flex:1 1 320px}.answer{margin:8px 0}.read{margin:8px 0}
+.phs{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+.phs figure{margin:0;flex:1 1 150px;max-width:260px;background:#fff;color:#151a22;border:1px solid var(--line);border-radius:8px;padding:6px}
+.phs img{display:block;width:100%;height:140px;object-fit:contain}
+.phs figcaption{font-size:12px;color:#5b6472;margin-top:4px}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:2px;background:var(--c);vertical-align:-1px;margin-right:3px;box-shadow:0 0 0 1px var(--mute)}
+.ck [data-f]{transition:opacity .2s}
+.ck:not([data-sel=all]) [data-f]{opacity:.1}
+.ck:not([data-sel=all]) rect[data-f]:not(.on):not(.sh){opacity:.35}
+.ck [data-f].sh{opacity:.45}.ck [data-f].on{opacity:1}
+@media(min-width:900px){.fx{position:sticky;top:var(--navh,56px);z-index:4;background:var(--bg);padding:8px 0}.dcards{display:grid}.dcards>article{display:block;grid-area:1/1;visibility:hidden}.dcards>article.on{visibility:visible}}
+@media(prefers-reduced-motion:reduce){.ck [data-f]{transition:none}}#stage1-parts .pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin:14px 0}
+#stage1-parts .pt{border:2px solid var(--c);border-radius:10px;padding:4px 14px 10px;background:var(--card)}
+#stage1-parts .pt.wide{grid-column:1/-1}
+#stage1-parts .pt h3{margin:10px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#stage1-parts .pt figure{margin:0 0 8px}#stage1-parts .pt .board{max-width:400px}
+#stage1-parts .pt .figs{display:flex;flex-wrap:wrap;gap:10px}#stage1-parts .pt .figs>.board{flex:1 1 280px}
+#stage1-parts dl{margin:6px 0}#stage1-parts dt{font-weight:700;color:var(--ct,var(--c));font-size:15px;margin-top:8px}
+#stage1-parts dd{margin:2px 0 0;font-size:15px}
+#stage1-parts .loc{display:inline-block;min-width:24px;height:24px;line-height:20px;text-align:center;border:2.5px solid var(--c);border-radius:6px;font-weight:700;font-size:13px;box-sizing:border-box;vertical-align:1px}
+#stage1-parts .locs{list-style:none;padding-left:0;margin:10px 0;columns:2 340px}#stage1-parts .locs li{break-inside:avoid;margin:4px 0;font-size:15px}
+#stage1-parts .locs .loc{margin-right:6px}
+#stage1-parts .go{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#stage1-parts .go a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1.5px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+#stage1-parts .go a::after{content:"↓";margin-left:6px;color:var(--mute)}
+#stage1-parts .go a:hover,#stage1-parts .go a:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+#stage1-parts .pt table{font-size:14px}
+#pt-cap,#pt-rail{--ct:light-dark(var(--c),#c3cad4)}
+#pt-led,#pt-buzz,#pt-sg90,#pt-plug{--ct:light-dark(color-mix(in srgb,var(--c) 60%,#000),var(--c))}
+@media(max-width:600px){#stage1-parts .pt{padding:4px 10px 10px}}
+.dlrow{margin:10px 0 0}
+.dlb{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--c,var(--bl));color:#fff;cursor:pointer}
+.dlb:disabled{opacity:.45;cursor:default}
+.dlsay{min-height:1.6em;color:var(--mute);font-size:15px;margin:4px 0}
+.codev{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.codev summary{cursor:pointer;font-weight:700;padding:6px 0}
+.cvbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.cvbar select{font:inherit;font-size:16px;min-height:44px;flex:1 1 260px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px}
+.cvbar button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--bl);background:var(--card);color:var(--ink);cursor:pointer}
+.dlb:focus-visible,.cvbar select:focus-visible,.cvbar button:focus-visible,.codev summary:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.codev pre{max-height:60vh;overflow:auto;margin:0}
+table.keys{width:100%;margin:4px 0 10px}table.keys td{padding:5px 8px 5px 0;vertical-align:top}table.keys td:first-child{white-space:nowrap;width:7.5em}
+kbd{font:inherit;font-size:14px;display:inline-block;min-width:1.9em;text-align:center;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--card)}
+/* The view runs past the text column to the window's width; body clips the overflow. */
+.m3d .m3view{position:relative;width:min(calc(100vw - 32px),1800px);margin-left:calc(50% - min(50vw - 16px,900px));height:min(84vh,900px);min-height:360px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.m3d .m3view canvas{display:block;width:100%;height:100%;outline:none}
+.m3d .m3st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:var(--mute);font-size:15px}
+.m3d .m3st p{margin:0}
+.m3d .m3st progress{width:min(260px,80%)}
+.m3d .m3st.err{color:var(--rd)}
+.m3d .m3bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0}
+.m3d .m3bar>span{font-size:14px;color:var(--mute);min-width:3.2em}
+.m3d .m3bar button,.m3d .m3go{font:inherit;font-size:14px;font-weight:500;min-height:44px;min-width:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.m3d .m3go{border:0;background:var(--bl);color:#fff;font-size:15px;font-weight:700;padding:8px 18px}
+.m3d .m3bar button[aria-pressed=true]{border-color:var(--bl);box-shadow:inset 0 0 0 1.5px var(--bl);font-weight:700}
+.m3d .m3bar button:disabled,.m3d select:disabled{opacity:.45;cursor:default}
+.m3d button:focus-visible,.m3d select:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.m3d .m3info{min-height:5.4em;margin:8px 0 0;padding:8px 12px;border:2px solid var(--c,var(--line));border-radius:10px;background:var(--card);font-size:15px}
+.m3d .m3info p{margin:2px 0;max-width:none}
+.m3d .m3info .m3k{color:var(--mute);font-size:14px;margin-right:4px}
+.m3d .m3info .m3k~.m3k{margin-left:10px}
+.m3d .m3info .loc{display:inline-block;min-width:22px;height:22px;line-height:18px;text-align:center;border:2px solid var(--c);border-radius:6px;font-weight:700;font-size:12px;margin-right:6px}
+.m3d .m3info ul{margin:2px 0;padding-left:1.2em}
+.m3d .m3info .tag,.m3d .m3info .go{display:none}
+.m3d details{margin:12px 0 0}.m3d details li{font-size:14px}
+@media(max-width:600px){.m3d .m3view{height:72vh;height:72svh;min-height:300px}.m3d .m3info{font-size:14px}}
+/* Full screen: the section covers the window (and the screen where the browser allows it), keeping only the view and its controls. */
+.m3d.m3full{position:fixed;inset:0;z-index:1000;max-width:none;margin:0;padding:8px 12px 12px;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+.m3d.m3full>:not(.m3view,.m3info,.m3bar,.cvbar){display:none}
+.m3d.m3full .m3view{flex:1 1 auto;width:auto;height:auto;min-height:240px;margin:0}
+.m3d.m3full .m3info{min-height:0;max-height:22vh;overflow:auto}
+body.m3lock{overflow:hidden}
+.m3d .cvbar{display:flex;flex-wrap:wrap;gap:6px}
+
+
+#stage2 .pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin:14px 0}
+#stage2 .pt{border:2px solid var(--c);border-radius:10px;padding:4px 14px 10px;background:var(--card)}
+#stage2 .pt.wide{grid-column:1/-1}
+#stage2 .pt h3{margin:10px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#stage2 .pt figure{margin:0 0 8px}#stage2 .pt .board{max-width:400px}
+#stage2 .pt .figs{display:flex;flex-wrap:wrap;gap:10px}#stage2 .pt .figs>.board{flex:1 1 280px}
+#stage2 dl{margin:6px 0}#stage2 dt{font-weight:700;color:var(--ct,var(--c));font-size:15px;margin-top:8px}
+#stage2 dd{margin:2px 0 0;font-size:15px}
+#stage2 .loc{display:inline-block;min-width:24px;height:24px;line-height:20px;text-align:center;border:2.5px solid var(--c);border-radius:6px;font-weight:700;font-size:13px;box-sizing:border-box;vertical-align:1px}
+#stage2 .locs{list-style:none;padding-left:0;margin:10px 0;columns:2 340px}#stage2 .locs li{break-inside:avoid;margin:4px 0;font-size:15px}
+#stage2 .locs .loc{margin-right:6px}
+#stage2 .go{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#stage2 .go a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1.5px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+#stage2 .go a::after{content:"↓";margin-left:6px;color:var(--mute)}
+#stage2 .go a:hover,#stage2 .go a:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+#stage2 .pt table{font-size:14px}
+@media(max-width:600px){#stage2 .pt{padding:4px 10px 10px}}
+
+
+#stage2 .recv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:10px 0}
+#stage2 .recv figure{margin:0;background:#fff;color:#151a22;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}
+#stage2 .recv img{width:100%;height:130px;object-fit:contain;display:block}
+#stage2 .recv figcaption{margin-top:6px}#stage2 .recv figcaption p{margin:3px 0;max-width:none}
+#stage2 .recv a{color:#1f56b0}
+#stage2 .ck2{color:var(--mute);font-size:15px}
+#stage2 .pts{grid-template-columns:1fr}
+#stage2 .pt .figs>.board{flex:0 1 380px}#stage2 .pt .figs>.phs{flex:1 1 300px;align-content:flex-start}
+
+</style>
+</head>
+<body>
+<header class="top">
+<h1>BX100 리포 경보기</h1>
+<p>RC카 2단계 모듈 한 가지만 모은 페이지입니다. 리포 셀 전압을 보여 주고 낮으면 소리로 알립니다. UNO와 선으로 잇지 않습니다. 전체 설계: <a href="https://claude.ai/artifact/Hm8XYMpYf65RgekkQyTgw2">RC 레이싱카 설계</a></p>
+</header>
+<main id="stage2">
+<section class="band"><div class="hd"><h2>부품 생김새</h2></div><div class="pts"><article class="pt" style="--c:var(--or)"><h3>BX100 리포 경보기</h3><div class="figs"><div class="board real"><figure><svg viewBox="-10 -8 300 228" role="img" aria-label="BX100 리포 경보기: 표시창, 밸런스 플러그 핀"><g transform="translate(0 0)"><rect x="10" y="10" width="260" height="110" rx="6" fill="#1b1b1b"></rect><rect x="70" y="46" width="120" height="40" rx="3" fill="#2a1414"></rect><text x="130" y="75" font-size="24" text-anchor="middle" font-weight="700" fill="#ff4d4d">7.8</text><text x="140.0" y="34" font-size="14" text-anchor="middle" font-weight="700" fill="#ffffff">BX100 경보기</text><rect x="119.0" y="120" width="6" height="22" fill="#c9a24a"></rect><line x1="122.0" y1="144" x2="54.0" y2="168" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="4 3"></line><text x="54.0" y="186" font-size="14" text-anchor="middle" font-weight="700" fill="#151a22">−</text><text x="54.0" y="205" font-size="13" text-anchor="middle" font-weight="400" fill="#151a22">밸런스 검정</text><rect x="137.0" y="120" width="6" height="22" fill="#c9a24a"></rect><line x1="140.0" y1="144" x2="140.0" y2="168" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="4 3"></line><text x="140.0" y="186" font-size="14" text-anchor="middle" font-weight="700" fill="#151a22">1</text><text x="140.0" y="205" font-size="13" text-anchor="middle" font-weight="400" fill="#151a22">밸런스 가운데</text><rect x="155.0" y="120" width="6" height="22" fill="#c9a24a"></rect><line x1="158.0" y1="144" x2="226.0" y2="168" stroke="#5b6472" stroke-width="1.5" stroke-dasharray="4 3"></line><text x="226.0" y="186" font-size="14" text-anchor="middle" font-weight="700" fill="#151a22">2</text><text x="226.0" y="205" font-size="13" text-anchor="middle" font-weight="400" fill="#151a22">밸런스 빨강</text></g></svg></figure></div><div class="phs"><figure><img src="photos/order-08.jpg" alt="BX100 리포 경보기 BX100 경보기" loading="lazy"><figcaption>BX100 경보기 (판매처 상품 사진)</figcaption></figure></div></div><dl><dt>생김새</dt><dd>40 × 25 × 11mm, 숫자 표시창과 부저, 한쪽 끝에 핀 줄(−, 1~8).</dd></dl></article></div></section><section class="band"><div class="hd"><h2>동작 원리</h2></div><p><b>원리:</b> 리포의 흰 밸런스 플러그(가는 선 3가닥)로 셀 2개의 전압을 하나씩 재서 숫자로 보여 주고, 셀 하나라도 3.5V 아래로 내려가면 큰 소리를 냅니다. 차 회로와는 연결되지 않습니다. 1단계 코드는 배터리를 재지 않으므로 이것이 배터리 잔량을 보는 유일한 방법입니다.</p></section><section class="band ck" data-sel="bx100"><div class="hd"><h2>배선</h2></div><div class="dcards"><article data-id="bx100" style="--c:#e8820c" class="on"><h3>리포 경보기 BX100 <span class="pl">밸런스 플러그</span></h3><p class="answer"><b>BX100에 꽂는 선은 리포의 밸런스 플러그 3가닥이 전부입니다. UNO와는 연결하지 않습니다.</b></p><div class="board real hscroll"><figure><svg viewBox="-10 -8 540 316" role="img" aria-label="BX100 핀 줄(− 1~8)과 2S 리포 밸런스 플러그 3가닥: 검정은 −, 가운데는 1, 빨강은 2"><rect x="150" y="4" width="350" height="114" rx="8" fill="#1b1b1b"></rect><rect x="210" y="24" width="150" height="50" rx="3" fill="#2a1414"></rect><text x="285" y="62" font-size="30" text-anchor="middle" font-weight="700" fill="#ff4d4d">7.8</text><text x="440" y="42" font-size="16" text-anchor="middle" font-weight="700" fill="#ffffff">BX100</text><text x="440" y="64" font-size="12" text-anchor="middle" font-weight="400" fill="#cfd3d8">(부저 내장)</text><g data-f="bx100" class="on"><rect x="173" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="180" y="106" font-size="17" text-anchor="middle" font-weight="700" fill="#ffffff">−</text></g><g data-f="bx100" class="on"><rect x="211" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="218" y="106" font-size="17" text-anchor="middle" font-weight="700" fill="#ffffff">1</text></g><g data-f="bx100" class="on"><rect x="249" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="256" y="106" font-size="17" text-anchor="middle" font-weight="700" fill="#ffffff">2</text></g><g data-f="~bx100" class="sh"><rect x="287" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="294" y="106" font-size="17" text-anchor="middle" font-weight="400" fill="#ffffff">3</text></g><g data-f="~bx100" class="sh"><rect x="325" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="332" y="106" font-size="17" text-anchor="middle" font-weight="400" fill="#ffffff">4</text></g><g data-f="~bx100" class="sh"><rect x="363" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="370" y="106" font-size="17" text-anchor="middle" font-weight="400" fill="#ffffff">5</text></g><g data-f="~bx100" class="sh"><rect x="401" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="408" y="106" font-size="17" text-anchor="middle" font-weight="400" fill="#ffffff">6</text></g><g data-f="~bx100" class="sh"><rect x="439" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="446" y="106" font-size="17" text-anchor="middle" font-weight="400" fill="#ffffff">7</text></g><g data-f="~bx100" class="sh"><rect x="477" y="118" width="14" height="30" fill="#c9a24a"></rect><text x="484" y="106" font-size="17" text-anchor="middle" font-weight="400" fill="#ffffff">8</text></g><g data-f="bx100" class="on"><rect x="14" y="228" width="130" height="64" rx="6" fill="#f2f2f2" stroke="#8a94a3" stroke-width="2"></rect><text x="79" y="254" font-size="14" text-anchor="middle" font-weight="700" fill="#151a22">2S 리포</text><text x="79" y="274" font-size="13" text-anchor="middle" font-weight="400" fill="#151a22">밸런스 플러그</text><path d="M144 238 C 200 238, 150 200, 180 150" fill="none" stroke="#8a94a3" stroke-width="8" stroke-linecap="round"></path><path d="M144 238 C 200 238, 150 200, 180 150" fill="none" stroke="#151a22" stroke-width="4.5" stroke-linecap="round"></path><text x="300" y="256" font-size="14" text-anchor="start" font-weight="700" fill="#151a22">검정 선 → −번 핀</text><path d="M144 254 C 200 254, 188 200, 218 150" fill="none" stroke="#8a94a3" stroke-width="8" stroke-linecap="round"></path><path d="M144 254 C 200 254, 188 200, 218 150" fill="none" stroke="#c9ccd1" stroke-width="4.5" stroke-linecap="round"></path><text x="300" y="276" font-size="14" text-anchor="start" font-weight="700" fill="#151a22">가운데 선 → 1번 핀</text><path d="M144 270 C 200 270, 226 200, 256 150" fill="none" stroke="#8a94a3" stroke-width="8" stroke-linecap="round"></path><path d="M144 270 C 200 270, 226 200, 256 150" fill="none" stroke="#d9363e" stroke-width="4.5" stroke-linecap="round"></path><text x="300" y="296" font-size="14" text-anchor="start" font-weight="700" fill="#151a22">빨강 선 → 2번 핀</text></g><g data-f="~bx100" class="sh"><text x="300" y="228" font-size="14" text-anchor="start" font-weight="400" fill="#151a22">3~8번 핀은 비움 (3셀 이상용)</text></g></svg><figcaption><span class="swipe">그림은 옆으로 밀어 봅니다. </span>BX100의 핀 줄은 − 와 1~8입니다. 2S 리포의 밸런스 플러그는 선이 3가닥이라 앞의 세 핀(−, 1, 2)에만 꽂습니다: 검정이 −, 가운데 선이 1, 빨강이 2.</figcaption></figure></div><ul class="read"><li>꽂으면 확인음과 함께 셀 전압이 차례로 나옵니다(2S는 셀 1, 셀 2).</li><li>셀당 약 4.2V = 완충, 약 3.8V = 절반쯤. 경보는 셀당 3.5V이고, 셀 하나라도 그 아래면 큰 소리가 납니다(경보 전압은 제품에서 OFF, 2.7~3.8V로 바꿀 수 있습니다. 가운데 세팅 단추를 손톱으로 살짝 누릅니다).</li><li>표시 정밀도는 ±0.01V. 다 쓰면 뽑습니다. 꽂혀 있으면 배터리를 계속 씁니다.</li></ul><div class="dgrid"><div><b>연결</b><ol><li>리포 밸런스 플러그(2S: 선 3가닥) → BX100 핀 줄의 −, 1, 2. 검정 선이 − 핀, 가운데 선이 1, 빨강이 2입니다.</li><li>꽂으면 확인음과 함께 셀 전압이 차례로 나옵니다. 리포 주 전원선은 건드리지 않습니다.</li></ol></div><div><b>안 될 때 볼 곳</b><ul><li>셀당 4.2V = 완충, 약 3.8V = 절반쯤, 3.5V = 경보. 3.0V 아래로 내려간 배터리는 충전하지 않습니다.</li><li>숫자가 안 나오면: 플러그 방향(검정이 −)과 꽂힌 깊이를 봅니다.</li><li>꽂자마자 큰 소리가 나면: 셀 하나가 경보 전압 아래입니다. 충전하고 숫자를 다시 봅니다(경보 전압은 제품에서 2.7~3.8V로 바꿀 수 있습니다).</li><li>다 쓰면 뽑습니다. 꽂혀 있으면 배터리를 계속 씁니다.</li></ul></div></div></article></div><div class="flow" data-mod="bx100"><span style="--c:var(--gn)">2S 리포</span><i>→</i><span>ESC</span><i>→</i><span>모터</span><i>　밸런스 플러그</i><i>→</i><span style="--c:var(--or)">BX100 경보기 (3.5V/셀)</span></div></section><section class="band"><div class="hd"><h2>꽂는 방법</h2></div><ol class="steps"><li>충전: 리포(LBC-010 + 12V 어댑터, 흰 밸런스 플러그를 2S 칸)와 보조배터리. 다른 단계와 함께 진행합니다.<br><span class="ck2">확인: 충전 전에 BX100으로 셀 전압을 봅니다. 셀당 3.0V 아래거나 부풀었으면 충전하지 않습니다. 초록불이면 뽑습니다.</span><br><span class="ck2">되돌리기: 없음. 충전은 언제든 충전기를 뽑으면 멈춥니다.</span></li><li>나머지 부품(BX100, 앞 레일 띠 등)을 아래 "차에서 자리"에 붙입니다.<br><span class="ck2">되돌리기: BX100은 리포의 밸런스 플러그에서 뽑습니다. 붙인 부품은 떼어도 1단계 회로에는 영향이 없습니다.</span></li></ol></section><section class="band"><div class="hd"><h2>배치</h2></div><p><span class="tag" style="--c:var(--pu)">제안</span> 덮개 왼쪽 옆판(투명 아크릴) 안쪽, 앞뒤 바퀴 사이(차 앞 끝에서 200~240mm, 높이 95~120mm)에 표시창이 밖을 보게 붙입니다. 덮개를 씌워도 숫자가 보이고 소리가 들립니다.</p><table><thead><tr><th>부품</th><th>자리</th><th>방향·고정</th></tr></thead><tbody><tr><td>BX100</td><td>왼쪽 옆판 안쪽, 차 앞 끝에서 200~240mm</td><td>표시창이 밖</td></tr></tbody></table></section><section class="band"><div class="hd"><h2>확인 / 안 될 때</h2></div><p>꽂으면 확인음과 함께 셀 전압이 차례로 나옵니다. 경보는 셀당 3.5V. 다 쓰면 반드시 뽑습니다(꽂혀 있으면 배터리를 계속 씁니다). BX100에는 선이 없으므로, 판 아래 배터리의 밸런스 선이 이 자리까지 약 10cm 닿아야 합니다. 모자라면 판 왼쪽 가장자리 아래 배터리 가까이에 붙입니다(덮개 밖에서 숫자는 안 보이고 소리는 들립니다).</p><p>안 될 때 볼 곳은 위 배선의 카드에 있습니다.</p></section>
+</main>
+<section class="band"><p><a href="https://claude.ai/artifact/Hm8XYMpYf65RgekkQyTgw2">RC 레이싱카 설계</a>로 돌아가기</p></section>
+</body>
+</html>

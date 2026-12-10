@@ -1,0 +1,17 @@
+﻿No.,DeviceMart product no.,Product name (as listed),Qty,Unit price (KRW),Amount (KRW),Lead time,Link,Use
+1,12500006,1602 I2C 캐릭터LCD (화이트/블루),1,3850,3850,1-2 d,https://www.devicemart.co.kr/goods/view?no=12500006,"Driver face display (I2C, backpack pre-soldered); pick either colour option"
+2,1076851,초음파 거리센서 모듈 HC-SR04 [SZH-EK004],1,1210,1210,1-2 d,https://www.devicemart.co.kr/goods/view?no=1076851,Front obstacle distance
+3,1362013,아두이노 TCRT5000 적외선센서 모듈 [SZH-CH027],1,990,990,1-2 d,https://www.devicemart.co.kr/goods/view?no=1362013,Wheel speed
+4,1278220,블루투스 직렬포트 모듈 HC-06 (DIP) [SZH-EK010],1,7370,7370,1-2 d,https://www.devicemart.co.kr/goods/view?no=1278220,Wireless control
+5,1321195,테스트[CH254] 소켓 점퍼 케이블 40P (칼라) (M/F) 20cm,1,935,935,1-2 d,https://www.devicemart.co.kr/goods/view?no=1321195,Module wiring
+6,1321192,테스트[CH254] 소켓 점퍼 케이블 40P (칼라) (F/F) 20cm,1,935,935,1-2 d,https://www.devicemart.co.kr/goods/view?no=1321192,LED and module wiring
+7,1340,E/C 16V 470uF (85℃),2,66,132,1-2 d,https://www.devicemart.co.kr/goods/view?no=1340,Servo power rail buffer (one spare)
+8,16080818,BX100 리포알람/리튬폴리머 배터리 저전압 경고부져,1,5500,5500,2-3 d,https://www.devicemart.co.kr/goods/view?no=16080818,LiPo low-voltage alarm
+9,12784863,6셀 9V AA배터리홀더,1,1760,1760,2-3 d,https://www.devicemart.co.kr/goods/view?no=12784863,"Arduino power on the car (9V, DC plug)"
+10,14121232,아두이노 웹캠 ESP32-CAM 호환보드 [ESP32-CAM],1,16500,16500,1-2 d,https://www.devicemart.co.kr/goods/view?no=14121232,Camera (own Wi-Fi)
+11,1164522,USB to TTL Serial Cable,1,2090,2090,1-2 d,https://www.devicemart.co.kr/goods/view?no=1164522,Camera programming and power
+12,12539590,Coms G Power 일반 보조 배터리 5000mAh,1,10010,10010,2-3 d,https://www.devicemart.co.kr/goods/view?no=12539590,Camera power
+13,2764,LR6-4BP(AA 1.5V)En,3,3300,9900,2-3 d,https://www.devicemart.co.kr/goods/view?no=2764,AA cells (12): two sets of 6
+14,24383,리튬폴리머전지 충전기 LBC-010,1,25850,25850,3-4 d,https://www.devicemart.co.kr/goods/view?no=24383,2S LiPo balance charger
+15,15834962,[하늘컴플러스] HP1225,1,7920,7920,3-4 d,https://www.devicemart.co.kr/goods/view?no=15834962,12V 2.5A adapter for the charger (5.5 x 2.5 mm plug)
+,,Total,,,94952,3-4 d (longest),,"VAT incl.; over 66,000 so shipping is free; prices as of 2026-12-02"
