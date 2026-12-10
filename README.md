@@ -35,6 +35,46 @@ Changwoo Park, INU Embedded Systems Engineering
 </tr>
 </table>
 
+## 문서
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/SITE-7d4cc2?style=flat-square" alt="SITE"><br><a href="https://arclightsforinu.github.io/rc-racing-car/"><b>설계 사이트</b></a><br><sub>배선도, 부품별 연결, 보드와 차 3D, 기능별 점검</sub></td>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/SPEC-2f6fd6?style=flat-square" alt="SPEC"><br><a href="docs/PROTOCOL-AND-FLOW.md"><b>통신 규약과 기능 흐름</b></a><br><sub>신호 형식, 파일별 역할, 기능마다의 동작 도식</sub></td>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/REPORT-5b6472?style=flat-square" alt="REPORT"><br><a href="docs/ROLE-AND-STACK.md"><b>역할과 기술 스택</b></a><br><sub>맡은 역할과 사용한 기술, 보고서 형식</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/FIRMWARE-e8820c?style=flat-square" alt="FIRMWARE"><br><a href="software/rc_car/README.md"><b>차 펌웨어</b></a><br><sub>Arduino UNO C++, 바꿀 수 있는 값</sub></td>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/APP-2f6fd6?style=flat-square" alt="APP"><br><a href="software/WheelMonitor/README.md"><b>RC Cockpit</b></a><br><sub>노트북 조종 프로그램의 화면, 실행, 빌드</sub></td>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/CAMERA-1f9d55?style=flat-square" alt="CAMERA"><br><a href="software/rc_cam/README.md"><b>카메라 펌웨어</b></a><br><sub>ESP32-CAM 올리기, HTTP 주소 (2단계)</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/BUILD-5b6472?style=flat-square" alt="BUILD"><br><a href="software/README.md"><b>코드 올리기와 릴리스</b></a><br><sub>1·2단계 설정, 차에 올리는 순서, 테스트</sub></td>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/DESIGN-7d4cc2?style=flat-square" alt="DESIGN"><br><a href="design/README.md"><b>설계 사이트 만들기</b></a><br><sub>생성 스크립트, 빌드와 게시</sub></td>
+<td width="33%" valign="top"><img src="https://img.shields.io/badge/RESEARCH-5b6472?style=flat-square" alt="RESEARCH"><br><a href="docs/ENVIRONMENT.md"><b>차량 환경 조사</b></a><br><sub>구동계 부품, 전원 계획, 설계값 근거</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>알고 싶은 것으로 찾기</b></summary>
+
+| 알고 싶은 것 | 문서 |
+| --- | --- |
+| 전체 연결 구조 | [전체 연결](docs/PROTOCOL-AND-FLOW.md#1-전체-연결) |
+| 노트북 -> 차 신호(조종, 로그인, 점검) | [노트북에서 차로](docs/PROTOCOL-AND-FLOW.md#2-노트북에서-차로) |
+| 차 -> 노트북 신호(상태, 콘솔 문장) | [차에서 노트북으로](docs/PROTOCOL-AND-FLOW.md#3-차에서-노트북으로) |
+| 차 펌웨어 파일별 역할과 반복 순서 | [차 펌웨어 코드 명세](docs/PROTOCOL-AND-FLOW.md#4-차-펌웨어-코드-명세) |
+| RC Cockpit 폴더별 역할 | [RC Cockpit 코드 명세](docs/PROTOCOL-AND-FLOW.md#5-rc-cockpit-코드-명세) |
+| 운전, 시동, 기어, 로그인, 회로 점검, 카메라 흐름 | [기능 흐름](docs/PROTOCOL-AND-FLOW.md#6-기능-흐름) |
+| 앞 장애물 감속과 긴급 제동(2단계) | [앞 장애물](docs/PROTOCOL-AND-FLOW.md#64-앞-장애물) |
+| 고장 때 차의 동작 | [안전 동작](docs/PROTOCOL-AND-FLOW.md#68-안전-동작) |
+| 핀, 조정값 | [`software/rc_car/settings.h`](software/rc_car/settings.h) |
+| 카메라 HTTP 주소 | [rc_cam/README.md](software/rc_cam/README.md) |
+| 배선도, 부품 자리, 3D | [설계 사이트](https://arclightsforinu.github.io/rc-racing-car/), [design/README.md](design/README.md) |
+| 차량 부품 조사와 설계값 근거 | [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) |
+
+</details>
+
 ## 동작 구조
 
 ```mermaid
@@ -88,23 +128,6 @@ flowchart LR
 
 > [!IMPORTANT]
 > 차 코드와 프로그램은 같은 릴리스의 것을 씁니다. 프로그램은 차 코드 버전이 다르면 경고합니다.
-
-## 상세 명세
-
-| 알고 싶은 것 | 문서 |
-| --- | --- |
-| 전체 연결 구조 | [전체 연결](docs/PROTOCOL-AND-FLOW.md#1-전체-연결) |
-| 노트북 -> 차 신호(조종, 로그인, 점검) | [노트북에서 차로](docs/PROTOCOL-AND-FLOW.md#2-노트북에서-차로) |
-| 차 -> 노트북 신호(상태, 콘솔 문장) | [차에서 노트북으로](docs/PROTOCOL-AND-FLOW.md#3-차에서-노트북으로) |
-| 차 펌웨어 파일별 역할과 반복 순서 | [차 펌웨어 코드 명세](docs/PROTOCOL-AND-FLOW.md#4-차-펌웨어-코드-명세) |
-| RC Cockpit 폴더별 역할 | [RC Cockpit 코드 명세](docs/PROTOCOL-AND-FLOW.md#5-rc-cockpit-코드-명세) |
-| 운전, 시동, 기어, 로그인, 회로 점검, 카메라 흐름 | [기능 흐름](docs/PROTOCOL-AND-FLOW.md#6-기능-흐름) |
-| 앞 장애물 감속과 긴급 제동(2단계) | [앞 장애물](docs/PROTOCOL-AND-FLOW.md#64-앞-장애물) |
-| 고장 때 차의 동작 | [안전 동작](docs/PROTOCOL-AND-FLOW.md#68-안전-동작) |
-| 핀, 조정값 | [`software/rc_car/settings.h`](software/rc_car/settings.h) |
-| 카메라 HTTP 주소 | [rc_cam/README.md](software/rc_cam/README.md) |
-| 배선도, 부품 자리, 3D | [설계 페이지](https://arclightsforinu.github.io/rc-racing-car/), [design/README.md](design/README.md) |
-| 차량 부품 조사와 설계값 근거 | [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) |
 
 ## 폴더 구조
 
