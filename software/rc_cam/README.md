@@ -7,6 +7,18 @@ CameraWebServer example of the arduino-esp32 core, so a client written for
 that example also works here. The car's control link stays Bluetooth (HC-06);
 this is a separate radio.
 
+## 한국어
+
+2단계 카메라(AI-Thinker ESP32-CAM) 펌웨어입니다. 카메라가 자체 Wi-Fi `RC-CAM`을 열고(주소 192.168.4.1), 노트북의
+RC Cockpit이 그 Wi-Fi에 붙어 영상을 받습니다. 차의 UNO와는 연결되지 않고 보조배터리로 따로 켭니다.
+
+- 기술 스택: C++, arduino-esp32 3.3 코어, `esp_camera`, `WiFi`, HTTP 서버(Espressif CameraWebServer 예제와 같은 형식)
+- 포트 80: `/`(휴대폰용 보기 페이지), `/status`(설정 JSON), `/control?var=&val=`(설정 바꾸기), `/capture`(사진 한 장)
+- 포트 81: `/stream`(MJPEG 영상, 한 번에 한 곳만)
+- 올리기: USB-TTL 케이블을 연결하고 IO0을 GND에 이은 채 RST를 누른 뒤 Arduino IDE에서 보드 `AI Thinker ESP32-CAM`으로
+  올립니다. 자세한 순서와 배선은 아래 "Uploading"에 있습니다.
+- 처음 확인은 휴대폰으로 `RC-CAM`에 연결해 <http://192.168.4.1/>을 엽니다. 노트북을 `RC-CAM`에 붙이면 그동안 인터넷이 끊깁니다.
+
 ## Network
 
 | Item | Value |

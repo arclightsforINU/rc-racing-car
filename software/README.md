@@ -1,87 +1,75 @@
-# rc-racing-car
+# software
 
-Code for an Arduino RC car and RC Cockpit, the laptop program that drives it from a steering wheel and shows
-its dashboard. Car sketch version 2026.12.08.2. The program warns when the car runs a sketch version other
-than the one it was built for, so use the sketch and the program from the same release.
+RC카의 모든 코드입니다. 차 펌웨어, 카메라 펌웨어, 테스트, 시뮬레이터, 노트북 프로그램 RC Cockpit이 들어 있습니다.
+차 펌웨어 버전은 2026.12.09.1입니다. 프로그램은 차의 펌웨어 버전이 자기와 다르면 경고하므로, 같은 릴리스의 차 코드와
+프로그램을 같이 씁니다. 통신 형식은 [노트북에서 차로](../docs/PROTOCOL-AND-FLOW.md#2-노트북에서-차로)와 [차에서 노트북으로](../docs/PROTOCOL-AND-FLOW.md#3-차에서-노트북으로), 기능 흐름은
+[기능 흐름](../docs/PROTOCOL-AND-FLOW.md#6-기능-흐름)에 있습니다.
 
-## English
+## 구성
 
-### Contents
-
-| Path | Runs on | What it is |
+| 경로 | 실행 위치 | 내용 |
 | --- | --- | --- |
-| `rc_car/` | Arduino UNO | The car sketch. Its `settings.h` is set for stage 1. |
-| `rc_cam/` | AI-Thinker ESP32-CAM | Stage 2 camera firmware (Wi-Fi `RC-CAM`); see its README. |
-| `rc_car_tests/` | Computer | Host tests of the car sketch against small Arduino stand-ins: `sh rc_car_tests/run.sh`. |
-| `rc_car_sim/` | Computer | The world of the simulated car in RC Cockpit's demo build. |
-| `WheelMonitor/` | Laptop | RC Cockpit source (Python, PySide6); see its README. Its history starts in [WCL-INU/T98F296GTB_WheelMonitor](https://github.com/WCL-INU/T98F296GTB_WheelMonitor). |
-| `tools/stage_zips.py` | Computer | Writes the two car zips of a release into `dist/`. |
+| `rc_car/` | Arduino UNO | 차 펌웨어. `settings.h`는 1단계 설정입니다. [설명](rc_car/README.md) |
+| `rc_cam/` | AI-Thinker ESP32-CAM | 2단계 카메라 펌웨어(Wi-Fi `RC-CAM`). [설명](rc_cam/README.md) |
+| `rc_car_tests/` | PC | 아두이노 기능을 흉내 내는 대체 코드로 차 펌웨어를 PC에서 컴파일해 시험합니다: `sh rc_car_tests/run.sh` |
+| `rc_car_sim/` | PC | 차 펌웨어를 PC에서 그대로 실행하는 시뮬레이터. RC Cockpit 데모가 씁니다 |
+| `WheelMonitor/` | 노트북 | RC Cockpit 소스(Python, PySide6). [설명](WheelMonitor/README.md). 기록은 [WCL-INU/T98F296GTB_WheelMonitor](https://github.com/WCL-INU/T98F296GTB_WheelMonitor)에서 시작합니다 |
+| `tools/stage_zips.py` | PC | 릴리스용 차 코드 zip 두 개를 `dist/`에 만듭니다 |
 
-### Stage 1 and stage 2
+## 1단계와 2단계
 
-Both stages run the same sketch. Stage 2 fits the front sonar (echo D12) and the TCRT5000 wheel speed
-sensor (D2), and turns them on in `rc_car/settings.h`:
+두 단계 모두 같은 펌웨어를 씁니다. 2단계는 앞 초음파(Echo D12)와 TCRT5000 바퀴 속도 센서(D2)를 달고
+`rc_car/settings.h`에서 켭니다.
 
 ```cpp
 constexpr bool HAS_FRONT_SONAR = true;
 constexpr bool HAS_WHEEL_SPEED = true;
 ```
 
-If only one of the two parts is fitted, set only that one to `true`. The HC-06 needs no code change, but its
-speed must be set to 115200 before it goes in the car (`AT+BAUD8`; see "HC-06 setup" in
-`WheelMonitor/README.md`).
+둘 중 하나만 달았으면 단 것만 `true`로 둡니다. HC-06은 코드를 바꿀 필요가 없지만, 차에 달기 전에 속도를
+115200으로 바꿔야 합니다(`AT+BAUD8`, [WheelMonitor/README.md](WheelMonitor/README.md)의 "HC-06 setup").
 
-### Release files
+## 차 펌웨어 올리기
 
-Each release carries these zips:
+1. Arduino IDE에서 `rc_car/rc_car.ino`를 엽니다. 폴더 이름은 `rc_car`로 둡니다. 같은 폴더의 다른 파일은 탭으로 열립니다.
+2. 라이브러리 `LiquidCrystal I2C`(Frank de Brabander)를 설치합니다. Servo와 Wire는 IDE에 들어 있습니다.
+3. 보드는 `Arduino Uno`, 포트는 UNO의 포트를 고릅니다. RC Cockpit이 포트를 잡고 있으면 먼저 끕니다.
+4. 2단계는 올리는 동안 D0의 HC-06 TXD 선을 뺐다가 끝나면 다시 꽂습니다.
 
-| File | What it is |
+카메라 펌웨어는 USB-TTL 케이블로 올립니다. 순서는 [rc_cam/README.md](rc_cam/README.md)에 있습니다.
+
+## 릴리스 파일
+
+| 파일 | 내용 |
 | --- | --- |
-| `rc_car_stage1.zip` | `rc_car/` set for stage 1. |
-| `rc_car_stage2.zip` | `rc_car/` set for stage 2, and `rc_cam/`. |
-| `RCCockpit-windows.zip`, `RCCockpit-mac.zip` | RC Cockpit, built to run without Python. |
-| `RCCockpitDemo-windows.zip`, `RCCockpitDemo-mac.zip` | The same program with a simulated car and the keyboard as the wheel. |
+| `rc_car_stage1.zip` | 1단계 설정의 `rc_car/` |
+| `rc_car_stage2.zip` | 2단계 설정의 `rc_car/`와 `rc_cam/` |
+| `RCCockpit-windows.zip`, `RCCockpit-mac.zip` | 파이썬 없이 실행되는 RC Cockpit |
+| `RCCockpitDemo-windows.zip`, `RCCockpitDemo-mac.zip` | 가상의 차와 키보드로 동작하는 같은 프로그램 |
 
-### Uploading the car sketch
+## 릴리스 만들기
 
-1. Open `rc_car/rc_car.ino` in the Arduino IDE. The folder must keep the name `rc_car`; the other files in it
-   are part of the sketch and open as tabs.
-2. Install the library `LiquidCrystal I2C` by Frank de Brabander. Servo and Wire come with the IDE.
-3. Board `Arduino Uno`, port of the UNO. Close RC Cockpit first, since it holds the port.
-4. Stage 2: unplug the HC-06 TXD wire from D0 while uploading, and plug it back in afterwards.
+이 폴더(`software/`)에서 실행합니다.
 
-The camera firmware is uploaded through the USB-TTL cable; the steps are in `rc_cam/README.md`.
+1. 테스트: `sh rc_car_tests/run.sh`, 그리고 [WheelMonitor/README.md](WheelMonitor/README.md)에 있는 RC Cockpit 테스트.
+2. 차 펌웨어가 바뀌면 `rc_car/settings.h`의 `SKETCH_VERSION`과 `WheelMonitor/carlink/protocol.py`의
+   `EXPECTED_SKETCH_VERSION`을 함께 올립니다. RC Cockpit 테스트가 둘을 비교합니다.
+3. RC Cockpit zip 네 개를 [WheelMonitor/README.md](WheelMonitor/README.md)대로 빌드해 `dist/`에 둡니다(Windows용은 Windows에서).
+4. `python3 tools/stage_zips.py`가 `dist/rc_car_stage1.zip`, `dist/rc_car_stage2.zip`을 만듭니다.
+5. `gh release create <버전> dist/*.zip --title <버전>`. `<버전>`은 차 펌웨어 버전입니다.
 
-### Making a release
+`dist/`는 git에 넣지 않습니다.
 
-1. Run the tests: `sh rc_car_tests/run.sh`, and RC Cockpit's tests as its README says.
-2. When the car sketch changes, raise `SKETCH_VERSION` in `rc_car/settings.h` and `EXPECTED_SKETCH_VERSION`
-   in `WheelMonitor/carlink/protocol.py` together; RC Cockpit's tests compare them.
-3. Build the four RC Cockpit zips as `WheelMonitor/README.md` says (the Windows ones on Windows) and put them
-   in `dist/`.
-4. `python3 tools/stage_zips.py` writes `dist/rc_car_stage1.zip` and `dist/rc_car_stage2.zip`.
-5. `gh release create <version> dist/*.zip --title <version>`, where `<version>` is the sketch version.
+## 이번 릴리스(2026.12.09.1)에서 확인한 것
 
-`dist/` is not in git.
-
-### Checked for this release
-
-- The sketch compiles for the Arduino UNO (arduino:avr 1.8.8). Stage 1: 23,910 bytes of program storage
-  (74 %) and 1,431 bytes of RAM (69 %). Stage 2: 24,220 bytes (75 %) and 1,437 bytes (70 %).
-- `rc_cam` compiles for the ESP32-CAM (esp32 core 3.3.12, Huge APP): 1,026,445 bytes (32 %).
-- `rc_car_tests` passes with the stage 1 and the stage 2 settings.
-- RC Cockpit's tests pass: 876 tests.
-- None of this was run on the real car.
-
-## 한국어
-
-- `rc_car`: 차 스케치입니다. `settings.h`는 1단계 설정입니다.
-- 2단계도 같은 스케치를 씁니다. 앞 초음파와 바퀴 속도 센서를 단 뒤 `settings.h`의 `HAS_FRONT_SONAR`, `HAS_WHEEL_SPEED` 두 줄을 `true`로 바꿉니다. 둘 중 하나만 달았으면 단 것만 `true`로 둡니다.
-- `rc_cam`: 2단계 ESP32-CAM 카메라 프로그램입니다. 올리는 방법은 그 폴더의 README에 있습니다.
-- `rc_car_tests`, `rc_car_sim`: 차 스케치를 컴퓨터에서 시험하는 코드와, 데모 프로그램 속 가상의 차입니다.
-- `WheelMonitor`: 노트북 프로그램 RC Cockpit의 소스입니다.
-- Releases에 바로 쓸 수 있는 zip이 있습니다. `rc_car_stage1.zip`은 1단계 설정의 스케치이고, `rc_car_stage2.zip`은 2단계 설정의 스케치와 카메라 프로그램입니다. `RCCockpit-windows.zip`, `RCCockpit-mac.zip`은 파이썬 없이 실행되는 프로그램이고, `RCCockpitDemo-*`는 가상의 차와 키보드로 동작하는 연습용입니다.
-- HC-06은 코드를 바꿀 필요가 없습니다. 차에 달기 전에 `AT+BAUD8`로 속도를 115200으로 바꿉니다.
-- 차 스케치는 Arduino IDE에서 `rc_car/rc_car.ino`를 열어 올립니다. 폴더 이름은 `rc_car`로 둡니다. 라이브러리는 LiquidCrystal I2C(Frank de Brabander)를 설치하고, 보드는 Arduino Uno를 고릅니다. 2단계는 올리는 동안 D0의 HC-06 TXD 선을 뺍니다.
-- 프로그램은 차의 스케치 버전이 자기와 맞지 않으면 경고합니다. 같은 릴리스의 스케치와 프로그램을 같이 씁니다.
-- 고친 코드는 `git commit` 후 `git push`로 올립니다. 릴리스 zip을 새로 만드는 순서는 영어 본문의 "Making a release"에 있습니다. 차 코드 zip 두 개는 `python3 tools/stage_zips.py`가 `dist/`에 만듭니다.
+- Arduino UNO용 컴파일(arduino:avr 1.8.8):
+  - 1단계: 프로그램 23,626바이트(73%), RAM 1,435바이트(70%).
+  - 2단계: 프로그램 23,918바이트(74%), RAM 1,441바이트(70%).
+- `rc_cam`은 ESP32-CAM용으로 컴파일됩니다(esp32 코어 3.3.12, Huge APP): 1,026,445바이트(32%). 2026-12-08에 쟀고, 그 뒤로 바뀌지 않았습니다.
+- `rc_car_tests` 156개가 1단계, 2단계 설정 모두에서 통과합니다.
+- RC Cockpit 테스트 876개가 통과합니다.
+- 실차(2026-12-09):
+  - 1단계 부품 점검과, 바퀴를 띄운 상태의 모터와 조향을 확인했습니다.
+  - 시동 20번 동안 재시작이 없었습니다.
+  - 조향 범위와 방향, 자동 전조등 기준값은 실차에서 맞췄습니다.
+  - 주행 시험 기록은 없습니다.
