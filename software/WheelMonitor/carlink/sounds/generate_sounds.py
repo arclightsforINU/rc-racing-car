@@ -322,7 +322,7 @@ def motor_stop(tone: ElectricTone) -> np.ndarray:
 
 
 # Group loudness in LUFS; the planner's volumes scale from here. Alerts are loudest, the small
-# mechanical sounds quietest; the drive voices (drive_voice) sit at -22, under the cues they accompany.
+# mechanical sounds quietest; the drive voices (drive_voice) reach -16 at full speed and throttle.
 LEVEL_GROUPS: Dict[str, Tuple[float, Tuple[str, ...]]] = {
     "alarm": (-15.0, ("alert", "horn")),
     "cue": (-18.0, ("chime", "ready", "power_down", "reverse", "welcome", "greet", "goodbye", "denied", "locked",

@@ -8,8 +8,8 @@ enum TestRefusal : uint8_t { REFUSED_NONE, REFUSED_IGNITION, REFUSED_GEAR, REFUS
 
 // Readings the "#sense:" console line shows, taken every TEST_SENSE_PERIOD_MS while the check runs.
 struct TestSense {
-  uint16_t pot;     // raw A0, 0..1023
-  uint16_t light;   // raw A2, 0..1023
+  uint16_t pot;     // raw PIN_POT, 0..1023
+  uint16_t light;   // raw PIN_LIGHT_SENSOR, 0..1023
   uint16_t rearCm;  // DISTANCE_NONE (status_frame.h) = no echo
   uint16_t frontCm;
   uint16_t pulses;  // wheel-speed pulses since the check began

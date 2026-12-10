@@ -30,7 +30,7 @@ static int liveness(const char* mode) {
   run(400);
   CHECK(screen() == LOST_FACE && !face::lcdSilent());
   if (!strcmp(mode, "unplug")) {
-    int inits = lcdInits();
+    int starts = lcdStarts();
     g_present.erase(0x27);
     memset(g_screen, '?', sizeof(g_screen));           // power is gone: the controller forgets what it showed
     run(LCD_PROBE_PERIOD_MS * (LCD_PROBE_MISSES - 1) - 100);
@@ -41,19 +41,22 @@ static int liveness(const char* mode) {
     int writes = g_lcdWrites;
     run(2000 - LCD_PROBE_PERIOD_MS);
     CHECK(g_lcdWrites == writes);                    // nothing is written to a backpack that does not answer
-    CHECK(lcdInits() == inits);
+    CHECK(lcdStarts() == starts);
     g_present.insert(0x27);
-    run(LCD_PROBE_PERIOD_MS + 100);
+    for (int i = 0; i < 200 && face::lcdSilent(); i++) run(10);
     CHECK(!face::lcdSilent());
+    writes = g_lcdWrites;
+    run(LCD_POWER_UP_MS - 10);                      // its controller is still powering up
+    CHECK(lcdStarts() == starts && g_lcdWrites == writes);
     run(400);
-    CHECK(lcdInits() == inits + 1);
-    CHECK(screen() == IDLE_FACE);                    // initialised again and redrawn in full
+    CHECK(lcdStarts() == starts + 1);
+    CHECK(screen() == IDLE_FACE);                    // started again and redrawn in full
     face::show(FACE_LOST);
     run(400);
     CHECK(screen() == LOST_FACE);
   }
   if (!strcmp(mode, "unplug_short")) {
-    int inits = lcdInits();
+    int starts = lcdStarts();
     for (int round = 0; round < 3; round++) {        // gone for two probes only, so it is never silent
       g_present.erase(0x27);
       run(LCD_PROBE_PERIOD_MS * (LCD_PROBE_MISSES - 1) - 100);
@@ -65,7 +68,7 @@ static int liveness(const char* mode) {
     int writes = g_lcdWrites;
     face::show(FACE_IDLE);
     run(400);
-    CHECK(g_lcdWrites > writes && screen() == IDLE_FACE && lcdInits() == inits);   // still writing, and never initialised again
+    CHECK(g_lcdWrites > writes && screen() == IDLE_FACE && lcdStarts() == starts);   // still writing, and never started again
   }
   printf("face %s: %s\n", mode, failsLiveness ? "FAILED" : "ok");
   return failsLiveness;

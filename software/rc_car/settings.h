@@ -49,9 +49,12 @@ constexpr uint16_t WIRE_TIMEOUT_US   = 3000;  // one I2C byte takes about 0.25 m
 constexpr uint8_t  LCD_I2C_ADDRESSES[] = {0x27, 0x3F};
 constexpr uint8_t  LCD_CHARS_PER_LOOP = 1;    // about 3 ms of I2C per character
 // The backpack is probed this often; after this many silent probes in a row the LCD counts as
-// unplugged, and one answer afterwards re-initialises it.
+// unplugged, and one answer afterwards starts it again (LCD_POWER_UP_MS later).
 constexpr uint16_t LCD_PROBE_PERIOD_MS = 1000;
 constexpr uint8_t  LCD_PROBE_MISSES    = 3;
+// A backpack that answers again is started this long after: the HD44780 takes no commands for
+// 40 ms after its supply comes up.
+constexpr uint16_t LCD_POWER_UP_MS     = 50;
 // When no backpack in the list answers at boot, the bus is scanned once over this range
 // (the usable 7-bit addresses) to tell a wrong address from a missing wire.
 constexpr uint8_t  I2C_SCAN_FIRST      = 0x08;
@@ -75,8 +78,8 @@ constexpr int16_t ESC_MAX_US         = 2000;
 constexpr uint8_t  ESC_FORWARD_SURE_PCT = 12;
 constexpr uint16_t ESC_CONFIRM_MS       = 40;
 constexpr int16_t STEER_CENTER_US    = 1500;  // trim here if the car does not run straight
-constexpr int16_t STEER_RANGE_US     = 150;
-constexpr bool    STEER_REVERSE      = false;
+constexpr int16_t STEER_RANGE_US     = 750;
+constexpr bool    STEER_REVERSE      = true;
 constexpr uint8_t STEER_DEADBAND_PCT = 2;
 
 // ---------- Pedals and throttle ----------
@@ -123,12 +126,12 @@ constexpr uint16_t ESCORT_FADE_MS    = 1500;
 // Emergency stop signal: after a brake beyond BRAKE_FLASH_ABOVE_PCT that stops a moving car, the
 // hazard lamps come on by themselves. A pedal beyond this ends them (so does the hazard button).
 constexpr uint8_t  ESS_RELEASE_ACCEL_PCT = 10;
-// Auto headlights, raw A2 reading (0..1023), smoothed; the gap is the hysteresis.
-// Set from the divider with a typical 5 mm kit CdS (about 15k at 10 lux, gamma 0.7):
-// about 790 at 100 lux, 410 at 10 lux, 230 at 3 lux. So a hand over the sensor turns
-// them on and room light turns them off; with no roof hole the sensor reads dark.
-constexpr uint16_t AUTO_LIGHT_ON_BELOW  = 250;
-constexpr uint16_t AUTO_LIGHT_OFF_ABOVE = 400;
+// Auto headlights, raw light sensor reading (0..1023), smoothed; the gap is the hysteresis.
+// Measured on the car: room light reads 840..945, a hand held over the sensor 690..780, so the
+// shadow of a hand turns them on. A darker room reads lower: if the lights stay on there, lower
+// both. With no roof hole in the cover the sensor reads dark.
+constexpr uint16_t AUTO_LIGHT_ON_BELOW  = 800;
+constexpr uint16_t AUTO_LIGHT_OFF_ABOVE = 850;
 
 // ---------- Wiper ----------
 constexpr uint8_t  WIPER_SWEEP_DEG   = 90;

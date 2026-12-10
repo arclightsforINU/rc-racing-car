@@ -35,7 +35,7 @@ def test_the_voice_is_louder_on_the_throttle_at_the_same_revs(name):
 
 @pytest.mark.parametrize("name", ["electric", "electric_soft", "engine"])
 def test_full_revs_and_throttle_are_at_the_drive_loudness(name):
-    assert gen.loudness_lufs(play(make_voices()[name], 1.0, 1.0)) == pytest.approx(-22.0, abs=1.0)
+    assert gen.loudness_lufs(play(make_voices()[name], 1.0, 1.0)) == pytest.approx(-16.0, abs=1.0)
     assert gen.peak_dbfs(play(make_voices()[name], 1.0, 1.0)) < gen.PEAK_CEILING_DBFS
 
 

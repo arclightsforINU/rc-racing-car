@@ -250,7 +250,7 @@ void writeEsc(int8_t pct) {
 
 void writeSteering(int8_t demand) {
   int8_t s = STEER_REVERSE ? -demand : demand;
-  steering.writeMicroseconds(STEER_CENTER_US + static_cast<int16_t>(s) * STEER_RANGE_US / 100);
+  steering.writeMicroseconds(STEER_CENTER_US + static_cast<int32_t>(s) * STEER_RANGE_US / 100);
 }
 
 }  // namespace

@@ -12,6 +12,7 @@
 #include <Wire.h>
 
 #include "accessories.h"
+#include "buzzer.h"
 #include "circuit_check.h"
 #include "console.h"
 #include "drive.h"
@@ -142,6 +143,7 @@ void service() {
   drive::update(in, now);
   runSonar(drive::state().gear, in.test.active, now);
   accessories::update(in, drive::state(), now);
+  buzzer::service(now);
   face::refresh();
   supply::service(now);
   if (statusPeriod.due(now)) sendStatusFrame(buildReport(in, drive::state(), accessories::state()));

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Host tests for software/rc_car, built against the small Arduino stand-ins in this folder (no board needed):
-# control, cue, test and status frames, drive rules, circuit check, supply voltage, sign-in cues, ignition, lamps and horn, console lines, the ESC model, LCD address probing and I2C timeout, sonar fault.
+# control, cue, test and status frames, drive rules, circuit check, supply voltage, sign-in cues, ignition, lamps and horn, console lines, the ESC model, LCD address probing and I2C timeout, sonar fault, buzzer timing.
 # Prints one result line per test; any FAIL or FAILED line is a failure.
 set -e
 T=$(cd "$(dirname "$0")" && pwd)
@@ -38,7 +38,7 @@ build "$S/sonar.cpp" "$T/sonar_test.cpp" -o "$B/sonar"
 "$B/sonar" | tail -1
 # Sign-in cues on the car's outputs (melodies and their priority against the car's own beeps, LCD message,
 # face byte, welcome lights), one scenario per process.
-build "$S/accessories.cpp" "$S/melody.cpp" "$S/face.cpp" "$T/cue_test.cpp" -o "$B/cue"
+build "$S/accessories.cpp" "$S/melody.cpp" "$T/buzzer_stub.cpp" "$S/face.cpp" "$T/cue_test.cpp" -o "$B/cue"
 for t in welcome denied locked goodbye greet late_tick silent_without_cue dropped_in_reverse dropped_when_link_lost \
          cut_by_reverse cut_by_link_lost cut_after_last_note_started no_notone_when_silent plays_after_beeping_ends \
          replaced same_cue_again_restarts \
@@ -52,7 +52,7 @@ for t in welcome denied locked goodbye greet late_tick silent_without_cue droppe
 done
 # Ignition melodies, lamp check, READY, headlamp escort, emergency stop signal, horn priority and the lock blink,
 # one scenario per process.
-build "$S/accessories.cpp" "$S/melody.cpp" "$S/face.cpp" "$T/vehicle_test.cpp" -o "$B/vehicle"
+build "$S/accessories.cpp" "$S/melody.cpp" "$T/buzzer_stub.cpp" "$S/face.cpp" "$T/vehicle_test.cpp" -o "$B/vehicle"
 for t in ignition_on_melody ignition_off_melody ignition_melody_dropped_when_link_lost \
          ignition_melody_dropped_under_horn ignition_melody_replaces_cue_melody lamp_check_mode_off \
          lamp_check_mode_on lamp_check_mode_auto_dark lamp_check_mode_auto_bright lamp_check_high_beam \
@@ -72,13 +72,19 @@ for t in ignition_on_melody ignition_off_melody ignition_melody_dropped_when_lin
   echo "$r" | tail -1
 done
 # Circuit check: acceptance and refusal rules, sense readings, and every output while it runs, one scenario per process.
-build "$S/accessories.cpp" "$S/melody.cpp" "$S/face.cpp" "$S/circuit_check.cpp" "$T/circuit_test.cpp" -o "$B/circuit"
+build "$S/accessories.cpp" "$S/melody.cpp" "$T/buzzer_stub.cpp" "$S/face.cpp" "$S/circuit_check.cpp" "$T/circuit_test.cpp" -o "$B/circuit"
 for t in accepted_when_parked_and_linked refused_ignition refused_gear refused_gear_reverse refused_link \
          refused_reason_order refusal_ends_with_the_frames ends_when_a_condition_fails \
          ends_when_the_frames_stop sense_readings sense_pulses_count_from_each_start only_the_commanded_part \
          buzzer_is_one_steady_tone horn_and_melodies_are_silent the_lcd_shows_its_pattern \
          normal_control_returns headlights_follow_the_level wiper_follows_the_level; do
   r=$("$B/circuit" "$t") || r="circuit $t: FAILED or crashed"
+  echo "$r" | tail -1
+done
+# Buzzer: steady tones only, each timed sound ended by service(), one scenario per process.
+build "$S/buzzer.cpp" "$S/melody.cpp" "$T/buzzer_test.cpp" -o "$B/buzzer"
+for t in gapless_melody timed_sound_ends steady_sound_lasts replacement_sets_the_end late_service; do
+  r=$("$B/buzzer" "$t") || r="buzzer $t: FAILED or crashed"
   echo "$r" | tail -1
 done
 # Logic supply: bandgap measurement with its settling time, once per period.

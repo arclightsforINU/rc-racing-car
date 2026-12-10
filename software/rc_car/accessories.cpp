@@ -2,6 +2,7 @@
 
 #include <Servo.h>
 
+#include "buzzer.h"
 #include "melody.h"
 #include "settings.h"
 #include "wheel_link.h"
@@ -237,20 +238,20 @@ BeepMode beepMode(const Inputs& in, const DriveState& drive) {
   return BEEP_NONE;
 }
 
-// tone() with a duration returns at once and stops itself. The car's own beeps and
-// the horn take the buzzer from the melodies. A steady tone has no duration, so it
-// is stopped before the melody runs and started after it: a melody that starts on
-// the tick the horn ends must not be cut, and one the horn replaces must be.
+// A beep with a duration ends by itself (buzzer.h). The car's own beeps and the horn
+// take the buzzer from the melodies. A steady tone has no duration, so it is stopped
+// before the melody runs and started after it: a melody that starts on the tick the
+// horn ends must not be cut, and one the horn replaces must be.
 void updateBuzzer(BeepMode mode, melody::Tune tune, uint32_t now) {
   const BeepPattern& p = BEEPS[mode];
   bool changed = mode != lastBeepMode;
-  if (changed && BEEPS[lastBeepMode].steady) noTone(PIN_BUZZER);
+  if (changed && BEEPS[lastBeepMode].steady) buzzer::stop();
   melody::update(tune, p.hz == 0, now);
-  if (changed && p.steady) tone(PIN_BUZZER, p.hz);
+  if (changed && p.steady) buzzer::play(p.hz, 0, now);
   lastBeepMode = mode;
   if (p.periodMs == 0 || now - lastBeepMs < p.periodMs) return;
   lastBeepMs = now;
-  tone(PIN_BUZZER, p.hz, p.onMs);
+  buzzer::play(p.hz, p.onMs, now);
 }
 
 // ---------- Message on the LCD ----------

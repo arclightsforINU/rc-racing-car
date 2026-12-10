@@ -44,18 +44,18 @@ class ElectricTone:
     orders: Tuple[Tuple[int, float], ...]   # the motor whine's orders and their amplitudes
     mesh_level: float
     grit: float
-    gain: float             # -22 LUFS at full speed and throttle, as the other loops (tests/test_drive_voice.py)
+    gain: float             # -16 LUFS at full speed and throttle (tests/test_drive_voice.py)
 
 
-MISSION_R = ElectricTone(((1, 1.0), (2, 0.4), (3, 0.22), (5, 0.08)), mesh_level=0.35, grit=GRIT, gain=0.31)
-MISSION_R_SOFT = ElectricTone(((1, 1.0), (2, 0.4), (3, 0.1), (5, 0.02)), mesh_level=0.2, grit=1.2, gain=0.255)
+MISSION_R = ElectricTone(((1, 1.0), (2, 0.4), (3, 0.22), (5, 0.08)), mesh_level=0.35, grit=GRIT, gain=0.62)
+MISSION_R_SOFT = ElectricTone(((1, 1.0), (2, 0.4), (3, 0.1), (5, 0.02)), mesh_level=0.2, grit=1.2, gain=0.51)
 
 # Engine: idle (revs 0) to the limiter (revs 1) in octaves of the recording's pitch, and the crossfade
 # that makes the recording loop without a seam. Read up to 2 ** ENGINE_OCTAVES times as fast, the recording
 # keeps only what stays under the Nyquist frequency at that speed, so nothing folds back as a hiss.
 ENGINE_OCTAVES = 2.0
 LOOP_XFADE_S = 0.03
-ENGINE_GAIN = 0.57
+ENGINE_GAIN = 1.14
 
 
 class Voice(Protocol):

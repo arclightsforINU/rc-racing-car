@@ -128,13 +128,13 @@ static void ends_when_the_frames_stop() {
 // ---- sense readings ----
 static void sense_readings() {
   start();
-  g_analog = 700; lightReading() = 312; g_rearCm = 42; g_frontCm = DISTANCE_NONE; g_pulses = 65530;
+  g_analog = 700; pinReading(PIN_LIGHT_SENSOR) = 312; g_rearCm = 42; g_frontCm = DISTANCE_NONE; g_pulses = 65530;
   uint16_t before = circuit_check::senseCount();
   test(TEST_NONE, 0); tick();
   CHECK(circuit_check::senseCount() == before + 1);   // the first reading comes at once
   const TestSense& s = circuit_check::sense();
   CHECK(s.pot == 700 && s.light == 312 && s.rearCm == 42 && s.frontCm == DISTANCE_NONE && s.pulses == 0);
-  g_pulses = 4; g_rearCm = DISTANCE_NONE; g_frontCm = 120; lightReading() = 1000; g_analog = 3;
+  g_pulses = 4; g_rearCm = DISTANCE_NONE; g_frontCm = 120; pinReading(PIN_LIGHT_SENSOR) = 1000; g_analog = 3;
   for (int i = 0; i < 19; i++) { tick(); CHECK(circuit_check::senseCount() == before + 1); }   // 190 ms later
   tick();                                             // 200 ms
   CHECK(circuit_check::senseCount() == before + 2);

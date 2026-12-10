@@ -1,5 +1,6 @@
 #include "melody.h"
 
+#include "buzzer.h"
 #include "settings.h"
 
 namespace {
@@ -38,12 +39,12 @@ void advance(uint32_t now) {
   }
   const Note& n = playing.notes[nextNote++];
   nextNoteMs += n.ms;
-  if (n.hz > 0) tone(PIN_BUZZER, n.hz, n.ms);
+  if (n.hz > 0) buzzer::play(n.hz, n.ms, now);
 }
 
 void stop() {
   if (playing.notes == nullptr) return;
-  noTone(PIN_BUZZER);
+  buzzer::stop();
   playing = MELODIES[TUNE_NONE];
 }
 

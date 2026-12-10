@@ -33,8 +33,8 @@ uint8_t lcdAddress();
 // When no backpack in LCD_I2C_ADDRESSES answered at boot: the lowest other address on the bus
 // that did (found by one scan of I2C_SCAN_FIRST..I2C_SCAN_LAST), 0 if none. Always 0 otherwise.
 uint8_t strayAddress();
-// True while LCD_PROBE_MISSES probes in a row got no answer from the backpack. It is
-// re-initialised, and this turns false, when a probe answers again.
+// True while LCD_PROBE_MISSES probes in a row got no answer from the backpack. This turns false
+// when a probe answers again; the backpack is started again LCD_POWER_UP_MS later.
 bool lcdSilent();
 // True once a Wire timeout has switched the LCD off for good.
 bool lcdTimedOut();

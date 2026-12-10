@@ -24,7 +24,7 @@ SERIAL_PACKET, ENVIRONMENT_PACKET = 0, 1
 MAX_PAYLOAD = 255
 
 POT_FULL = 1023
-DAY_LIGHT, NIGHT_LIGHT = 700, 150   # A2 readings either side of the car's auto-light thresholds (250 / 400)
+DAY_LIGHT, NIGHT_LIGHT = 900, 150   # light sensor readings either side of the car's auto-light thresholds (800 / 850)
 
 
 class SimCarPort:

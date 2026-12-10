@@ -12,6 +12,14 @@ namespace {
 constexpr uint8_t COLS = 16;
 constexpr uint8_t ROWS = 2;
 constexpr uint8_t CELLS = COLS * ROWS;
+constexpr uint8_t ROW_ADDRESS[ROWS] = {0x00, 0x40};  // HD44780 display RAM address of each row's first cell
+
+// HD44780 start in 4-bit mode (datasheet, figure 24): the nibbles 3, 3, 3, 2 as two commands, with
+// the wait after the second. It brings the controller to 4-bit mode from any state: just powered
+// (8-bit), already in 4-bit mode, or halfway through a byte after the board restarted mid-write.
+constexpr uint8_t START_NIBBLES_3_3 = 0x33;
+constexpr uint16_t START_WAIT_US = 4500;
+constexpr uint8_t START_NIBBLES_3_2 = 0x32;
 
 // ASCII only, except the test pattern's full block (0xFF in the HD44780 ROM): the ROM varies for
 // backslash and tilde.
@@ -36,6 +44,8 @@ uint8_t address = 0;
 uint8_t stray = 0;
 bool timedOut = false;
 bool silent = false;
+bool starting = false;  // answers again after being silent; started at startAtMs
+uint32_t startAtMs = 0;
 uint8_t probeMisses = 0;
 Period probePeriod(LCD_PROBE_PERIOD_MS);
 char shown[CELLS];
@@ -56,7 +66,7 @@ void centre(char* row, const char* text) {
 }
 
 void write(uint8_t cell, char c) {
-  if (cell != cursor) lcd->setCursor(cell % COLS, cell / COLS);
+  if (cell != cursor) lcd->command(LCD_SETDDRAMADDR | (ROW_ADDRESS[cell / COLS] + cell % COLS));
   lcd->write(c);
   shown[cell] = c;
   // The address counter runs on within a line but does not wrap to the next.
@@ -83,26 +93,37 @@ void checkTimeout() {
   timedOut = true;
 }
 
-// Blocks for tens of milliseconds, like at boot (the controller's power-up waits).
-void initLcd() {
-  lcd->init();
-  lcd->backlight();
+// About 15 ms of I2C and waits. The library's own start (init(), begin()) is not used: it waits
+// a second, four times the watchdog's timeout, so the backpack could never be started again while
+// the car runs. Only command(), clear(), backlight() and write() are used for the same reason:
+// the library's other calls read settings that only begin() sets.
+void startLcd() {
+  lcd->backlight();  // every later write carries the backlight bit
+  lcd->command(START_NIBBLES_3_3);
+  delayMicroseconds(START_WAIT_US);
+  lcd->command(START_NIBBLES_3_2);
+  lcd->command(LCD_FUNCTIONSET | LCD_4BITMODE | LCD_2LINE | LCD_5x8DOTS);
+  lcd->command(LCD_DISPLAYCONTROL | LCD_DISPLAYON | LCD_CURSOROFF | LCD_BLINKOFF);
   lcd->clear();
+  lcd->command(LCD_ENTRYMODESET | LCD_ENTRYLEFT | LCD_ENTRYSHIFTDECREMENT);
   memset(shown, ' ', sizeof(shown));
   cursor = 0;
+  starting = false;
   checkTimeout();
 }
 
-// A silent backpack is not written to. It is initialised again when it answers, because
-// it lost its state when it lost power.
-void probe() {
+// A silent backpack is not written to. When it answers again it lost its state with its power,
+// so it is started again once its controller is past its power-up time.
+void probe(uint32_t now) {
   bool found = answers(address);
   checkTimeout();
   if (lcd == nullptr) return;
   probeMisses = found ? 0 : min(probeMisses + 1, static_cast<int>(LCD_PROBE_MISSES));
   bool wasSilent = silent;
   silent = probeMisses >= LCD_PROBE_MISSES;
-  if (wasSilent && !silent) initLcd();
+  if (!wasSilent || silent) return;
+  starting = true;
+  startAtMs = now + LCD_POWER_UP_MS;
 }
 
 }  // namespace
@@ -121,7 +142,7 @@ void begin() {
     if (!found) continue;
     address = candidate;
     lcd = new LiquidCrystal_I2C(address, COLS, ROWS);
-    initLcd();
+    startLcd();  // the board's own power-up wait has covered the controller's
     return;
   }
   stray = scanBus();
@@ -138,8 +159,10 @@ void setMessage(const char* line1, const char* line2) {
 
 void refresh() {
   if (lcd == nullptr) return;
-  if (probePeriod.due(millis())) probe();
-  if (lcd == nullptr || silent) return;
+  uint32_t now = millis();
+  if (probePeriod.due(now)) probe(now);
+  if (lcd != nullptr && starting && !silent && static_cast<int32_t>(now - startAtMs) >= 0) startLcd();
+  if (lcd == nullptr || silent || starting) return;
   uint8_t budget = LCD_CHARS_PER_LOOP;
   for (uint8_t n = 0; n < CELLS && budget > 0 && lcd != nullptr; n++) {
     uint8_t cell = (scanFrom + n) % CELLS;

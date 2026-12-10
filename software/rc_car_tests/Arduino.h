@@ -30,10 +30,10 @@ enum { A0=14, A1, A2 };
 #define constrain(x,lo,hi) ((x)<(lo)?(lo):((x)>(hi)?(hi):(x)))
 #endif
 extern int g_analog;
-// A2 can be given its own reading (-1: the same as every other pin); the last pin read is kept.
-inline int& lightReading() { static int v = -1; return v; }
+// Each analog pin can be given its own reading (-1: g_analog, as every other pin); the last pin read is kept.
+inline int& pinReading(int pin) { static int v[A2 - A0 + 1] = {-1, -1, -1}; return v[pin - A0]; }
 inline int& lastAnalogPin() { static int v = -1; return v; }
-inline int analogRead(int pin) { lastAnalogPin() = pin; return pin == A2 && lightReading() >= 0 ? lightReading() : g_analog; }
+inline int analogRead(int pin) { lastAnalogPin() = pin; return pinReading(pin) >= 0 ? pinReading(pin) : g_analog; }
 // Stand-ins for what sonar.cpp touches (defined in sonar_test.cpp, which is the only user).
 #define HIGH 1
 #define LOW 0

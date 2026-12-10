@@ -1,5 +1,5 @@
 // Plays the melodies (settings.h) on the buzzer without blocking: each call
-// starts at most one note, and tone() with a duration returns at once.
+// starts at most one note, and the buzzer ends it (buzzer.h).
 #pragma once
 #include <Arduino.h>
 

@@ -5,7 +5,7 @@
 // stdin carries packets: kind (1 byte), length (1 byte), payload.
 //   kind 0: bytes the laptop sent on the serial line.
 //   kind 1: an environment change, ASCII "<name> <value>":
-//           pot 0..1023, light 0..1023 (A2), rear_by <cm> (moves the obstacle behind the car).
+//           pot 0..1023, light 0..1023, rear_by <cm> (moves the obstacle behind the car).
 // stdout carries what the car writes on its serial line, unframed. The program ends when stdin closes.
 //
 // Build: python tools/build_car_sim.py (in software/WheelMonitor).
@@ -61,7 +61,7 @@ constexpr float BUMPER_CM = 3;          // the rear sonar cannot get closer than
 constexpr float START_REAR_CM = 80;     // obstacle behind the car at power-on
 constexpr float FAR_REAR_CM = SONAR_MAX_CM + 100;  // the obstacle follows beyond this
 constexpr uint16_t SUPPLY_MV = 4950;    // USB supply as the UNO's bandgap measurement sees it
-constexpr int DAY_LIGHT = 700;          // A2 reading in daylight (auto lights switch at 250 / 400)
+constexpr int DAY_LIGHT = 900;          // light sensor reading in room light (auto lights switch at 800 / 850)
 
 // HC-SR04: the echo line rises about 460 us after the trigger pulse and stays high 58 us per cm,
 // or about 38 ms when nothing is in range.
@@ -161,8 +161,8 @@ void applyEnvironment(const std::string& line, World& world) {
   float value;
   if (sscanf(line.c_str(), "%15s %f", name, &value) != 2) return;
   std::string key(name);
-  if (key == "pot") g_analog = constrain(static_cast<int>(value), 0, 1023);
-  if (key == "light") lightReading() = constrain(static_cast<int>(value), 0, 1023);
+  if (key == "pot") pinReading(PIN_POT) = constrain(static_cast<int>(value), 0, 1023);
+  if (key == "light") pinReading(PIN_LIGHT_SENSOR) = constrain(static_cast<int>(value), 0, 1023);
   if (key == "rear_by") world.moveRear(value);
 }
 
@@ -180,7 +180,7 @@ int main() {
   std::thread(readStdin, &inbox).detach();
   World world;
   Echoes echoes;
-  lightReading() = DAY_LIGHT;
+  pinReading(PIN_LIGHT_SENSOR) = DAY_LIGHT;
   adcHook() = supplyReading;
 
   auto start = std::chrono::steady_clock::now();
